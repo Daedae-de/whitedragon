@@ -2445,6 +2445,7 @@ header .brand-title { font-size:1.25rem; }
 <link rel="stylesheet" href="applications.css?v=1">
 <style>.league-partner.bwcl-partner-banner{display:flex;align-items:center;gap:12px}.league-partner.bwcl-partner-banner>img{width:86px!important;height:32px!important;min-width:86px!important;flex:0 0 86px;object-fit:contain;border-radius:0!important}.bwcl-partner-banner>div{min-width:0}.bwcl-partner-banner strong{line-height:1.4}.bwcl-partner-banner span{line-height:1.5}@media(max-width:760px){.league-partner.bwcl-partner-banner{flex-direction:column;align-items:flex-start;gap:6px}.league-partner.bwcl-partner-banner>img{flex:none;height:28px!important}}</style>
 <link rel="stylesheet" href="partners-responsive.css?v=1">
+<script src="membership-starts.js?v=1"></script>
 </head>
 <body>
   <!-- White Dragon rank insignia: self-contained SVG symbols, no extra assets. -->
@@ -3319,6 +3320,7 @@ header .brand-title { font-size:1.25rem; }
         <div>
           <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:'Barlow Semi Condensed',sans-serif;">COUNTRY</label>
           <input type="text" id="new-mem-country" placeholder="e.g. Germany, USA, Global" style="width:100%; background:#f7f7f2; border:1px solid var(--border-color); color:#24364a; padding:7px; border-radius:4px;">
+<label for="new-mem-joined-date" style="display:block;font-size:.75rem;margin-top:8px">WD member since (blank = today)</label><input type="date" id="new-mem-joined-date" style="width:100%;padding:8px;margin-top:4px;color-scheme:light;background:#fffaf2;border:1px solid #bfb7a8;border-radius:5px">
         </div>
       </div>
       <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
@@ -3843,6 +3845,7 @@ header .brand-title { font-size:1.25rem; }
 
           <!-- ADMIN-ONLY HIERARCHY & STATUS FIELDS -->
           <div id="admin-hierarchy-fields" style="display:none; background:rgba(245,158,11,0.08); border:1px dashed #8c620a; border-radius:6px; padding:10px; margin-bottom:12px;">
+<label for="edit-joined-date" style="display:block;font-size:.8rem;margin-bottom:12px">WD member since<input type="date" id="edit-joined-date" style="display:block;padding:8px;margin-top:5px;color-scheme:light;background:#fffaf2;color:#35453d;border:1px solid #bfb7a8;border-radius:5px"><small>Only results on or after this date count. Leave blank for legacy members with no known join date.</small></label>
             <div style="font-size:0.72rem; color:#8c620a; font-weight:800; font-family:'Barlow Semi Condensed',sans-serif; margin-bottom:6px;">
               ⚡ HIGH COMMAND OVERRIDE // HIERARCHY, ROLE & STATUS
             </div>
@@ -8735,6 +8738,7 @@ function renderLatestTransmission(articles) {
         if (adminFields) {
           adminFields.style.display = canEditHierarchy ? 'block' : 'none';
           if (canEditHierarchy) {
+            document.getElementById('edit-joined-date').value = wdMemberStartDate(p)==='invalid' ? '' : wdMemberStartDate(p);
             document.getElementById('edit-rank-select').value = p.rank || 'Privates';
             document.getElementById('edit-role-select').value = p.role || 'Player';
             var statSel = document.getElementById('edit-status-select');
@@ -8791,6 +8795,9 @@ function renderLatestTransmission(articles) {
       updates.flagKey = updates.country.toLowerCase().replace(/[^a-z]/g, '');
 
 	if (isAdminUser || isWebmaster) {
+        var joinedValue=document.getElementById('edit-joined-date').value;
+        if(joinedValue && !wdMembershipDateKey(joinedValue)){alert('Choose a valid membership start date.');return;}
+        updates.joinedDate=joinedValue;
         var rSel = document.getElementById('edit-rank-select');
         var roleSel = document.getElementById('edit-role-select');
         var statSel = document.getElementById('edit-status-select');
@@ -8877,7 +8884,21 @@ function renderLatestTransmission(articles) {
       return { mode: mode, left: leftKeys, right: rightKeys, leftWin: leftWin, text: line };
     }
 
+    function wdMembershipDateKey(value) {
+      var raw=String(value||'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return '';
+      var parts=raw.split('-').map(Number),date=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
+      return date.toISOString().slice(0,10)===raw?raw:'';
+    }
+    function wdMemberStartDate(member) {
+      var stored=member&&member.joinedDate;
+      if(typeof stored==='string'&&stored.trim())return wdMembershipDateKey(stored)||'invalid';
+      var starts=window.WD_MEMBER_START_DATES||{};
+      var configured=member&&Object.prototype.hasOwnProperty.call(starts,member.id)?starts[member.id]:'';
+      return configured?(wdMembershipDateKey(configured)||'invalid'):'';
+    }
+
     function wdCollectPlayerStats(member, roster, matches) {
+      var membershipStart = wdMemberStartDate(member);
       var aliases = new Map();
       roster.forEach(function(player) {
         [player.id, player.name].map(wdStatsPlayerKey).filter(Boolean).forEach(function(key) {
@@ -8900,6 +8921,7 @@ function renderLatestTransmission(articles) {
           ? date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0')
           : '';
         if (day && day[1] && dateKey !== week) dateKey = '';
+        if (membershipStart && (membershipStart === 'invalid' || !dateKey || dateKey < membershipStart)) return;
         if (match.sets == null) return;
         var sets = typeof match.sets === 'string' ? match.sets.split(/\r?\n/) : match.sets;
         if (!Array.isArray(sets)) { invalid++; return; }
@@ -8917,7 +8939,9 @@ function renderLatestTransmission(articles) {
           }
           var left = set.left.filter(identifiesMember).length;
           var right = set.right.filter(identifiesMember).length;
-          if (left + right !== 1) return;
+          // External clan-war sets are entered WD first by the match builder.
+          // A current member on the opponent side was not playing for WD in that set.
+          if (left + right !== 1 || (!internal && right > 0)) return;
           var win = left ? set.leftWin : !set.leftWin;
           history.push({
             week: week, dateKey: dateKey, mode: set.mode, league: league,
@@ -8942,8 +8966,11 @@ function renderLatestTransmission(articles) {
       });
       var leagueSets = stats.history.filter(function(entry) { return entry.league; });
       document.getElementById('m-pts-stat').textContent = leagueSets.length
-        ? leagueSets.reduce(function(points, entry) { return points + (entry.win ? 2 : 1); }, 0) : '—';
+        ? leagueSets.reduce(function(points, entry) { return points + (entry.win ? 2 : 1); }, 0) : source ? 0 : '—';
       var notes = [];
+      var memberStart=wdMemberStartDate(member);
+      if(memberStart==='invalid')notes.push('Membership start date needs correction by an admin.');
+      else if(memberStart)notes.push('WD statistics from '+memberStart+'. Earlier results are excluded.');
       if (!source) notes.push(wdStatsMatchFailed ? 'Match data unavailable.' : 'Waiting for Firestore match data.');
       else if (wdStatsMatchFailed || source.cached) notes.push('Showing the last available Firestore snapshot.');
       if (source && !stats.history.length) notes.push('No verified results for this player.');
@@ -10835,12 +10862,17 @@ function updateMatchTimePreview(){
       var country = document.getElementById('new-mem-country').value.trim() || 'Global';
 
       if (!name) { alert('Please provide the member alias/handle.'); return; }
+      var joinedDate=document.getElementById('new-mem-joined-date').value || getBerlinDateKey(new Date());
+      if(!wdMembershipDateKey(joinedDate)){alert('Choose a valid membership start date.');return;}
 
       var id = name.replace(/[^a-zA-Z0-9]/g, '');
       var cleanKey = country.toLowerCase().replace(/[^a-z]/g, '');
       var flagKey = flags[cleanKey] ? cleanKey : 'global';
 
+      if(getFullClanMembersList().some(function(member){return member.id===id;})){alert('This member already exists. Edit the existing profile instead.');return;}
+
       var newMember = {
+        joinedDate: joinedDate,
         id: id,
         name: name.includes('[WD]') ? name : name + '[WD]',
         rank: rank,
@@ -10856,6 +10888,7 @@ function updateMatchTimePreview(){
         firebase.firestore().collection('clan_members').doc(id).set(newMember)
           .then(function() {
             document.getElementById('new-mem-name').value = '';
+            document.getElementById('new-mem-joined-date').value = '';
             alert('Operator ' + newMember.name + ' successfully synchronized across all devices!');
           })
           .catch(function(err) {

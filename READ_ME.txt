@@ -1,36 +1,21 @@
-WHITE DRAGON - MITGLIEDERBEWERBUNGEN
+WHITE DRAGON - STATISTIK NUR WAEHREND DER WD-MITGLIEDSCHAFT
 
-1. WEBSITE HOCHLADEN
-Alle Dateien und Ordner aus diesem Paket in den bisherigen Website-Ordner hochladen und ersetzen. Anschliessend Strg+F5 druecken.
+INSTALLATION
+Alle Dateien und Ordner zusammen hochladen/ersetzen, einschliesslich membership-starts.js. Danach Strg+F5. Grundlage sind die am 29.11.2026 veroeffentlichten Website-Dateien, damit aktuelle Anpassungen erhalten bleiben.
 
-2. FIRESTORE FREISCHALTEN
-Die Anleitung in FIRESTORE_SETUP.txt befolgen und den neuen Regelblock veroeffentlichen. Ohne diesen Schritt lehnt Firestore das Einreichen und Laden der Bewerbungen ab.
+KORREKTUR
+Bei externen Clan-Matches werden Mitglieder nur auf der WD-Seite der eingetragenen Sets gewertet. Der Match-Builder erfasst WD zuerst. Ein Gegner aus dem alten Clan wird nicht durch seinen heutigen Mitgliedsnamen nachtraeglich zu einem WD-Teilnehmer. Interne WD-Star-League-Matches koennen weiterhin beide Seiten werten.
 
-3. BEWERBUNGSLINK
-Nach dem Hochladen:
-https://whitedragonclan.com/#apply
+Alle WD-Ergebnisse (1v1/2v2, Winrate, Match Records, Achievements und Punkte) beginnen mit dem Beitrittsdatum joinedDate. Der Beitrittstag selbst zaehlt. Matches vor dem Datum oder ohne eindeutig auswertbares Datum werden fuer Mitglieder mit Beitrittsdatum nicht gezählt. Bestehende Mitglieder ohne bekanntes Datum behalten ihre bisherigen WD-Ergebnisse; ein Datum wird nicht aus einem unsicheren Importzeitpunkt geraten.
 
-Der bestehende APPLY NOW Button oeffnet jetzt das Bewerbungsformular. Die bisherigen Discord-/Channel-Kontakte bleiben ueber View clan contacts erreichbar.
+JD
+Der anhand eurer Vorgabe bekannte Mitgliedsdatensatz JDWD hat den Start 2026-11-29. Diese Vorgabe steht in membership-starts.js und wird sofort fuer die Darstellung verwendet, ohne Firestore automatisch zu beschreiben. Ein vom Admin gespeichertes joinedDate im Profil hat Vorrang. Der alte Shadow-Gegnereintrag vom 25.10.2026 ist weiterhin im Matcharchiv vorhanden, aber kein WD-Ergebnis und kein WD-Punkt fuer JD.
 
-4. BEWERBUNGEN PRUEFEN
-Als verifizierter Admin oder Webmaster anmelden. Konsole oeffnen, Applications auswaehlen. Dort stehen Race, Discord, Battle.net, ShieldBattery und Kommentar. Moegliche Status: New, Reviewing, Accepted, Declined. Interne Notizen sind nur fuer Admins/Webmaster sichtbar. Save review speichert den Status. Delete entfernt eine Bewerbung nach Bestaetigung. Copy application link kopiert den oeffentlichen Link.
+NEUE MITGLIEDER
+Beim Anlegen gibt es WD member since (blank = today). Ohne Auswahl wird das heutige Berliner Datum im selben Mitgliedsdatensatz als joinedDate gespeichert. Es sind keine zusaetzlichen Hintergrund-Schreibvorgaenge noetig.
 
-Accepted legt KEIN Mitglied oder Website-Konto automatisch an und versendet keine Nachrichten. Der Kontakt erfolgt durch euch ueber die angegebenen Gaming-IDs.
+ADMIN-BEARBEITUNG
+Spielerprofil oeffnen > Bearbeiten > Admin-/Webmaster-Bereich > WD member since. Korrektes Beitrittsdatum waehlen und wie bisher speichern. Die vorhandenen bereitgestellten Firestore-Regeln erlauben das Admins/Webmastern; normale Profilinhaber duerfen dieses Feld nicht aendern. Keine neue Firestore-Regel erforderlich.
 
-5. DATENSCHUTZ UND SPEICHERUNG
-Neue Sammlung: clan_applications. Bewerbungen werden ausschliesslich in Firestore gespeichert, nicht in einem oeffentlichen HTML-Archiv. Gaeste koennen mit dem beigefuegten Regelblock nur eine neue Bewerbung einreichen, keine Bewerbungen lesen oder bearbeiten. Admin-/Webmaster-Zugriff nutzt euren bestehenden isAdmin()-Regelhelfer. Es werden keine privaten Bewerbungsdaten im Browser-Cache abgelegt.
-
-Discord und Spielername sind Pflichtfelder; Battle.net, ShieldBattery und Kommentar sind optional. Das Formular fragt nicht nach echtem Namen, Adresse oder Passwort. Zustimmung zur Verarbeitung fuer die Clan-Bewerbung ist erforderlich.
-
-6. PRUEFUNGEN
-JavaScript-Syntax, Dateiverweise, Formularvalidierung, Zustimmungsfeld, Doppelklick-/Wiederholungsschutz, Gast-/Admin-Zugriff im Client, interne Pruefung, sichere Textdarstellung und Entfernen privater Daten nach Abmeldung wurden mit simulierten Daten getestet. Keine Testbewerbung wurde an eure Live-Datenbank geschickt. Firestore-Regeln wurden manuell geprueft, hier jedoch nicht in einem Firebase-Emulator oder live getestet. Visuelle Browserpruefung war nicht verfuegbar.
-
-Alle bisherigen Kalender-, Statistik-, Clanlogo-, Match- und Firebase-Funktionen bleiben enthalten.
-
-MMR UPDATE: Current MMR ist jetzt ein Pflichtfeld (ganze Zahl 0 bis 10000) und in Applications sichtbar. Bereits vorhandene Bewerbungen ohne MMR zeigen Not provided. Den aktualisierten clan_applications-Regelblock aus applications.rules.fragment erneut veroeffentlichen, damit das neue Feld gespeichert werden darf.
-
-COUNTRY UPDATE: Country of residence ist ein Pflichtfeld (max. 80 Zeichen). Es wird nur das Land abgefragt und in der Admin-Uebersicht angezeigt. Bestehende Bewerbungen ohne Land bleiben lesbar und zeigen Not provided. MMR bleibt Pflichtfeld. Der Bewerbungslink bleibt https://whitedragonclan.com/#apply .
-
-BWCL BANNER UPDATE: Sagi.gg wurde aus der Partnerleiste entfernt. An dieser Stelle steht der BWCL-Banner mit lokalem Original-Logo und Link zu https://bwcl.anicolasmoreno.chatgpt.site/ . Bewerbungen inklusive MMR und Country sowie bisherige Funktionen bleiben erhalten. Fuer diese Banner-Aenderung sind keine neuen Firestore-Regeln erforderlich.
-
-MOBILE PARTNER UPDATE: Partnerleiste verwendet adaptive Spalten am Desktop, zwei kompakte Spalten auf dem Handy und eine Spalte auf sehr schmalen Displays. Gleiche Kartenhoehen, einheitliche Logos, BWCL-Kurzname. Zusatzbeschreibungen sind auf Mobilgeraeten ausgeblendet. JavaScript-Funktionen und Firestore-Regeln unveraendert. Visuelle Browserpruefung war nicht verfuegbar.
+PRUEFUNG
+37 aktuelle Mitglieder und 11 aktuelle Matchdatensaetze gelesen. JDs alter Gegnereintrag faellt heraus, die Historien der anderen 36 Mitglieder bleiben unveraendert. Profil und Ranking zeigen fuer JD keine alten Ergebnisse und 0 Punkte. Zusaetzlich getestet: WD-Sieg am Eintrittstag zaehlt, aeltere WD-Sets nicht, Gegnerseite nicht, interne Spiele beide Seiten, gespeichertes Datum hat Vorrang, ungueltiges Datum wertet konservativ nicht. JavaScript-Syntax und Dateiverweise geprueft. Keine Live-Firestore-Daten geaendert. Visuelle Browserpruefung nicht verfuegbar.
