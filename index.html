@@ -2447,7 +2447,8 @@ header .brand-title { font-size:1.25rem; }
 <link rel="stylesheet" href="partners-responsive.css?v=1">
 <script src="membership-starts.js?v=1"></script>
 <link rel="stylesheet" href="white-armor.css?v=1">
-<link rel="stylesheet" href="armor-frames.css?v=1"></head>
+<link rel="stylesheet" href="armor-frames.css?v=1"><link rel="stylesheet" href="white-armor-d.css?v=1">
+</head>
 <body class="wd-white-armor">
   <!-- White Dragon rank insignia: self-contained SVG symbols, no extra assets. -->
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden">
@@ -2494,14 +2495,14 @@ header .brand-title { font-size:1.25rem; }
 
   <!-- HERO COMMAND BANNER -->
   
-  <section class="hero-banner"><div class="winter-banner christmas-banner"><img src="armor-banner.jpg" alt="White Dragon flying ahead and pulling Santa in his Christmas sleigh" width="2172" height="724" fetchpriority="high"><div class="christmas-banner-title"><p class="banner-eyebrow">Community · Competition · Teamplay</p><h1>WHITE DRAGON CLAN</h1><p class="banner-subtitle">STARCRAFT · REMASTERED</p><div class="banner-clan-details"><span>EST. <b>2021</b></span><span><b>US West</b></span><span>Channel <b>Op White-Dragon</b></span></div><div class="banner-live-clocks" aria-label="Current time in Germany and US Eastern"><span><span id="banner-zone-cet">CET</span><strong id="clock-berlin">--:--:--</strong></span><span><span id="banner-zone-est">EST</span><strong id="clock-et">--:--:--</strong></span></div></div></div></section>
+  <section class="hero-banner"><div class="winter-banner christmas-banner"><img src="armor-banner.jpg" alt="White Dragon flying ahead and pulling Santa in his Christmas sleigh" width="2172" height="724" fetchpriority="high"><div class="christmas-banner-title"><p class="banner-eyebrow">Community · Competition · Teamplay</p><h1>WHITE DRAGON<br>CLAN</h1><p class="banner-subtitle">STARCRAFT · REMASTERED</p><div class="banner-clan-details"><span>EST. <b>2021</b></span><span><b>US West</b></span><span>Channel <b>Op White-Dragon</b></span></div><div class="banner-live-clocks" aria-label="Current time in Germany and US Eastern"><span><span id="banner-zone-cet">CET</span><strong id="clock-berlin">--:--:--</strong></span><span><span id="banner-zone-est">EST</span><strong id="clock-et">--:--:--</strong></span></div></div></div></section>
 
   <!-- ==================== 1. OVERVIEW TAB ==================== -->
   <section id="tab-overview" class="section-wrap winter-overview active-tab">
     <div class="winter-top-grid">
-      <section class="winter-panel winter-calendar" aria-labelledby="winter-calendar-heading"><div class="winter-heading"><h2 id="winter-calendar-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5z M8 2v6M16 2v6M5 10h14 M8 14h2M14 14h2M8 18h2"/></svg>Calendar</h2><div class="wd-cal-nav"><button type="button" onclick="shiftClanCalendar(-1)" aria-label="Previous month">‹</button><strong id="wd-cal-title">Calendar</strong><button type="button" onclick="shiftClanCalendar(1)" aria-label="Next month">›</button></div></div>
+      <section class="winter-panel winter-calendar" aria-labelledby="winter-calendar-heading"><div class="winter-heading"><h2 id="winter-calendar-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5z M8 2v6M16 2v6M5 10h14 M8 14h2M14 14h2M8 18h2"/></svg>Calendar</h2></div>
         <div class="winter-calendar-inner">
-          <div class="wd-calendar" id="wd-calendar"><div class="wd-cal-board">
+          <div class="wd-calendar" id="wd-calendar"><div class="wd-cal-board"><div class="wd-cal-nav"><button type="button" onclick="shiftClanCalendar(-1)" aria-label="Previous month">‹</button><strong id="wd-cal-title">Calendar</strong><button type="button" onclick="shiftClanCalendar(1)" aria-label="Next month">›</button></div>
             
             <div class="wd-cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
             <div class="wd-cal-grid" id="wd-cal-grid"></div><div id="wd-mobile-agenda" hidden></div>
@@ -2514,7 +2515,8 @@ header .brand-title { font-size:1.25rem; }
     <div class="winter-bottom-grid">
       <section class="winter-panel winter-news" aria-labelledby="winter-news-heading"><div class="winter-heading"><h2 id="winter-news-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM6 8h4v5H6zM13 8h5M13 11h5M6 16h12"/></svg>Latest News</h2><button type="button" onclick="switchTab('community')">All news →</button></div><div id="latest-transmission-card"><p class="winter-empty">Loading clan news…</p></div></section>
       <section class="winter-panel winter-ranking" aria-labelledby="winter-ranking-heading"><div class="winter-heading"><h2 id="winter-ranking-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12h4v9M10 21V7h4v14M17 21V3h4v18"/></svg>Member Ranking</h2><button type="button" onclick="openWdFullRanking()">View all →</button></div><div class="reference-ranking-head" aria-hidden="true"><span>MEMBER</span><span>POINTS</span></div><div id="overview-points-ranking-list"><p class="winter-empty">Loading member ranking…</p></div></section>
-      <section class="winter-panel winter-join" aria-labelledby="winter-join-heading"><h2 id="winter-join-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-4c0-3 12-3 12 0v4M18 9v10M13 14h10"/></svg>Join the Clan</h2><div class="winter-panel-body"><p class="join-intro">Be part of White Dragon Clan!</p><p>Play StarCraft: Remastered with a friendly community. Practice together, share replays and compete in clan matches.</p><button class="winter-primary" type="button" id="clan-apply-open" aria-haspopup="dialog" aria-controls="clan-apply-dialog">APPLY NOW →</button></div></section>
+      <section class="winter-panel winter-join" aria-labelledby="winter-join-heading"><h2 id="winter-join-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-4c0-3 12-3 12 0v4M18 9v10M13 14h10"/></svg>Join the Clan</h2><div class="winter-panel-body"><p class="join-intro">PLAY / COMPETE
+IMPROVE / TOGETHER</p><p>Join White Dragon. Practice, share replays and compete together.</p><button class="winter-primary" type="button" id="clan-apply-open" aria-haspopup="dialog" aria-controls="clan-apply-dialog">APPLY NOW →</button></div></section>
     </div>
   </section>
 
@@ -4280,7 +4282,7 @@ header .brand-title { font-size:1.25rem; }
 
   <footer>
     <div class="league-partners">
-      <p class="league-partners-label">Community</p>
+      <p class="league-partners-label">Partners</p>
       <div class="league-partner-row">
         <a class="league-partner" href="https://bombasticstarleague.com/seasons/100bc3e7-adee-4917-b438-db5eb540c055" target="_blank" rel="noopener noreferrer">
           <img loading="lazy" decoding="async" src="https://bombasticstarleague.com/android-chrome-192x192.png" alt="Bombastic Star League" onerror="this.onerror=null;this.src='https://bombasticstarleague.com/android-chrome-192x192.png'">
