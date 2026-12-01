@@ -1,0 +1,21 @@
+.wd-white-armor .league-partners-label{display:none!important}
+.wd-white-armor .winter-primary{box-sizing:border-box!important;border:12px solid transparent!important;border-image:url('armor-button.svg') 20 fill / 12px stretch!important;background:transparent!important;clip-path:none!important;border-radius:0!important;color:#fff!important;box-shadow:0 3px 3px #0004!important;text-shadow:0 2px 2px #000!important;font-weight:800!important;letter-spacing:.025em!important;position:relative;transition:filter .15s,transform .15s}
+.wd-white-armor .winter-primary:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.wd-white-armor .winter-primary:active{transform:translateY(1px)}
+.wd-white-armor .winter-primary:focus-visible{outline:2px solid #00cce7!important;outline-offset:3px}
+.wd-white-armor .winter-join .winter-panel-body>.winter-primary{width:min(100%,320px)!important;max-width:100%!important;min-height:54px!important;padding:5px 15px!important;font-size:19px!important;align-self:flex-end!important;margin-top:auto!important}
+.wd-white-armor .next-footer>.winter-primary{min-height:46px!important;padding:3px 8px!important}
+@media(min-width:761px){
+.wd-white-armor header{height:auto!important;min-height:0!important;bottom:auto!important;top:10px!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;position:fixed!important}
+.wd-white-armor header .nav-container{height:auto!important;min-height:0!important;overflow:visible!important;padding-bottom:5px!important;gap:7px!important}
+.wd-white-armor header .nav-links{margin-bottom:0!important;gap:4px!important}.wd-white-armor header .winter-tools{margin-top:5px!important}
+.wd-white-armor header .nav-links .nav-tab-btn{min-height:34px!important;padding:7px 10px!important}
+.wd-white-armor .hero-banner,.wd-white-armor .section-wrap,.wd-white-armor footer{max-width:1960px!important}
+.wd-white-armor .winter-banner.christmas-banner{height:250px!important;min-height:250px!important;max-height:250px!important}
+.wd-white-armor .winter-calendar-inner{padding:14px!important}.wd-white-armor .wd-cal-day{height:32px!important;min-height:32px!important;max-height:32px!important}
+.wd-white-armor .winter-next{padding:14px!important;gap:12px!important}.wd-white-armor .winter-next .next-clan-logo{width:90px!important;height:84px!important}
+.wd-white-armor .winter-join .winter-panel-body{min-height:255px!important}.wd-white-armor .winter-news #latest-transmission-card>.reference-news-row{min-height:84px!important}.wd-white-armor .winter-ranking #overview-points-ranking-list>div{min-height:46px!important}
+.wd-white-armor .winter-join .join-intro{font-size:16px!important}.wd-white-armor .winter-join .winter-panel-body>p:not(.join-intro){font-size:12px!important}
+}
+@media(min-width:2000px){body.wd-white-armor{padding-left:calc(max(0px,(100vw - 2200px)/2) + 230px)!important;padding-right:max(0px,calc((100vw - 2200px)/2))!important}.wd-white-armor header{left:max(0px,calc((100vw - 2200px)/2))!important}.wd-white-armor #webmaster-banner{max-width:1960px!important}}
+@media(max-width:760px){.wd-white-armor .winter-join .winter-panel-body>.winter-primary{align-self:center!important;min-height:52px!important}}

@@ -1,5 +1,7 @@
-WHITE ARMOR D SOLID
+WHITE ARMOR BALANCED
 
-Upload all files and folders from this package. The final stylesheet is armor-solid.css?v=2.
+Upload the entire package contents.
 
-Full-width banner artwork, bounded desktop dashboard (including ultrawide monitors), substantial silver beveled frames and stepped black headings. Existing winter logo, JavaScript and data are unchanged. Static checks passed; no browser visual verification.
+Removed Partners label; existing banner links retained. New black and silver beveled button artwork with cyan corner. Sidebar frame ends after navigation instead of filling the viewport. Wider overview with more balanced card spacing. Mobile rules retained.
+
+Application scripts unchanged. Static checks passed. Browser visual verification not performed.
