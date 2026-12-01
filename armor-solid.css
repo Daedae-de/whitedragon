@@ -1,0 +1,34 @@
+/* Structural D shell. Last stylesheet intentionally owns the overview geometry. */
+@media(min-width:761px){
+body.wd-white-armor{--winter-sidebar:220px;padding-left:230px!important}
+.wd-white-armor header{width:220px!important;border:18px solid transparent!important;border-image:url('armor-solid.svg') 24 / 18px stretch!important;background:linear-gradient(110deg,#fff,#e3e5e7)!important}
+.wd-white-armor header .nav-container{padding:0!important;gap:8px!important}
+.wd-white-armor header .crest-nav-img{width:100%!important;max-width:180px!important;height:auto!important}
+.wd-white-armor .hero-banner,.wd-white-armor .section-wrap,.wd-white-armor footer{max-width:1660px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;padding-left:8px!important;padding-right:8px!important}
+.wd-white-armor .winter-banner.christmas-banner{height:220px!important;min-height:220px!important;max-height:220px!important;border:18px solid transparent!important;border-image:url('armor-solid.svg') 24 / 18px stretch!important;background:#143044!important;isolation:isolate}
+.wd-white-armor .christmas-banner>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 55%!important;mask-image:none!important;opacity:1!important;z-index:0!important}
+.wd-white-armor .christmas-banner::after{content:''!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,#061321dd 0%,#071523aa 28%,transparent 65%)!important;pointer-events:none;z-index:1!important}
+.wd-white-armor .christmas-banner .christmas-banner-title{position:absolute!important;inset:22px auto 20px 24px!important;transform:none!important;width:54%!important;display:grid!important;grid-template-columns:1.5fr 1fr!important;grid-template-rows:auto auto!important;gap:8px 18px!important;align-content:center!important;z-index:2!important;background:transparent!important;padding:0!important}
+.wd-white-armor .christmas-banner h1{font-size:clamp(25px,2.4vw,43px)!important;line-height:.98!important;margin:0!important;grid-column:1!important;grid-row:1!important;text-shadow:0 2px 2px #000!important}
+.wd-white-armor .christmas-banner .banner-subtitle{grid-column:1!important;grid-row:2!important;font-size:10px!important;margin:0!important}
+.wd-white-armor .banner-clan-details{grid-column:2!important;grid-row:1!important;font-size:11px!important;gap:4px!important}
+.wd-white-armor .banner-live-clocks{grid-column:2!important;grid-row:2!important;gap:4px!important}.wd-white-armor .banner-live-clocks strong{font-size:11px!important}
+.wd-white-armor .winter-top-grid,.wd-white-armor .winter-bottom-grid{gap:12px!important;margin-bottom:12px!important}
+.wd-white-armor .winter-panel{border:18px solid transparent!important;border-image:url('armor-solid.svg') 24 / 18px stretch!important;border-radius:0!important;background:linear-gradient(130deg,#fff 15%,#f4f4f4 50%,#e7e8e9)!important;box-shadow:0 2px 3px #0004!important}
+.wd-white-armor .winter-panel::before{top:-18px!important;height:18px!important;width:150px!important;left:40%!important}
+.wd-white-armor .winter-panel>h2,.wd-white-armor .winter-panel>.winter-heading{height:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;padding:4px 10px!important;font-size:16px!important;background:linear-gradient(#292929,#080a0b)!important;border-bottom:1px solid #fff!important;clip-path:polygon(0 7px,7px 0,38% 0,calc(38% + 10px) 7px,80% 7px,calc(80% + 7px) 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)!important}
+.wd-white-armor .winter-panel>.winter-heading>h2{font-size:16px!important;height:auto!important;min-height:0!important;max-height:none!important}
+.wd-white-armor .winter-calendar-inner{padding:10px!important;flex:0 0 auto!important;align-content:start!important}
+.wd-white-armor .wd-cal-day{height:28px!important;min-height:28px!important;max-height:28px!important}.wd-white-armor .wd-cal-day b{font-size:12px!important}
+.wd-white-armor .wd-cal-board .wd-cal-nav{min-height:24px!important;height:24px!important;margin-bottom:6px!important;padding:0!important;background:none!important}
+.wd-white-armor .winter-next{padding:10px 12px!important;gap:8px!important;min-height:0!important;flex:0 0 auto!important}
+.wd-white-armor .winter-next .next-clan-logo{width:78px!important;height:72px!important}.wd-white-armor .winter-next .next-team strong{font-size:14px!important}
+.wd-white-armor .next-footer{padding-top:8px!important;margin-top:0!important;gap:9px!important}.wd-white-armor .next-metadata{padding:5px 8px!important}.wd-white-armor .next-metadata dt{font-size:10px!important}.wd-white-armor .next-metadata dd{font-size:11px!important}
+.wd-white-armor .last-match-summary{margin-top:5px!important;padding-top:7px!important}.wd-white-armor .last-match-label{max-width:none!important;white-space:nowrap!important;font-size:9px!important;padding:6px!important}.wd-white-armor .last-match-row{min-height:28px!important}
+.wd-white-armor .winter-join .winter-panel-body{min-height:220px!important;padding:15px 10px 10px!important}.wd-white-armor .winter-join .winter-panel-body>p:not(.join-intro){font-size:11px!important}.wd-white-armor .winter-join .join-intro{font-size:14px!important}
+.wd-white-armor .winter-ranking #overview-points-ranking-list>div{min-height:39px!important;padding:5px 2px!important}.wd-white-armor .winter-news #latest-transmission-card>.reference-news-row{min-height:72px!important;padding:8px 0!important}
+.wd-white-armor .league-partners{border:14px solid transparent!important;border-image:url('armor-solid.svg') 24 / 14px stretch!important}
+}
+@media(min-width:2000px){body.wd-white-armor{padding-left:calc((100vw - 1900px)/2 + 230px)!important;padding-right:calc((100vw - 1900px)/2)!important}.wd-white-armor header{left:calc((100vw - 1900px)/2)!important}.wd-white-armor #webmaster-banner{max-width:1660px!important;margin:auto!important}}
+@media(max-width:1180px) and (min-width:761px){body.wd-white-armor{padding-left:190px!important}.wd-white-armor header{width:180px!important}.wd-white-armor .christmas-banner .christmas-banner-title{width:65%!important}.wd-white-armor .winter-top-grid{grid-template-columns:1fr!important}}
+@media(max-width:760px){.wd-white-armor .winter-panel{border-image-source:url('armor-solid.svg')!important}.wd-white-armor .winter-banner.christmas-banner{border-image-source:url('armor-solid.svg')!important}}

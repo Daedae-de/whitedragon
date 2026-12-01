@@ -1,7 +1,5 @@
-WHITE ARMOR D – COMPACT
+WHITE ARMOR D SOLID
 
-Upload the complete contents of this folder to your website, keeping the asset folders.
+Upload all files and folders from this package. The final stylesheet is armor-solid.css?v=2.
 
-Changes: compact banner and dashboard, stepped silver frames, shorter black headings, compact ranking and news, illustrated join panel, single desktop partner rail. Responsive mobile styles included.
-
-Existing application scripts, data IDs, membership/statistics logic and winter logo are unchanged. JavaScript syntax, CSS asset references and package consistency were checked. Browser visual verification was not available.
+Full-width banner artwork, bounded desktop dashboard (including ultrawide monitors), substantial silver beveled frames and stepped black headings. Existing winter logo, JavaScript and data are unchanged. Static checks passed; no browser visual verification.
