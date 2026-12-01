@@ -15,3 +15,5 @@ JavaScript-Syntax aller eingebundenen lokalen Skripte und unveraenderte Inline-S
 
 BANNER
 Die Datei armor-banner.jpg wurde aus einer mit dem eingebauten Bildwerkzeug erzeugten Farbvariante des bisherigen Winterbanners komprimiert. Das bisherige Motiv bleibt als christmas-rudolph.jpg im Paket erhalten.
+
+FRAME CORRECTION: Einheitliche abgeschraegte Metallrahmen fuer Banner und alle Overview-Karten, als skalierbares SVG-Neunsegment-Rahmenbild (armor-frame.svg). Kopfzeilen haben dieselbe Hoehe; doppelte Mindesthoehe verschachtelter Ueberschriften entfernt. Mobile Rahmen sind schmaler. Neue Dateien armor-frames.css und armor-frame.svg unbedingt mit hochladen. Funktionsskripte/IDs unveraendert. Visuelle Browserpruefung weiterhin ausstehend.
