@@ -137,7 +137,7 @@ function renderWDCalendarAgenda(allItems) {
     var parts=item.key.split('-').map(Number);date.textContent=new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString('en-US',{month:'short',day:'numeric'});
     var text=document.createElement('span'),title=document.createElement('strong'),category=document.createElement('small');
     title.textContent=item.title||'Event';category.textContent=calendarCategoryLabel(item);
-    text.append(title,category);button.append(date,text);button.onclick=function(){selectClanCalendarDay(item.key);};list.appendChild(button);
+    text.append(title,category);button.append(date,text);var wdCat=String(category.textContent||'');button.dataset.type=item.kind==='match'?(/league|bwcl/i.test(wdCat)?'league':'match'):(/league|bwcl/i.test(wdCat)?'league':'event');button.onclick=function(){selectClanCalendarDay(item.key);};list.appendChild(button);
   });
   if(upcoming.length>4){var more=document.createElement('p');more.className='winter-empty';more.textContent='+'+(upcoming.length-4)+' more upcoming · select dates in the calendar';list.appendChild(more);}
   winterRefreshNextMatch();

@@ -2452,6 +2452,7 @@ header .brand-title { font-size:1.25rem; }
 <link rel="stylesheet" href="armor-balance.css?v=1">
 <link rel="stylesheet" href="armor-refine.css?v=1">
 <link rel="stylesheet" href="armor-unified.css?v=1">
+<link rel="stylesheet" href="armor-d-final.css?v=1">
 </head>
 <body class="wd-white-armor">
   <!-- White Dragon rank insignia: self-contained SVG symbols, no extra assets. -->
@@ -2518,7 +2519,7 @@ header .brand-title { font-size:1.25rem; }
     </div>
     <div class="winter-bottom-grid">
       <section class="winter-panel winter-news" aria-labelledby="winter-news-heading"><div class="winter-heading"><h2 id="winter-news-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM6 8h4v5H6zM13 8h5M13 11h5M6 16h12"/></svg>Latest News</h2><button type="button" onclick="switchTab('community')">All news →</button></div><div id="latest-transmission-card"><p class="winter-empty">Loading clan news…</p></div></section>
-      <section class="winter-panel winter-ranking" aria-labelledby="winter-ranking-heading"><div class="winter-heading"><h2 id="winter-ranking-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12h4v9M10 21V7h4v14M17 21V3h4v18"/></svg>Member Ranking</h2><button type="button" onclick="openWdFullRanking()">View all →</button></div><div class="reference-ranking-head" aria-hidden="true"><span>MEMBER</span><span>POINTS</span></div><div id="overview-points-ranking-list"><p class="winter-empty">Loading member ranking…</p></div></section>
+      <section class="winter-panel winter-ranking" aria-labelledby="winter-ranking-heading"><div class="winter-heading"><h2 id="winter-ranking-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12h4v9M10 21V7h4v14M17 21V3h4v18"/></svg>Member Ranking</h2><button type="button" onclick="openWdFullRanking()">View all →</button></div><div class="reference-ranking-head" aria-hidden="true"><span>MEMBER (RACE)</span><span>POINTS</span></div><div id="overview-points-ranking-list"><p class="winter-empty">Loading member ranking…</p></div></section>
       <section class="winter-panel winter-join" aria-labelledby="winter-join-heading"><h2 id="winter-join-heading"><svg class="panel-heading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-4c0-3 12-3 12 0v4M18 9v10M13 14h10"/></svg>Join the Clan</h2><div class="winter-panel-body"><p class="join-intro">PLAY / COMPETE
 IMPROVE / TOGETHER</p><p>Join White Dragon. Practice, share replays and compete together.</p><button class="winter-primary" type="button" id="clan-apply-open" aria-haspopup="dialog" aria-controls="clan-apply-dialog">APPLY NOW ❯</button></div></section>
     </div>
@@ -11619,7 +11620,7 @@ function updateMatchTimePreview(){
 </dialog>
 
 
-<script src="winter.js?v=alllogos1"></script>
+<script src="winter.js?v=armord1"></script>
 <dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Join White Dragon Clan</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close joining information" autofocus>×</button></div><div class="clan-apply-body"><p>Meet us on Battle.net, join our ShieldBattery channel, or contact a clan representative on Discord.</p><dl class="clan-channel"><dt>Gateway</dt><dd>US West</dd><dt>Channel</dt><dd>Op White-Dragon</dd></dl><a class="winter-primary clan-shieldbattery-link" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Join White Dragon on ShieldBattery ↗</a><button type="button" class="winter-primary" onclick="copyJoinInfo()">Copy joining details</button><div class="clan-discord-contacts" aria-label="Discord recruitment contacts"><span class="clan-contact-label">Contact us on Discord</span><a class="winter-primary clan-contact" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer"><span>LunarPop[WD]</span><span aria-hidden="true">↗</span></a><a class="winter-primary clan-contact" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer"><span>z'DAwgZ[WD]</span><span aria-hidden="true">↗</span></a><a class="winter-primary clan-contact" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer"><span>Cheesecake[WD]</span><span aria-hidden="true">↗</span></a></div></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country1"></script>
