@@ -1,7 +1,7 @@
-WHITE ARMOR REFINED
+WHITE ARMOR UNIFIED
 
-Upload all package files and folders.
+Upload the complete folder contents.
 
-Banner facts and clocks use aligned columns; Next Match uses a shared metallic data strip; button hover keeps its color and only moves; cyan stripes are a clean three-slash vector; thinner bevels and stepped headers adjusted toward reference D.
+Shared 14px silver shell for desktop cards, banner, navigation and link rail. Detached top ornaments removed; shared stepped black header shape. Banner artwork contained instead of cropped; fixed-width clocks and compact facts. Button border-image and rectangular box shadow removed; shaped artwork only.
 
-All functional JavaScript and data remain unchanged. Static checks passed. Browser visual verification not performed.
+Existing JavaScript and data unchanged. Static checks passed. Browser visual verification not performed; this is a code-based interpretation of concept D, not a verified pixel-identical reproduction.

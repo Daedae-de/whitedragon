@@ -1,0 +1,26 @@
+/* One shared silver shell; no detached ornaments or rectangular button backing. */
+.wd-white-armor .winter-primary,.wd-white-armor .winter-primary:hover,.wd-white-armor .winter-primary:active{border:0!important;border-image:none!important;border-radius:0!important;background-color:transparent!important;background-image:url('armor-button.svg')!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:none!important;filter:none!important;outline-offset:3px;clip-path:polygon(7% 0,94% 0,100% 30%,94% 100%,5% 100%,0 76%)!important;padding:13px 22px!important}
+.wd-white-armor .winter-primary::before,.wd-white-armor .winter-primary::after{content:none!important;display:none!important}
+.wd-white-armor .next-footer>.winter-primary{min-height:48px!important;padding:12px 20px!important}.wd-white-armor .winter-join .winter-panel-body>.winter-primary{min-height:56px!important;padding:14px 26px!important}
+.wd-white-armor .winter-panel,.wd-white-armor .winter-banner.christmas-banner,.wd-white-armor .league-partners{border:14px solid transparent!important;border-image:url('armor-unified.svg') 24 / 14px stretch!important;box-shadow:0 2px 3px #0002!important;border-radius:0!important}
+.wd-white-armor .winter-panel{background:linear-gradient(125deg,#fff,#f3f3f4 70%,#e6e8ea)!important}
+.wd-white-armor .winter-panel::before{display:none!important;content:none!important}
+.wd-white-armor .winter-panel>h2,.wd-white-armor .winter-panel>.winter-heading{background:linear-gradient(#2c2e30,#080a0c)!important;clip-path:polygon(0 8px,8px 0,42% 0,calc(42% + 10px) 8px,calc(65% - 10px) 8px,65% 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)!important;box-shadow:inset 0 1px #fff9!important;border-bottom:1px solid #92999e!important}
+.wd-white-armor .league-partner-row .league-partner{box-shadow:none!important}
+@media(min-width:761px){
+.wd-white-armor header{border:14px solid transparent!important;border-image:url('armor-unified.svg') 24 / 14px stretch!important}
+.wd-white-armor .winter-banner.christmas-banner{height:250px!important;min-height:250px!important;max-height:250px!important;background:#10273c!important;overflow:hidden!important}
+.wd-white-armor .christmas-banner>img{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:65%!important;height:100%!important;object-fit:contain!important;object-position:right center!important;mask-image:linear-gradient(90deg,transparent 0%,#000 14%)!important}
+.wd-white-armor .christmas-banner::after{background:linear-gradient(90deg,#0b2138 0%,#0b2138d9 28%,transparent 60%)!important;z-index:1!important}
+.wd-white-armor .christmas-banner::before{content:''!important;position:absolute!important;width:110px!important;height:12px!important;top:0!important;left:45%!important;z-index:4!important;background:repeating-linear-gradient(125deg,#13191d 0 3px,#bec5ca 3px 6px)!important;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 100%,0 100%);pointer-events:none}
+.wd-white-armor .christmas-banner .christmas-banner-title{inset:30px auto 28px 22px!important;width:52%!important;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) 120px!important;gap:12px!important;align-content:center!important;align-items:center!important}
+.wd-white-armor .christmas-banner h1{font-size:clamp(23px,2.1vw,39px)!important;line-height:1!important;letter-spacing:0!important}
+.wd-white-armor .christmas-banner .banner-subtitle{font-size:9px!important;letter-spacing:.07em!important}
+.wd-white-armor .banner-clan-details{background:none!important;padding:0 0 0 10px!important;font-size:10px!important;gap:5px!important;border-left:1px solid #aebecb!important}
+.wd-white-armor .banner-clan-details>span{white-space:normal!important}
+.wd-white-armor .banner-live-clocks{width:120px!important;min-width:0!important;justify-self:start!important;gap:7px!important}
+.wd-white-armor .banner-live-clocks>span{width:120px!important;min-width:0!important;grid-template-columns:25px 1fr!important;gap:5px!important;padding:6px!important}
+.wd-white-armor .banner-live-clocks strong{font-size:12px!important}.wd-white-armor .banner-live-clocks>span>span{font-size:10px!important}
+}
+@media(min-width:761px) and (max-width:1180px){.wd-white-armor .christmas-banner .christmas-banner-title{width:78%!important;grid-template-columns:1.2fr 1fr 110px!important}.wd-white-armor .banner-live-clocks,.wd-white-armor .banner-live-clocks>span{width:110px!important}.wd-white-armor .christmas-banner>img{width:75%!important;opacity:.65!important}}
+@media(max-width:760px){.wd-white-armor .winter-panel,.wd-white-armor .winter-banner.christmas-banner,.wd-white-armor .league-partners{border-width:8px!important;border-image-width:8px!important}.wd-white-armor .winter-primary{min-height:48px!important}}
