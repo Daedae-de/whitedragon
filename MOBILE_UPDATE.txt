@@ -1,7 +1,7 @@
-MOBILE UPDATE – 2 December 2026
+RESPONSIVE FIX – 2 December 2026
 
-Built from your uploaded White_Dragon_Armor_D_1.zip. Upload the complete contents of this folder. The final stylesheet must be mobile-friendly.css?v=20261202.
+Upload the entire package including the updated index.html, armor-d-final.css, mobile-friendly.css and responsive-fix.css. Cache version identifiers updated.
 
-Below 1100 CSS pixels: collapsible top navigation; stacked overview cards; full-width calendar with larger dates and agenda below; legible match metadata in separate rows; touch-sized buttons; two-column link banners; 16px form inputs; responsive dialogs. Desktop theme retained. Reduced-motion preferences respected.
+Full desktop shell now starts at 1600 CSS pixels instead of 1100. Below 1600: top menu, one-column overview and no fixed outer screen frame. Between 1600 and 1899: less dense desktop grid. Metadata decorations removed in compact mode to prevent interference. JavaScript and stored data unchanged.
 
-Checks: original HTML differs only by added CSS link; all original JS byte-identical; JS syntax valid; CSS braces balanced; winter logo and banner byte-identical. No browser rendering/device verification performed.
+Static checks passed; breakpoint coverage checked from 320 to 1920 CSS pixels. These are configuration checks, not browser rendering tests.

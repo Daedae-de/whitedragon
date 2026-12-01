@@ -1,0 +1,23 @@
+/* Prevent the full dashboard from activating before its contents fit. */
+@media(max-width:1599px){
+html body.wd-white-armor::before,html body.wd-white-armor::after{content:none!important;display:none!important}
+html body.wd-white-armor .hero-banner{padding-top:10px!important}
+html body.wd-white-armor .christmas-banner>img{max-width:100%!important;-webkit-mask-image:linear-gradient(transparent,#000 20%)!important}
+html body.wd-white-armor .next-meta-field::before,html body.wd-white-armor .reference-news-row::after{content:none!important;display:none!important}
+html body.wd-white-armor .next-meta-field{justify-content:initial!important;flex-direction:row!important;text-align:left!important}
+html body.wd-white-armor .next-meta-field dd{text-transform:none!important}
+html body.wd-white-armor .winter-panel>h2,html body.wd-white-armor .winter-panel>.winter-heading{overflow:visible!important}
+html body.wd-white-armor .reference-news-copy{min-width:0!important}
+html body.wd-white-armor .reference-news-copy p{display:block!important;overflow:visible!important;white-space:normal!important;text-overflow:clip!important}
+html body.wd-white-armor .winter-join .winter-panel-body>.winter-primary{white-space:nowrap!important;line-height:1.2!important}
+html body.wd-white-armor .winter-join .winter-panel-body::before{width:43%!important;height:80%!important;top:0!important}
+html body.wd-white-armor .league-partner-row .league-partner strong{white-space:normal!important}
+}
+@media(min-width:1600px) and (max-width:1899px){
+html body.wd-white-armor .winter-top-grid{grid-template-columns:minmax(0,1fr)!important}
+html body.wd-white-armor .winter-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body.wd-white-armor .winter-join{grid-column:1/-1!important}
+html body.wd-white-armor .next-footer{grid-template-columns:minmax(0,1fr) auto!important}
+html body.wd-white-armor .league-partner-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:1900px){html body.wd-white-armor .next-footer{grid-template-columns:minmax(0,1fr)!important}html body.wd-white-armor .next-footer>.winter-primary{justify-self:end!important}}
