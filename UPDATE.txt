@@ -1,7 +1,1 @@
-WINTER READABILITY UPDATE
-
-Upload the complete folder contents.
-
-Footer text contrast increased. Hierarchy headers use silver/white with dark labels. Calendar selected/today/hover/pressed states now have explicit readable text and background colors. Geometric mountain SVG replaced with generated winter-panorama.jpg across full banner width; existing dragon/Santa artwork and winter logo retained.
-
-Checks: HTML changes only by final CSS link; JS byte-identical; CSS braces balanced; foreground/background contrast for selected day, hover, hierarchy and footer above 4.5:1. These are static checks, not browser rendering verification.
+Removed only the outer page frame. Card and navigation borders remain. JavaScript unchanged. Upload all package contents. CSS cache version updated. Static checks passed; no browser visual verification.

@@ -25,10 +25,7 @@
       linear-gradient(135deg,#f6f7f8 0%,#e2e6e9 55%,#d3d8dc 100%)!important;
     background-attachment:fixed!important;
   }
-  html body.wd-white-armor::after{
-    content:''!important;position:fixed;inset:6px;z-index:900;pointer-events:none;
-    border:18px solid transparent;border-image:url('armor-unified.svg') 24 / 18px stretch;
-  }
+  html body.wd-white-armor::after{content:none!important;display:none!important;border:0!important}
   html body.wd-white-armor .ambient-bg,
   html body.wd-white-armor .grid-overlay{display:none!important}
 

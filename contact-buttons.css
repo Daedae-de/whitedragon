@@ -1,0 +1,13 @@
+/* One contact action component. Text and artwork share the same full-width box. */
+html body.wd-white-armor .wd-contact-action,html body.wd-white-armor .wd-contact-action:hover,html body.wd-white-armor .wd-contact-action:active{box-sizing:border-box!important;display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:60px!important;margin:0!important;padding:18px 30px!important;border:0!important;border-image:none!important;border-radius:0!important;background:transparent url('armor-button.svg') center/100% 100% no-repeat!important;box-shadow:none!important;clip-path:polygon(7% 0,94% 0,100% 30%,94% 100%,5% 100%,0 76%)!important;color:#fff!important;font:700 16px/1.35 Inter,Arial,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;text-align:center!important;text-shadow:0 1px 2px #000!important;white-space:normal!important;overflow-wrap:anywhere!important;cursor:pointer;transition:transform .15s}
+html body.wd-white-armor .wd-contact-action::before,html body.wd-white-armor .wd-contact-action::after{content:none!important;display:none!important}
+html body.wd-white-armor .wd-contact-action>span{display:block!important;position:static!important;color:inherit!important;font:inherit!important;text-shadow:inherit!important;text-align:center!important;min-width:0!important;white-space:normal!important}
+html body.wd-white-armor .wd-contact-action>span[aria-hidden]{display:none!important}
+html body.wd-white-armor .wd-contact-action:hover{transform:translateY(-2px)!important}
+html body.wd-white-armor .wd-contact-action:active{transform:translateY(0)!important}
+html body.wd-white-armor .wd-contact-action:focus-visible{outline:2px solid #0098ae!important;outline-offset:3px!important}
+html body.wd-white-armor .clan-apply-body{display:flex!important;flex-direction:column!important;gap:14px!important}
+html body.wd-white-armor .clan-apply-body .clan-discord-contacts{display:flex!important;flex-direction:column!important;gap:12px!important}
+html body.wd-white-armor .application-aside .wd-contact-action{align-self:stretch!important;margin:0!important}
+@media(max-width:480px){html body.wd-white-armor .wd-contact-action{font-size:15px!important;min-height:60px!important;padding:17px 25px!important}}
+@media(prefers-reduced-motion:reduce){html body.wd-white-armor .wd-contact-action{transition:none!important}html body.wd-white-armor .wd-contact-action:hover{transform:none!important}}

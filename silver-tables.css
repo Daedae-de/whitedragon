@@ -1,0 +1,13 @@
+/* Silver table headers, readable banner labels, unframed link banners. */
+html body.wd-white-armor .data-table th{background:linear-gradient(#fafbfc,#dce2e6)!important;color:#18252f!important;border-color:#aab8c2!important;text-shadow:none!important;font-weight:750!important}
+html body.wd-white-armor .data-table td{color:#243a49!important}
+html body.wd-white-armor .data-table tbody tr:hover td{background:#edf1f4!important;color:#18252f!important}
+html body.wd-white-armor .christmas-banner .banner-clan-details{background:#071521e8!important;border-left:3px solid #00cce3!important;padding:12px 14px!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important;line-height:1.55!important;gap:6px!important}
+html body.wd-white-armor .christmas-banner .banner-clan-details span,html body.wd-white-armor .christmas-banner .banner-clan-details strong{color:#fff!important;text-shadow:none!important}
+html body.wd-white-armor .christmas-banner h1{color:#fff!important;text-shadow:0 2px 3px #000,0 0 16px #041221!important}
+html body.wd-white-armor .christmas-banner .banner-subtitle{display:table!important;width:max-content!important;max-width:100%!important;background:#071521df!important;color:#fff!important;padding:6px 9px!important;text-shadow:none!important}
+html body.wd-white-armor .league-partners{border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;background:transparent!important;padding:8px 0!important}
+html body.wd-white-armor .league-partners::before,html body.wd-white-armor .league-partners::after{content:none!important;display:none!important}
+html body.wd-white-armor .league-partner-row{border:0!important;box-shadow:none!important;background:transparent!important}
+html body.wd-white-armor .league-partner-row .league-partner{border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
+@media(max-width:1599px){html body.wd-white-armor .christmas-banner .banner-clan-details{font-size:14px!important;padding:9px 11px!important;line-height:1.5!important}html body.wd-white-armor .league-partner-row{gap:6px!important}}
