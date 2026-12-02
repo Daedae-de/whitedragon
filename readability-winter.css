@@ -1,0 +1,20 @@
+/* Final contrast corrections, independent of desktop/mobile breakpoints. */
+html body.wd-white-armor footer{background:linear-gradient(#f7f9faee,#e7edf1f5)!important;background-clip:padding-box!important;padding-bottom:18px!important}
+html body.wd-white-armor footer>p{color:#273b49!important;font-size:14px!important;line-height:1.6!important;text-shadow:none!important;font-weight:500!important}
+html body.wd-white-armor #winter-footer-tools{color:#223744!important;gap:8px 20px!important;padding:8px 12px!important}
+html body.wd-white-armor #winter-footer-tools #traffic-monitor-hud,html body.wd-white-armor #winter-footer-tools #floatingPrivacyBtn{font-size:15px!important;color:#223744!important;background:transparent!important;border:0!important;box-shadow:none!important;min-height:44px!important}
+html body.wd-white-armor #winter-footer-tools strong{color:#101f29!important;font-weight:800!important}
+html body.wd-white-armor .tier-header{background:linear-gradient(110deg,#fff,#e3e7ea)!important;color:#18252e!important;border-bottom:1px solid #aebac3!important;box-shadow:inset 0 1px #fff!important}
+html body.wd-white-armor .tier-header .title{color:#18252e!important;text-shadow:none!important;font-size:16px!important;letter-spacing:.04em!important}
+html body.wd-white-armor .tier-card{border-color:#aebac3!important;background:#fff!important}
+html body.wd-white-armor button.wd-cal-day{color:#16232c!important}
+html body.wd-white-armor button.wd-cal-day b{color:#16232c!important;text-shadow:none!important}
+html body.wd-white-armor button.wd-cal-day:hover,html body.wd-white-armor button.wd-cal-day:focus-visible,html body.wd-white-armor button.wd-cal-day:active{background:#e2f5f8!important;color:#16232c!important;border-color:#087a8e!important}
+html body.wd-white-armor button.wd-cal-day:hover b,html body.wd-white-armor button.wd-cal-day:focus-visible b,html body.wd-white-armor button.wd-cal-day:active b{color:#16232c!important}
+html body.wd-white-armor button.wd-cal-day.is-out b{color:#596a77!important}
+html body.wd-white-armor button.wd-cal-day.is-selected,html body.wd-white-armor button.wd-cal-day.is-today{background:linear-gradient(#30383e,#10191f)!important;color:#fff!important;border:2px solid #00cce3!important}
+html body.wd-white-armor button.wd-cal-day.is-selected b,html body.wd-white-armor button.wd-cal-day.is-today b,html body.wd-white-armor button.wd-cal-day.is-selected:hover b,html body.wd-white-armor button.wd-cal-day.is-selected:focus-visible b,html body.wd-white-armor button.wd-cal-day.is-selected:active b,html body.wd-white-armor button.wd-cal-day.is-today:hover b{color:#fff!important}
+html body.wd-white-armor .winter-banner.christmas-banner{background-image:url('winter-panorama.jpg')!important;background-size:cover!important;background-position:center 60%!important;background-repeat:no-repeat!important}
+html body.wd-white-armor .christmas-banner::after{background:linear-gradient(90deg,#081728bb,transparent 70%)!important}
+html body.wd-white-armor .christmas-banner>img{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 38%)!important;mask-image:linear-gradient(90deg,transparent 0%,#000 38%)!important}
+@media(max-width:1599px){html body.wd-white-armor .christmas-banner::after{background:linear-gradient(#07182cbd,transparent 85%)!important}html body.wd-white-armor footer>p{font-size:13px!important}}
