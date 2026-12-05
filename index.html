@@ -7929,7 +7929,8 @@ function renderLatestTransmission(articles) {
       wdRefreshActivityAccess();
       wdRefreshWebmasterConsole();
       wdRsvpRefresh();
-      var staff = isStaffUser(user);
+      var staff = canWriteClanRosterToFirestore();
+      if (staff) maybeSeedInitialClanRoster();
       var usersPanel = document.getElementById('webmaster-users-panel');
       if (usersPanel) usersPanel.style.display = staff ? 'block' : 'none';
       var adminPanel = document.getElementById('webmaster-admin-panel');
@@ -8567,59 +8568,35 @@ function renderLatestTransmission(articles) {
       adminDeleteMember(sel.value);
     }
 
-    function adminDeleteMember(memberId) {
-      var user = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) 
-        ? firebase.auth().currentUser 
-        : currentUser;
-      var canModerate = user && (isUserAdmin(user.email) || (user.email && user.email.toLowerCase() === WEBMASTER_EMAIL.toLowerCase()));
-
-      if (!canModerate) {
-        alert("ACCESS DENIED // Please log in as Admin or Webmaster.");
-        openAuthModal();
+    async function adminDeleteMember(memberId) {
+      if (!canWriteClanRosterToFirestore()) {
+        alert('Access denied: verified Admin or Webmaster required.');
         return;
       }
-
-      if (!confirm("EXPEL OPERATOR: Do you want to expel " + memberId + " from the clan permanently?")) {
-        return;
-      }
-
-      // 1. Delete from both cloud collections. The respective onSnapshot
-      // listeners update the member list and squad roster on all devices.
-      if (typeof firebase !== 'undefined' && firebase.firestore) {
+      if (!confirm('Expel ' + memberId + ' from the clan permanently?')) return;
+      try {
         var db = firebase.firestore();
-        db.collection('clan_members').doc(memberId).delete()
-          .then(function() {
-            console.log("Operator deleted from clan_members:", memberId);
-          })
-          .catch(function(err) {
-            console.error("Firestore member deletion failed:", err);
-          });
-        db.collection('clan_roster').doc(memberId).delete()
-          .then(function() {
-            console.log("Squad assignment deleted from clan_roster:", memberId);
-          })
-          .catch(function(err) {
-            console.error("Firestore squad deletion failed:", err);
-          });
+        var batch = db.batch();
+        batch.delete(db.collection('clan_members').doc(memberId));
+        batch.delete(db.collection('clan_roster').doc(memberId));
+        await batch.commit();
+      } catch (err) {
+        console.error('Member deletion failed:', err);
+        alert('Member deletion failed: ' + err.message);
+        return;
       }
-
-      // 2. Update the local member fallback list. The squad roster
-      // is maintained exclusively by the clan_roster onSnapshot listener.
       var idx = membersData.findIndex(function(m) { return m.id === memberId; });
       if (idx !== -1) membersData.splice(idx, 1);
-
-      var fullList = getFullClanMembersList().filter(function(m) { return m.id !== memberId; });
-      localStorage.setItem('wd_all_clan_members', JSON.stringify(fullList));
-
-      var customs = getCustomProfiles();
-      if (customs[memberId]) {
+      try {
+        var fullList = getFullClanMembersList().filter(function(m) { return m.id !== memberId; });
+        localStorage.setItem('wd_all_clan_members', JSON.stringify(fullList));
+        var customs = getCustomProfiles();
         delete customs[memberId];
         localStorage.setItem('wd_custom_profiles', JSON.stringify(customs));
-      }
-
+      } catch (err) { console.warn('Local cache update failed:', err); }
       closeModal();
       renderRosterTableAndTiers();
-      alert("Commander " + memberId + " was successfully expelled.");
+      alert('Commander ' + memberId + ' was successfully expelled.');
     }
 
         function handleAvatarFileUpload(event) {
@@ -10493,15 +10470,14 @@ function updateMatchTimePreview(){
       return getLocalRosterFallback();
     }
 
-    // Keep this allow-list aligned with the isAdmin() function in the
-    // currently supplied Firestore rules. The local UI admin list alone
-    // cannot grant Firestore write access.
+    // Match Firestore isAdmin(): verified root operators or current profile Admin/Webmaster.
     function canWriteClanRosterToFirestore() {
       if (!firebaseInitialized || typeof firebase === 'undefined' || !firebase.auth) return false;
       var user = firebase.auth().currentUser;
       if (!user || !user.emailVerified || !user.email) return false;
-      var email = user.email.toLowerCase().trim();
-      return email === 'daehyeon0206@gmail.com' || email === 'abecul323@outlook.com';
+      if (isRootOperator(user.email)) return true;
+      return Boolean(currentUserProfile && currentUserProfile.uid === user.uid &&
+        ['Admin', 'Webmaster'].includes(currentUserProfile.role));
     }
 
     function maybeSeedInitialClanRoster() {
@@ -10713,6 +10689,7 @@ function updateMatchTimePreview(){
     }
 
     function addMemberToRosterUI() {
+      if (!canWriteClanRosterToFirestore()) { alert("Access denied: verified Admin or Webmaster required."); return; }
       var select = document.getElementById('roster-add-member-select');
       var squadSel = document.getElementById('roster-add-squad-select');
       var roleSelect = document.getElementById('roster-add-role-select');
@@ -10769,6 +10746,7 @@ function updateMatchTimePreview(){
     }
 
     function removeMemberFromRoster(memberId) {
+      if (!canWriteClanRosterToFirestore()) { alert("Access denied: verified Admin or Webmaster required."); return; }
       if (!confirm('Remove this player from the tournament squad?')) return;
 
       if (firebaseInitialized && typeof firebase !== 'undefined' && firebase.firestore) {
@@ -10869,6 +10847,7 @@ function updateMatchTimePreview(){
     }
 
     function enlistNewClanMemberUI() {
+      if (!canWriteClanRosterToFirestore()) { alert("Access denied: verified Admin or Webmaster required."); return; }
       var name = document.getElementById('new-mem-name').value.trim();
       var race = document.getElementById('new-mem-race').value;
       var rank = document.getElementById('new-mem-rank').value;
