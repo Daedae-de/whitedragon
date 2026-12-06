@@ -8569,10 +8569,7 @@ function renderLatestTransmission(articles) {
     }
 
     async function adminDeleteMember(memberId) {
-      if (!canWriteClanRosterToFirestore()) {
-        alert('Access denied: verified Admin or Webmaster required.');
-        return;
-      }
+      if (!(await verifyClanManagementAccess())) return;
       if (!confirm('Expel ' + memberId + ' from the clan permanently?')) return;
       try {
         var db = firebase.firestore();
@@ -10480,6 +10477,31 @@ function updateMatchTimePreview(){
         ['Admin', 'Webmaster'].includes(currentUserProfile.role));
     }
 
+    async function verifyClanManagementAccess() {
+      try {
+        if (!firebaseInitialized || typeof firebase === 'undefined') throw new Error('Firebase is unavailable.');
+        var user = firebase.auth().currentUser;
+        if (!user || !user.email) throw new Error('Please sign in again.');
+        await user.reload();
+        var token = await user.getIdTokenResult(true);
+        if (firebase.auth().currentUser?.uid !== user.uid) throw new Error('Account changed. Please retry.');
+        if (token.claims.email_verified !== true) throw new Error('Firebase token does not confirm email verification. Please sign out and sign in again.');
+        if (!isRootOperator(user.email)) {
+          var profile = await firebase.firestore().collection('user_profiles').doc(user.uid).get({source: 'server'});
+          if (!profile.exists || !['Admin', 'Webmaster'].includes(profile.data().role)) {
+            throw new Error('Your Firestore profile does not have Admin or Webmaster permission.');
+          }
+          if (firebase.auth().currentUser?.uid !== user.uid) throw new Error('Account changed. Please retry.');
+          currentUserProfile = Object.assign({}, profile.data(), {uid: profile.id});
+        }
+        return true;
+      } catch (error) {
+        console.error('Clan management authorization failed:', error);
+        alert('Clan management: ' + error.message);
+        return false;
+      }
+    }
+
     function maybeSeedInitialClanRoster() {
       if (!firestoreRosterSnapshotReceived || !firestoreRosterIsEmpty ||
           firestoreRosterSeedStarted || !canWriteClanRosterToFirestore() ||
@@ -10688,8 +10710,8 @@ function updateMatchTimePreview(){
       }
     }
 
-    function addMemberToRosterUI() {
-      if (!canWriteClanRosterToFirestore()) { alert("Access denied: verified Admin or Webmaster required."); return; }
+    async function addMemberToRosterUI() {
+      if (!(await verifyClanManagementAccess())) return;
       var select = document.getElementById('roster-add-member-select');
       var squadSel = document.getElementById('roster-add-squad-select');
       var roleSelect = document.getElementById('roster-add-role-select');
@@ -10703,10 +10725,6 @@ function updateMatchTimePreview(){
       if (['Player', 'Starter', 'Captain', 'Squadleader'].indexOf(role) === -1) role = 'Player';
 
       if (firebaseInitialized && typeof firebase !== 'undefined' && firebase.firestore) {
-        if (!canWriteClanRosterToFirestore()) {
-          alert('No Firestore permission. Please log in with a verified Firebase admin account.');
-          return;
-        }
         if (!firestoreRosterLoaded) {
           maybeSeedInitialClanRoster();
           alert('Squad data is currently loading/initializing from Firebase. Please wait until the roster appears and try again.');
@@ -10745,15 +10763,11 @@ function updateMatchTimePreview(){
       alert('Commander assigned locally. Firebase is not available, so this change is not shared across devices.');
     }
 
-    function removeMemberFromRoster(memberId) {
-      if (!canWriteClanRosterToFirestore()) { alert("Access denied: verified Admin or Webmaster required."); return; }
+    async function removeMemberFromRoster(memberId) {
+      if (!(await verifyClanManagementAccess())) return;
       if (!confirm('Remove this player from the tournament squad?')) return;
 
       if (firebaseInitialized && typeof firebase !== 'undefined' && firebase.firestore) {
-        if (!canWriteClanRosterToFirestore()) {
-          alert('No Firestore permission. Please log in with a verified Firebase admin account.');
-          return;
-        }
         if (!firestoreRosterLoaded) {
           maybeSeedInitialClanRoster();
           alert('Squad data is currently loading/initializing from Firebase. Please try again once the roster appears.');
@@ -10846,8 +10860,8 @@ function updateMatchTimePreview(){
       return list;
     }
 
-    function enlistNewClanMemberUI() {
-      if (!canWriteClanRosterToFirestore()) { alert("Access denied: verified Admin or Webmaster required."); return; }
+    async function enlistNewClanMemberUI() {
+      if (!(await verifyClanManagementAccess())) return;
       var name = document.getElementById('new-mem-name').value.trim();
       var race = document.getElementById('new-mem-race').value;
       var rank = document.getElementById('new-mem-rank').value;
