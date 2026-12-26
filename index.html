@@ -106,9 +106,9 @@
       </section>
       <section aria-labelledby="ov-cal-h">
         <div class="ov-head"><h2 id="ov-cal-h">Calendar</h2><p class="hero-clocks" aria-label="Current time in Germany and US Eastern"><span><span id="banner-zone-cet">CET</span> <strong id="clock-berlin">--:--:--</strong></span><span><span id="banner-zone-est">EST</span> <strong id="clock-et">--:--:--</strong></span></p></div>
-        <div class="wd-calendar" id="wd-calendar"><div class="wd-cal-board"><div class="wd-cal-nav"><button type="button" onclick="shiftClanCalendar(-1)" aria-label="Previous month">‹</button><strong id="wd-cal-title">Calendar</strong><button type="button" onclick="shiftClanCalendar(1)" aria-label="Next month">›</button></div>
+        <div class="wd-calendar" id="wd-calendar"><div class="wd-cal-board"><div class="wd-cal-nav"><button type="button" onclick="shiftClanCalendar(-1)" aria-label="Previous month">‹</button><strong id="wd-cal-title">Calendar</strong><button type="button" onclick="shiftClanCalendar(1)" aria-label="Next month">›</button><button type="button" id="wd-cal-today" onclick="shiftClanCalendar(0)" hidden>Today</button></div>
           <div class="wd-cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-          <div class="wd-cal-grid" id="wd-cal-grid"></div><div id="wd-mobile-agenda" hidden></div>
+          <div class="wd-cal-grid" id="wd-cal-grid"></div><p class="cal-key"><span class="is-win">Win</span><span class="is-loss">Loss</span><span class="is-open">Planned match</span><span class="is-clan">Event</span></p>
         </div></div>
         <div class="winter-agenda"><h3 id="winter-agenda-title">Upcoming events</h3><div id="winter-agenda-list"></div></div>
       </section>
@@ -1441,18 +1441,21 @@
       </div>
       <div id="wd-cal-modal-list"></div>
       <div class="wd-cal-staff">
+        <button type="button" class="winter-primary" id="wd-event-add" onclick="resetClanEventForm(); wdShowEventForm(true)" hidden>Add match or event</button>
         <form id="wd-cal-event-form" class="wd-form admin-fields" onsubmit="saveClanEvent(event)">
-          <h4 id="wd-event-kicker">New event</h4>
+          <h4 id="wd-event-kicker">Add to the calendar</h4>
           <div class="wd-fields">
-            <div class="is-full"><label for="wd-event-title">Title</label><input id="wd-event-title" required autocomplete="off" placeholder="e.g. In-house night"></div>
-            <div class="is-wide"><label for="wd-event-kind">Type</label><select id="wd-event-kind"><option value="League">League</option><option value="Practice">Clan war or practice</option><option value="Event">Event</option></select></div>
+            <div class="is-wide"><label for="wd-event-kind">Type</label><select id="wd-event-kind" onchange="wdEventTypeChanged()"><option value="Clan League">Clan League match</option><option value="Clan Match">Clan match</option><option value="Practice">Practice</option><option value="Event">Event</option><option value="League">League</option></select></div>
+            <div class="is-wide" data-for="match"><label for="wd-event-squad">Our squad</label><select id="wd-event-squad"><option value="">No squad</option><option value="WD-A">WD-A</option><option value="WD-B">WD-B</option><option value="WD-C">WD-C</option></select></div>
+            <div class="is-full" data-for="match"><label for="wd-event-opponent">Opponent</label><input id="wd-event-opponent" list="wd-event-opponents" autocomplete="off" placeholder="e.g. dB)-3"><datalist id="wd-event-opponents"></datalist></div>
+            <div class="is-full" data-for="event"><label for="wd-event-title">Title</label><input id="wd-event-title" autocomplete="off" placeholder="e.g. In-house night"></div>
             <div class="is-wide"><label for="wd-event-date">Date</label><input id="wd-event-date" type="date" required onchange="updateDualTimePreview()"></div>
-            <div class="is-wide"><label for="wd-event-time">Time (optional)</label><input id="wd-event-time" type="time" oninput="updateDualTimePreview()"></div>
-            <div class="is-wide"><label for="wd-event-tz">Time zone</label><select id="wd-event-tz" onchange="updateDualTimePreview()"><option value="CET">CET</option><option value="EST">EST</option></select></div>
-            <div class="is-full" id="wd-time-preview" style="display:none"><p class="wd-form-hint">Converted: <span id="wd-time-preview-text"></span></p></div>
+            <div><label for="wd-event-time">Time (optional)</label><input id="wd-event-time" type="time" oninput="updateDualTimePreview()"></div>
+            <div><label for="wd-event-tz">Time zone</label><select id="wd-event-tz" onchange="updateDualTimePreview()"><option value="CET">CET</option><option value="EST">EST</option></select></div>
+            <div class="is-full" id="wd-time-preview" hidden><p class="wd-form-hint" id="wd-time-preview-text" role="status"></p></div>
             <div class="is-full"><label for="wd-event-note">Note (optional)</label><textarea id="wd-event-note" rows="2"></textarea></div>
           </div>
-          <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wd-event-save">Add event</button><button type="button" class="league-button" id="wd-event-cancel" style="display:none" onclick="resetClanEventForm()">Cancel</button><button type="button" class="league-button is-danger" id="wd-event-delete" style="display:none" onclick="deleteClanEvent(editingEventId)">Remove</button></div>
+          <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wd-event-save">Add match</button><button type="button" class="league-button" onclick="wdCancelEventForm()">Cancel</button></div>
         </form>
       </div>
     </div>
@@ -5879,8 +5882,7 @@ function renderLatestTransmission(articles) {
 
     function calendarCategoryLabel(item) {
       var type = calendarEntryType(item);
-      return type === 'league' ? 'CLAN LEAGUE' : type === 'practice' ? 'CW' :
-             type === 'pending' ? 'PENDING' : type === 'event' ? 'EVENT' : 'MATCH';
+      return type === 'league' ? 'Clan League' : type === 'practice' ? (item.kind === 'match' ? 'Clan match' : 'Practice') : item.kind === 'match' ? 'Match' : 'Event';
     }
 
     function calendarItems() {
@@ -5896,19 +5898,14 @@ function renderLatestTransmission(articles) {
           matchCategory: match.category || '',
           league: matchType === 'league',
           result: match.resultType || 'UPCOMING',
+          squad: wdMatchSquad(match),
           title: calendarMatchTitle(match.title, matchType, wdMatchSquad(match)),
-          detail: (match.category || 'Match') + ' · ' + (match.score || match.resultType || '') + (wdMatchTimeText(match) ? ' · ' + wdMatchTimeText(match) : ''),
           matchId: match.id
         });
       });
       clanEvents.forEach(function(eventItem) {
         var date = parseClanDate(eventItem.date);
         if (!date) return;
-        var timeDisplay = '';
-        if (eventItem.time) {
-          var dual = getDualTimeStrings(eventItem.date, eventItem.time, eventItem.tz || 'CET');
-          timeDisplay = dual ? ' · ' + dual.combined : ' · ' + eventItem.time;
-        }
         var title = String(eventItem.title || 'Event').trim();
         var eventType = calendarMatchType(eventItem.kind);
         if (String(eventItem.kind).toLowerCase() === 'league') eventType = 'league';
@@ -5919,9 +5916,8 @@ function renderLatestTransmission(articles) {
           return item.kind === 'match' && item.key === calendarDateKey(date) &&
             calendarEntryType(item) === eventType;
         });
-        if (/^(?:CW|Clan Match)$/i.test(title) && eventType === 'practice' && sameDayMatches.length === 1) {
+        if (sameDayMatches.length === 1 && (/^(?:CW|Clan Match)$/i.test(title) && eventType === 'practice' || calendarMatchTitle(title, eventType, sameDayMatches[0].squad) === sameDayMatches[0].title)) {
           sameDayMatches[0].eventId = eventItem.id;
-          sameDayMatches[0].detail += timeDisplay + (eventItem.note ? ' · ' + eventItem.note : '');
           return;
         }
         items.push({
@@ -5932,129 +5928,10 @@ function renderLatestTransmission(articles) {
           status: eventItem.status || eventItem.resultType || '',
           league: eventType === 'league',
           title: calendarMatchTitle(title, eventType),
-          detail: (eventItem.kind || 'Event') + timeDisplay + (eventItem.note ? ' · ' + eventItem.note : ''),
           eventId: eventItem.id
         });
       });
       return items;
-    }
-
-    function shiftClanCalendar(step) {
-      clanCalendarCursor = new Date(clanCalendarCursor.getFullYear(), clanCalendarCursor.getMonth() + step, 1);
-      selectedCalendarKey = calendarDateKey(clanCalendarCursor);
-      renderClanCalendar();
-    }
-
-    function getDualTimeStrings(dateStr, timeStr, tzPref) {
-      if (!timeStr) return null;
-      var parts = timeStr.split(':');
-      var h = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
-      if (isNaN(h) || isNaN(m)) return null;
-
-      var dParts = (dateStr && dateStr.split('-').length === 3) ? dateStr.split('-') : ['2026', '11', '08'];
-      var y = parseInt(dParts[0], 10);
-      var mo = parseInt(dParts[1], 10) - 1;
-      var d = parseInt(dParts[2], 10);
-
-      var sourceTz = (tzPref === 'EST' || tzPref === 'ET') ? 'America/New_York' : 'Europe/Berlin';
-      var targetTz = (tzPref === 'EST' || tzPref === 'ET') ? 'Europe/Berlin' : 'America/New_York';
-      // Labels are derived after conversion so DST changes show EDT/CEST correctly.
-      var sourceLabel = '';
-      var targetLabel = '';
-
-      var guess = Date.UTC(y, mo, d, h, m, 0);
-      for (var i = 0; i < 3; i++) {
-        var invDate = new Date(guess);
-        var sHour = parseInt(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: sourceTz }).format(invDate), 10);
-        var sMin = parseInt(new Intl.DateTimeFormat('en-US', { minute: 'numeric', timeZone: sourceTz }).format(invDate), 10);
-        if (sHour === 24) sHour = 0;
-        var diff = (h * 60 + m) - (sHour * 60 + sMin);
-        if (diff > 720) diff -= 1440;
-        if (diff < -720) diff += 1440;
-        if (diff === 0) break;
-        guess += diff * 60000;
-      }
-
-      function wdTimeZoneAbbr(zone, instant) {
-        // Explicit numeric UTC offset avoids browser-specific 'GMT+1' timezone labels.
-        var parts = new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(instant);
-        var raw = (parts.find(function(p) { return p.type === 'timeZoneName'; }) || {}).value || '';
-        var number = /GMT([+-]\d{1,2})/.exec(raw);
-        var offset = number ? Number(number[1]) : 0;
-        return zone === 'Europe/Berlin' ? (offset === 2 ? 'CEST' : 'CET') : (offset === -4 ? 'EDT' : 'EST');
-      }
-      var convertedInstant = new Date(guess);
-      sourceLabel = wdTimeZoneAbbr(sourceTz, convertedInstant);
-      targetLabel = wdTimeZoneAbbr(targetTz, convertedInstant);
-      var targetFormatted = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: targetTz }).format(convertedInstant);
-      var sourceFormatted = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
-      var convertedDateParts = new Intl.DateTimeFormat('en-CA', { timeZone: targetTz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(convertedInstant);
-      var convertedY = convertedDateParts.find(function(p) { return p.type === 'year'; }).value;
-      var convertedM = convertedDateParts.find(function(p) { return p.type === 'month'; }).value;
-      var convertedD = convertedDateParts.find(function(p) { return p.type === 'day'; }).value;
-      var sourceDayKey = new Date(Date.UTC(y, mo, d)).getTime();
-      var targetDayKey = new Date(Date.UTC(Number(convertedY), Number(convertedM) - 1, Number(convertedD))).getTime();
-      var dayShift = Math.round((targetDayKey - sourceDayKey) / 86400000);
-      var dayLabel = dayShift === 0 ? '' : (dayShift > 0 ? ' (+' + dayShift + ' day)' : ' (' + dayShift + ' day)');
-
-      return {
-        source: sourceFormatted + ' ' + sourceLabel,
-        target: targetFormatted + ' ' + targetLabel + dayLabel,
-        combined: sourceFormatted + ' ' + sourceLabel + ' / ' + targetFormatted + ' ' + targetLabel + dayLabel
-      };
-    }
-
-    function updateDualTimePreview() {
-      var dateStr = document.getElementById('wd-event-date').value;
-      var timeStr = document.getElementById('wd-event-time').value;
-      var tzPref = document.getElementById('wd-event-tz') ? document.getElementById('wd-event-tz').value : 'CET';
-      var previewBox = document.getElementById('wd-time-preview');
-      var previewText = document.getElementById('wd-time-preview-text');
-
-      if (!timeStr) {
-        if (previewBox) previewBox.style.display = 'none';
-        return;
-      }
-      var res = getDualTimeStrings(dateStr, timeStr, tzPref);
-      if (res && previewBox && previewText) {
-        previewText.textContent = res.target + ' (' + res.source + ' selected)';
-        previewBox.style.display = 'block';
-      }
-    }
-
-    function selectClanCalendarDay(key) {
-      selectedCalendarKey = key;
-      resetClanEventForm();
-      var dateInput = document.getElementById('wd-event-date');
-      if (dateInput) dateInput.value = key;
-      var modal = document.getElementById('wd-cal-modal');
-      if (modal) modal.style.display = 'flex';
-      renderClanCalendar();
-      renderCalendarModal();
-    }
-
-    function closeCalendarModal() {
-      var modal = document.getElementById('wd-cal-modal');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function openCalendarMatch(matchId) {
-      closeCalendarModal();
-      var match = getMatchesList().find(function(record) { return String(record.id) === String(matchId); });
-      var key = match && isWdStarLeagueMatch(match) ? 'wdsl' : 'matches';
-      if (key === 'matches') filterMatchCategory('All');
-      var index = wdVisibleMatchRecords(key).findIndex(function(record) { return String(record.id) === String(matchId); });
-      if (index >= 0) {
-        wdListPage[key] = Math.floor(index / wdPageSize(key)) + 1;
-        renderMatches();
-      }
-      switchTab(key);
-      setTimeout(function() {
-        var card = document.getElementById('match-card-' + matchId);
-        if (card) card.scrollIntoView({ block: 'center' });
-        wdOpenMatch(matchId);
-      }, 80);
     }
 
     var wdRsvpLabels = { going: 'Going', maybe: 'Maybe', declined: 'Decline' };
@@ -6273,100 +6150,6 @@ function renderLatestTransmission(articles) {
       });
     }
 
-    function renderCalendarModal() {
-      var list = document.getElementById('wd-cal-modal-list');
-      var heading = document.getElementById('wd-cal-modal-title');
-      if (!list || !heading || !selectedCalendarKey) return;
-      var parts = selectedCalendarKey.split('-');
-      var shown = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      heading.textContent = shown.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-      var dayItems = calendarItems().filter(function(item) { return item.key === selectedCalendarKey; });
-      list.innerHTML = dayItems.length ? '' : '<p style="color:var(--text-muted); font-size:0.85rem;">Nothing scheduled.</p>';
-      var viewer = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) || currentUser;
-
-      dayItems.forEach(function(item) {
-        var wrap = document.createElement('div');
-        wrap.className = 'wd-cal-entry';
-        var row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'wd-cal-row';
-        row.innerHTML = '<span><em class="wd-cal-modal-category">' + escapeMatchHtml(calendarCategoryLabel(item)) + '</em><strong>' + escapeMatchHtml(item.title) + '</strong><small>' + escapeMatchHtml(item.detail) + '</small></span>';
-        if (item.matchId) {
-          row.onclick = function() { openCalendarMatch(item.matchId); };
-        } else if (item.eventId && isStaffUser(viewer)) {
-          row.onclick = function() { fillClanEventForm(item.eventId); };
-        }
-        row.prepend(wdItemThumb(item));
-        wrap.appendChild(row);
-
-        if (item.eventId && isStaffUser(viewer)) {
-          var btnGroup = document.createElement('div');
-          btnGroup.style.display = 'flex';
-          btnGroup.style.gap = '4px';
-
-          var editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'wd-cal-textbtn';
-          editBtn.textContent = 'Edit';
-          editBtn.onclick = function() { fillClanEventForm(item.eventId); };
-          btnGroup.appendChild(editBtn);
-
-          var remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 'wd-cal-textbtn';
-          remove.style.color = 'var(--loss)';
-          remove.style.borderColor = 'var(--loss)';
-          remove.textContent = 'Delete';
-          remove.onclick = function() { deleteClanEvent(item.eventId); };
-          btnGroup.appendChild(remove);
-
-          wrap.appendChild(btnGroup);
-        }
-        var entry = document.createElement('div');
-        entry.className = 'wd-calendar-attendance-entry';
-        entry.appendChild(wrap);
-        list.appendChild(entry);
-        renderCalendarRsvp(item, entry);
-      });
-    }
-
-    function renderClanCalendar() {
-      var grid = document.getElementById('wd-cal-grid');
-      var title = document.getElementById('wd-cal-title');
-      if (!grid || !title || typeof getMatchesList !== 'function') return;
-      if (!selectedCalendarKey) selectedCalendarKey = calendarDateKey(new Date());
-      var year = clanCalendarCursor.getFullYear();
-      var month = clanCalendarCursor.getMonth();
-      title.innerHTML = clanCalendarCursor.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-      var items = calendarItems();
-      var firstWeekday = new Date(year, month, 1).getDay();
-      var lead = (firstWeekday + 6) % 7;
-      var daysInMonth = new Date(year, month + 1, 0).getDate();
-      grid.innerHTML = '';
-      var cells = lead + daysInMonth > 35 ? 42 : lead + daysInMonth > 28 ? 35 : 28;
-      for (var cell = 0; cell < cells; cell++) {
-        var dayNumber = cell - lead + 1;
-        var cellDate = new Date(year, month, dayNumber);
-        var key = calendarDateKey(cellDate);
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'wd-cal-day';
-        if (dayNumber < 1 || dayNumber > daysInMonth) button.classList.add('is-out');
-        if (key === calendarDateKey(new Date())) button.classList.add('is-today');
-        if (key === selectedCalendarKey) button.classList.add('is-selected');
-        var dayEntries = items.filter(function(item) { return item.key === key; });
-        if (dayEntries.length) button.classList.add('has-mark');
-        wdDayCard(button, cellDate, dayEntries);
-        if (dayEntries.length) button.setAttribute('aria-label', key + ': ' + dayEntries.map(function(item) { return item.title; }).join(', '));
-        button.onclick = (function(dateKey) { return function() { selectClanCalendarDay(dateKey); }; })(key);
-        grid.appendChild(button);
-      }
-      renderWDCalendarAgenda(items);
-      if (document.getElementById('wd-cal-modal') && document.getElementById('wd-cal-modal').style.display === 'flex') {
-        renderCalendarModal();
-      }
-    }
-
     // Smartphone-only agenda: clear titles and touch-sized controls, no time until detail opened.
     var wdClanEventsUnsubscribe = null;
     function initClanEventsListener() {
@@ -6383,90 +6166,6 @@ function renderLatestTransmission(articles) {
       }, function(err) {
         wdHealthSet('Events', 'error', err && (err.code || err.message) || 'Listener failed');
         console.warn('Events listener unavailable:', err);
-      });
-    }
-
-    function fillClanEventForm(eventId) {
-      var item = clanEvents.find(function(entry) { return entry.id === eventId; });
-      if (!item) return;
-      editingEventId = eventId;
-      document.getElementById('wd-event-title').value = item.title || '';
-      document.getElementById('wd-event-date').value = item.date || selectedCalendarKey;
-      document.getElementById('wd-event-time').value = item.time || '';
-      if (document.getElementById('wd-event-tz')) {
-        document.getElementById('wd-event-tz').value = item.tz || 'CET';
-      }
-      document.getElementById('wd-event-kind').value = item.kind || 'Event';
-      document.getElementById('wd-event-note').value = item.note || '';
-
-      var kicker = document.getElementById('wd-event-kicker');
-      if (kicker) kicker.textContent = 'Edit event';
-      var saveButton = document.getElementById('wd-event-save');
-      if (saveButton) saveButton.textContent = 'Save changes';
-      var cancelButton = document.getElementById('wd-event-cancel');
-      if (cancelButton) cancelButton.style.display = 'inline-block';
-      var removeButton = document.getElementById('wd-event-delete');
-      if (removeButton) removeButton.style.display = 'inline-block';
-
-      updateDualTimePreview();
-      var form = document.getElementById('wd-cal-event-form');
-      if (form) form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function resetClanEventForm() {
-      editingEventId = '';
-      var form = document.getElementById('wd-cal-event-form');
-      if (form) form.reset();
-      var dateInput = document.getElementById('wd-event-date');
-      if (dateInput && selectedCalendarKey) dateInput.value = selectedCalendarKey;
-      var kicker = document.getElementById('wd-event-kicker');
-      if (kicker) kicker.textContent = 'New event';
-      var saveButton = document.getElementById('wd-event-save');
-      if (saveButton) saveButton.textContent = 'Add event';
-      var cancelButton = document.getElementById('wd-event-cancel');
-      if (cancelButton) cancelButton.style.display = 'none';
-      var removeButton = document.getElementById('wd-event-delete');
-      if (removeButton) removeButton.style.display = 'none';
-      var previewBox = document.getElementById('wd-time-preview');
-      if (previewBox) previewBox.style.display = 'none';
-    }
-
-    function saveClanEvent(submitEvent) {
-      if (submitEvent) submitEvent.preventDefault();
-      var user = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) || currentUser;
-      if (!isStaffUser(user)) {
-        alert('Only the Webmaster or an Admin can add or edit events.');
-        return;
-      }
-      var title = document.getElementById('wd-event-title').value.trim();
-      var date = document.getElementById('wd-event-date').value;
-      var time = document.getElementById('wd-event-time').value;
-      var tz = document.getElementById('wd-event-tz') ? document.getElementById('wd-event-tz').value : 'CET';
-      var kind = document.getElementById('wd-event-kind').value;
-      var note = document.getElementById('wd-event-note').value.trim();
-      if (!title || !date) {
-        alert('Enter a title and a date.');
-        return;
-      }
-      var payload = {
-        title: title,
-        date: date,
-        time: time,
-        tz: tz,
-        kind: kind,
-        note: note,
-        updatedBy: user.email || ''
-      };
-      var collection = firebase.firestore().collection('clan_events');
-      var ref = editingEventId ? collection.doc(editingEventId) : collection.doc();
-      var write = wdCommitAdminChange(ref, editingEventId ? 'update' : 'create', title, function(batch) {
-        batch.set(ref, payload, { merge: true });
-      });
-      write.then(function() {
-        resetClanEventForm();
-        selectClanCalendarDay(date);
-      }).catch(function(err) {
-        alert('Event save failed. Add the clan_events rule in Firestore, then try again. ' + (err && err.message ? err.message : ''));
       });
     }
 
@@ -7703,6 +7402,7 @@ function updateMatchTimePreview(){
 <script src="account.js?v=2"></script>
 <script src="live.js?v=1"></script>
 <script src="country.js?v=1"></script>
+<script src="calendar.js?v=1"></script>
 <script src="matches.js?v=3"></script>
 <script src="decks.js?v=8"></script>
 <script src="overview.js?v=6"></script>

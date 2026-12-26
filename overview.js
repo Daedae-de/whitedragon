@@ -106,7 +106,7 @@ function wdRenderLastMatch() {
     box.appendChild(list);
   }
   var button = wdNode('button', 'wd-ghost', 'Match details');
-  button.type = 'button'; button.onclick = function() { openCalendarMatch(match.id); };
+  button.type = 'button'; button.onclick = function() { wdOpenMatch(match.id); };
   box.appendChild(button);
 }
 function winterRefreshNextMatch() {
@@ -132,11 +132,17 @@ function winterRefreshNextMatch() {
   var days = details.date ? Math.round((new Date(details.date).setHours(0, 0, 0, 0) - today) / 86400000) : null;
   fact('Date', details.date ? details.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (days === 0 ? ' (today)' : days === 1 ? ' (tomorrow)' : ', in ' + days + ' days') : 'To be confirmed');
   fact('Time', details.dual ? details.dual.combined : 'To be confirmed');
+  var local = details.dual ? wdLocalTime(details.dual.instant) : '';
+  if (local) fact('Your time', local);
   fact('Maps', details.maps.length ? details.maps.join(', ') : 'To be confirmed');
   box.appendChild(facts);
   var button = wdNode('button', 'wd-ghost', 'Match details');
-  button.type = 'button'; button.onclick = function() { openCalendarMatch(next.id); };
-  box.appendChild(button);
+  button.type = 'button'; button.onclick = function() { wdOpenMatch(next.id); };
+  var row = wdNode('div', 'ov-actions'), save = wdNode('button', 'wd-ghost', 'Add to my calendar');
+  save.type = 'button';
+  save.onclick = function() { var item = calendarItems().find(function(entry) { return entry.matchId === next.id; }); if (item) wdSaveIcs(item); };
+  row.append(button); if (details.date) row.append(save);
+  box.appendChild(row);
 }
 
 function wdUpcomingCalendarItems(allItems, today) {

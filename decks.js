@@ -258,7 +258,7 @@ function wdItemMatch(item) {
 }
 function wdItemLook(item) {
   var match = wdItemMatch(item);
-  if (!match) return { kind: item.league ? 'gold' : 'clan', logo: wdTeamLogo({ name: 'White Dragon', logo: 'images/crest.png' }) };
+  if (!match) return { kind: 'clan', logo: wdTeamLogo({ name: 'White Dragon', logo: 'images/crest.png' }) };
   var view = wdMatchView(match);
   return { kind: view.kind, view: view, logo: wdTeamLogo(view.teams[1]) };
 }
@@ -283,6 +283,9 @@ function wdAgendaCard(item) {
   if (look.view) made.art = wdMatchArt(look.view); else made.art.appendChild(look.logo);
   made.text.append(wdNode('strong', 'dcard-title', item.title || 'Event'),
     wdNode('small', '', date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })));
+  var when = wdItemWhen(item), local = wdLocalTime(when.instant);
+  if (when.dual) made.text.appendChild(wdNode('small', '', when.dual.combined));
+  if (local) { var own = wdNode('small'); own.append(wdNode('span', '', 'Your time:'), ' ', wdNode('span', '', local)); made.text.appendChild(own); }
   face.append(made.art, made.text); made.card.appendChild(face);
   return made.card;
 }

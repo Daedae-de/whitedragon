@@ -642,5 +642,19 @@ window.WD_KO = {
  "In the game you find us on US West, in the channel": "게임에서는 US West 서버의 이 채널에 있습니다:",
  "How to join us?": "가입 방법은?",
  "Hello": "안녕하세요",
- "Countries": "국가 목록"
+ "Countries": "국가 목록",
+ "Planned match": "예정된 경기",
+ "Practice": "연습",
+ "Your time:": "내 시간:",
+ "Your time": "내 시간",
+ "Add to my calendar": "내 캘린더에 추가",
+ "Enter result": "결과 입력",
+ "Edit match": "경기 수정",
+ "Delete this event?": "이 일정을 삭제할까요?",
+ "Add match or event": "경기 또는 일정 추가",
+ "Add to the calendar": "캘린더에 추가",
+ "Clan League match": "클랜 리그 경기",
+ "Event saved.": "일정을 저장했습니다.",
+ "This match is already in the calendar.": "이 경기는 이미 캘린더에 있습니다.",
+ "Enter an opponent and a date.": "상대와 날짜를 입력하세요."
 };
