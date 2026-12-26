@@ -26,11 +26,11 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter13">
+<link rel="stylesheet" href="styles.css?v=winter14">
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
 <body class="wd" data-mood="lavendel" data-default="lavendel">
-<script>(function(){var b=document.body,m=/[?&]mood=([a-z]+)/.exec(location.search),s=null;try{s=localStorage.getItem('wd_mood');}catch(e){}m=m?m[1]:s;if(m&&/^(winternacht|wintertag|silber|schwarz|rot|sterne|eismeer|himmelblau|lavendel|salbei)$/.test(m))b.dataset.mood=m;})();</script>
+<script>(function(){var b=document.body,m=/[?&]mood=([a-z]+)/.exec(location.search),s=null;try{s=localStorage.getItem('wd_mood_own')||localStorage.getItem('wd_mood');}catch(e){}m=m?m[1]:s;if(m&&/^(winternacht|wintertag|silber|schwarz|rot|sterne|eismeer|himmelblau|lavendel|salbei)$/.test(m))b.dataset.mood=m;})();</script>
   <!-- White Dragon rank insignia: self-contained SVG symbols, no extra assets. -->
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden">
     <defs>
@@ -63,7 +63,7 @@
         <li><button class="nav-tab-btn" id="btn-tab-members" onclick="switchTab('members')">Members</button></li>
         <li><button class="nav-tab-btn" id="btn-tab-about" onclick="switchTab('about')">About</button></li>
       </ul>
-      <div class="winter-tools" id="winter-account-tools"><button type="button" id="winter-register">Register</button></div>
+      <div class="winter-tools" id="winter-account-tools"><button type="button" id="wd-colour" aria-label="Choose your colour" title="Choose your colour"><i></i></button><button type="button" id="winter-register">Register</button></div>
     </div>
   </header>
 
@@ -97,7 +97,7 @@
     <div class="ov-inner ov-two">
       <section aria-labelledby="ov-rank-h">
         <div class="ov-head"><h2 id="ov-rank-h">Member ranking</h2><button type="button" class="ov-link" onclick="openWdFullRanking()">All members</button></div>
-        <p class="ov-note">Clan league points: 2 for a win, 1 for a loss.</p>
+        <p class="ov-note">Points come from the clan league only: 2 for a win, 1 for a loss. 1v1 and 2v2 count all games, including clan matches and WD Star League.</p>
         <div id="overview-points-ranking-list"><p class="winter-empty">Loading member ranking…</p></div>
       </section>
       <section aria-labelledby="ov-cal-h">
@@ -1598,7 +1598,7 @@
       <div class="wd-full-ranking-head">
         <div>
           <h3>Member ranking</h3>
-          <p>ALL ACTIVE SQUADS · CLAN LEAGUE ONLY · WIN 2 PTS / LOSS 1 PT</p>
+          <p>Points come from the clan league only: 2 for a win, 1 for a loss. 1v1 and 2v2 count all games.</p>
           <p id="wd-full-ranking-count" style="margin-top:6px; color:var(--cyan);">Loading ranking...</p>
         </div>
         <button type="button" class="wd-full-ranking-close" onclick="closeWdFullRanking()" aria-label="Close full member ranking">&times;</button>
@@ -7148,7 +7148,7 @@ function updateMatchTimePreview(){
 
       if (showAll) {
         var countLabel = document.getElementById('wd-full-ranking-count');
-        if (countLabel) countLabel.textContent = ranking.length + ' ACTIVE MEMBERS';
+        if (countLabel) countLabel.textContent = ranking.length + ' active members';
       } else {
         wdRenderFan(ranking);
         ranking = ranking.slice(0, Math.min(10, Math.max(8, ranking.filter(function(entry) { return entry.points > 0; }).length)));
@@ -7163,6 +7163,11 @@ function updateMatchTimePreview(){
         return;
       }
 
+      var head = wdNode('div', 'rank-row rank-head');
+      head.setAttribute('aria-hidden', 'true');
+      ['', '', 'Player', '1v1', '2v2', 'Points'].forEach(function(text) { head.appendChild(wdNode('span', '', text)); });
+      container.appendChild(head);
+
       var previousPoints = null;
       var previousRank = 0;
       ranking.forEach(function(entry, index) {
@@ -7176,12 +7181,14 @@ function updateMatchTimePreview(){
         row.onclick = function() { openDossier(member.id); };
         var race = wdNode('span', 'rank-race race-' + wdCardRace(member.race)[0]);
         race.setAttribute('role', 'img'); race.setAttribute('aria-label', wdCardRace(member.race)[1]);
-        var league = (member.history || []).filter(function(item) { return item.league; });
-        var won = league.filter(function(item) { return item.win; }).length;
-        var record = won + ' W ' + (league.length - won) + ' L';
+        function record(mode, won, lost) {
+          var cell = wdNode('span', 'rank-record');
+          cell.append(wdNode('b', '', mode), won + lost ? won + ' W ' + lost + ' L' : '–');
+          return cell;
+        }
         var score = wdNode('span', 'rank-pts');
         score.append(wdNode('strong', '', String(entry.points)), entry.points === 1 ? ' pt' : ' pts');
-        row.append(wdNode('span', 'rank-pos', String(rank)), race, wdNode('span', 'rank-name', wdCardName(member)), wdNode('span', 'rank-record', record), score);
+        row.append(wdNode('span', 'rank-pos', String(rank)), race, wdNode('span', 'rank-name', wdCardName(member)), record('1v1', entry.wins1v1, entry.losses1v1), record('2v2', entry.wins2v2, entry.losses2v2), score);
         container.appendChild(row);
       });
       if (!showAll && document.getElementById('wdFullRankingModal')?.classList.contains('active')) {
@@ -7871,7 +7878,7 @@ function updateMatchTimePreview(){
   <button type="button" class="btn-download-rep" onclick="document.getElementById('wd-file-dialog').close()">Close</button>
 </dialog>
 
-<script src="mood.js?v=1"></script>
+<script src="mood.js?v=2"></script>
 <script src="cards.js?v=9"></script>
 <script src="account.js?v=1"></script>
 <script src="matches.js?v=1"></script>
