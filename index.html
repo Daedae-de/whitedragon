@@ -517,61 +517,29 @@
     </div>
 
     <!-- REPLAY UPLOAD TERMINAL -->
-    <div id="replay-upload-card" class="card" style="display:none; margin-bottom: 22px; border: 1.5px solid var(--cyan); background: linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.98) 100%); box-shadow: 0 0 25px rgba(var(--blue-rgb), 0.18);">
-      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-        <span style="display: inline-block; width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 8px var(--cyan);"></span>
-        <span style="font-family: Archivo,sans-serif; font-size: 0.82rem; font-weight: 800; color: var(--cyan); letter-spacing: 1.5px; text-transform: uppercase;">Upload a replay</span>
-      </div>
-      <p style="color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; line-height: 1.55;">
-        Upload replays from the BWCL, clan wars or in-house games. Everyone can download them below.
-      </p>
-
-      <!-- Drag & Drop Zone -->
-      <div id="drop-zone" onclick="document.getElementById('rep-file-input').click()" style="border: 2px dashed rgba(var(--blue-rgb), 0.45); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.6); transition: all 0.2s;" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
-        <input type="file" id="rep-file-input" accept=".rep,.zip" style="display: none;" onchange="handleFileSelect(event)">
-        <div style="font-size: 2rem; color: var(--cyan); margin-bottom: 6px;">📂</div>
-        <div style="font-family: Archivo,sans-serif; font-size: 0.92rem; font-weight: 800; color: var(--ink); margin-bottom: 4px;">
-          Click here or drop a replay
-        </div>
-        <div style="color: var(--text-muted); font-size: 0.8rem; font-family: Archivo,sans-serif;">
-          Supports StarCraft: Remastered replay files (.rep) and archives (.zip) up to 5 MB
-        </div>
-      </div>
-
-      <!-- File Details & Metadata Form -->
-      <div id="upload-form" style="display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color);">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px;">
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Match Title</label>
-            <input type="text" id="rep-title-input" placeholder="e.g. BWCL S65 W5 vs dB)-3" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
+    <div id="replay-upload-card" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="replay-preview" aria-hidden="true"></div>
+        <div class="wd-form">
+          <h3>Upload a replay</h3>
+          <div id="drop-zone" class="drop-zone" onclick="document.getElementById('rep-file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <input type="file" id="rep-file-input" accept=".rep,.zip" hidden onclick="event.stopPropagation()" onchange="handleFileSelect(event)">
+            <button type="button" class="league-button">Choose a replay</button><strong>or drop it here</strong>
+            <p class="wd-form-hint">.rep or .zip, up to 5 MB</p>
           </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Players / Matchup</label>
-            <input type="text" id="rep-players-input" placeholder="e.g. Cheesecake[WD] vs ..." style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Map Name</label>
-            <input type="text" id="rep-map-input" placeholder="e.g. Backrooms / Lost Temple" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-          <label>Format
-            <select id="rep-mode-input"><option value="">Unknown</option><option>1v1</option><option>2v2</option></select>
-          </label>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <div id="file-info-text" style="font-family: Archivo,sans-serif; font-size: 0.85rem; color: var(--cyan);"></div>
-          <div style="display: flex; gap: 8px;">
-            <button onclick="saveReplay()" class="btn-download-rep" style="background: var(--cyan); color: #ffffff; cursor: pointer;">
-              Save replay
-            </button>
-            <button onclick="cancelUpload()" class="btn-download-rep" style="background: transparent; border-color: var(--text-dim); color: var(--text-muted); cursor: pointer;">
-              Cancel
-            </button>
+          <div id="upload-form" style="display:none">
+            <p class="wd-form-file" id="file-info-text" role="status"></p>
+            <div class="wd-fields">
+              <div class="is-wide"><label for="rep-title-input">Title</label><input type="text" id="rep-title-input" autocomplete="off" placeholder="e.g. BWCL S66 week 1, set 1"></div>
+              <div class="is-wide"><label for="rep-players-input">Players</label><input type="text" id="rep-players-input" autocomplete="off" placeholder="e.g. Cheesecake vs Ace"></div>
+              <div class="is-wide"><label for="rep-map-input">Map</label><input type="text" id="rep-map-input" autocomplete="off" placeholder="e.g. Backrooms"></div>
+              <div><label for="rep-mode-input">Format</label><select id="rep-mode-input"><option value="">Unknown</option><option value="1v1">1v1</option><option value="2v2">2v2</option></select></div>
+            </div>
+            <div class="wd-form-actions"><button type="button" class="winter-primary" onclick="saveReplay()">Save replay</button><button type="button" class="league-button" onclick="cancelUpload()">Cancel</button></div>
           </div>
         </div>
       </div>
     </div>
-
     <!-- REPLAY LIST HEADING -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
       <h3 class="deck-count">All replays (<span id="rep-count">0</span>)</h3>
@@ -608,63 +576,28 @@
     </div>
 
     <!-- UPLOAD TERMINAL -->
-    <div id="map-upload-card" class="card" style="display:none; margin-bottom: 22px; border: 1.5px solid var(--cyan); background: linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.98) 100%); box-shadow: 0 0 25px rgba(var(--blue-rgb), 0.18);">
-      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-        <span style="display: inline-block; width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 8px var(--cyan);"></span>
-        <span style="font-family: Archivo,sans-serif; font-size: 0.82rem; font-weight: 800; color: var(--cyan); letter-spacing: 1.5px; text-transform: uppercase;">Upload a file</span>
-      </div>
-      <p style="color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; line-height: 1.55;">
-        Upload map packs, single maps or useful tools. Everyone can download them below.
-      </p>
-
-      <!-- Drag & Drop Zone -->
-      <div id="map-drop-zone" onclick="document.getElementById('map-file-input').click()" style="border: 2px dashed rgba(var(--blue-rgb), 0.45); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.6); transition: all 0.2s;" ondragover="handleMapDragOver(event)" ondragleave="handleMapDragLeave(event)" ondrop="handleMapDrop(event)">
-        <input type="file" id="map-file-input" style="display: none;" onchange="handleMapFileSelect(event)">
-        <div style="font-size: 2rem; color: var(--cyan); margin-bottom: 6px;">📦</div>
-        <div style="font-family: Archivo,sans-serif; font-size: 0.92rem; font-weight: 800; color: var(--ink); margin-bottom: 4px;">
-          Click here or drop a file
-        </div>
-        <div style="color: var(--text-muted); font-size: 0.8rem; font-family: Archivo,sans-serif;">
-          Supports Map Packs (.zip, .rar), StarCraft Maps (.scx, .scm), and Software / Tools (.exe, .zip)
-        </div>
-      </div>
-
-      <!-- File Details & Metadata Form -->
-      <div id="map-upload-form" style="display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color);">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Category</label>
-            <select id="map-category-input" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--cyan); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem; font-weight: 700;">
-              <option value="Map Pack">📦 Map Pack</option>
-              <option value="Map">🗺️ Single Map (.scx)</option>
-              <option value="Software">⚙️ Software / Tool</option>
-              <option value="Other">📁 Other Resource</option>
-            </select>
+    <div id="map-upload-card" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="vault-preview" aria-hidden="true"></div>
+        <div class="wd-form">
+          <h3>Upload a file</h3>
+          <div id="map-drop-zone" class="drop-zone" onclick="document.getElementById('map-file-input').click()" ondragover="handleMapDragOver(event)" ondragleave="handleMapDragLeave(event)" ondrop="handleMapDrop(event)">
+            <input type="file" id="map-file-input" hidden onclick="event.stopPropagation()" onchange="handleMapFileSelect(event)">
+            <button type="button" class="league-button">Choose a file</button><strong>or drop it here</strong>
+            <p class="wd-form-hint">Map packs, maps (.scx, .scm) or tools, up to 5 MB</p>
           </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Title</label>
-            <input type="text" id="map-title-input" placeholder="e.g. BWCL S65 Official Map Pack" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Description / Notes</label>
-            <input type="text" id="map-desc-input" placeholder="e.g. Backrooms, Octagon, Nightmare..." style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <div id="map-file-info-text" style="font-family: Archivo,sans-serif; font-size: 0.85rem; color: var(--cyan);"></div>
-          <div style="display: flex; gap: 8px;">
-            <button onclick="saveMapDownload()" class="btn-download-rep" style="background: var(--cyan); color: #ffffff; cursor: pointer;">
-              Save file
-            </button>
-            <button onclick="cancelMapUpload()" class="btn-download-rep" style="background: transparent; border-color: var(--text-dim); color: var(--text-muted); cursor: pointer;">
-              Cancel
-            </button>
+          <div id="map-upload-form" style="display:none">
+            <p class="wd-form-file" id="map-file-info-text" role="status"></p>
+            <div class="wd-fields">
+              <div class="is-wide"><label for="map-title-input">Title</label><input type="text" id="map-title-input" autocomplete="off" placeholder="e.g. BWCL S66 map pack"></div>
+              <div class="is-wide"><label for="map-category-input">Category</label><select id="map-category-input"><option value="Map Pack">Map pack</option><option value="Map">Map</option><option value="Software">Software</option><option value="Other">Other</option></select></div>
+              <div class="is-full"><label for="map-desc-input">Description</label><input type="text" id="map-desc-input" autocomplete="off" placeholder="e.g. Backrooms, Octagon, Nightmare"></div>
+            </div>
+            <div class="wd-form-actions"><button type="button" class="winter-primary" onclick="saveMapDownload()">Save file</button><button type="button" class="league-button" onclick="cancelMapUpload()">Cancel</button></div>
           </div>
         </div>
       </div>
     </div>
-
     <!-- FILTER BUTTONS & HEADING -->
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
       <div class="wd-filter-row" id="dl-filter-buttons" style="margin-bottom:0;">
@@ -709,74 +642,32 @@
     </div>
 
     <!-- ADMIN & MEMBER TRANSMISSION / POST DISPATCH TERMINAL (WITH EDIT SUPPORT) -->
-    <div id="admin-news-terminal" style="display:none; margin-bottom:24px; border:1.5px solid var(--cyan); background:linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.98) 100%); border-radius:10px; padding:18px 20px; box-shadow:0 0 25px rgba(var(--blue-rgb),0.2);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="display:inline-block; width:8px; height:8px; background:var(--cyan); border-radius:50%; box-shadow:0 0 8px var(--cyan);"></span>
-          <span style="font-family:Archivo,sans-serif; font-size:0.88rem; font-weight:800; color:var(--ink); letter-spacing:1px;" id="cms-form-heading">New post</span>
+    <div id="admin-news-terminal" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="news-preview" aria-hidden="true"></div>
+        <div class="wd-form">
+          <h3 id="cms-form-heading">New post</h3>
+          <input type="hidden" id="cms-edit-article-id" value="">
+          <div class="wd-fields">
+            <div class="is-full"><label for="cms-news-title">Title</label><input type="text" id="cms-news-title" autocomplete="off" placeholder="e.g. We won week 5"></div>
+            <div class="is-full"><label for="cms-news-body">Text</label><textarea id="cms-news-body" rows="6" onpaste="handleCmsPaste(event)" placeholder="Write your post"></textarea></div>
+            <div><label for="cms-news-cat">Category</label><select id="cms-news-cat"><option value="News">News</option><option value="League">League</option><option value="Info">Info</option><option value="Free Board">Free board</option></select></div>
+            <div><label for="cms-news-author">Author</label><input type="text" id="cms-news-author" placeholder="High Command"></div>
+            <div><label for="cms-news-publish-date">Date</label><input type="date" id="cms-news-publish-date"></div>
+          </div>
+          <h4>Pictures (optional)</h4>
+          <div class="news-pictures">
+            <input type="file" id="cms-news-multi-file-input" accept="image/png, image/jpeg, image/webp, image/gif" multiple hidden onchange="handleCmsImageFileInput(event)">
+            <button type="button" class="league-button" onclick="document.getElementById('cms-news-multi-file-input').click()">Upload pictures</button>
+            <span class="wd-form-hint">You can also paste pictures into the text with Ctrl+V.</span>
+          </div>
+          <div id="cms-images-preview-grid" style="display:none"></div>
+          <div class="news-link"><div><label for="cms-news-image-url">Picture link</label><input type="url" id="cms-news-image-url" placeholder="https://" oninput="previewCmsImageUrl(this.value)"></div><img id="cms-news-image-preview" src="" alt="" style="display:none"></div>
+          <div class="wd-form-actions"><button type="button" class="winter-primary" id="cms-submit-btn" onclick="publishClanNews()">Publish</button><button type="button" class="league-button" id="cms-cancel-btn" onclick="cancelClanNewsEdit()" style="display:none">Cancel</button></div>
         </div>
-        
-      </div>
-      <input type="hidden" id="cms-edit-article-id" value="">
-
-      <div class="cms-form-grid" style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px; margin-bottom:12px;">
-        <div>
-          <label style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Headline / Title</label>
-          <input type="text" id="cms-news-title" placeholder="e.g. Victorious BWCL Week #5 Debrief" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem;">
-        </div>
-        <div>
-          <label style="display:block; font-size:0.72rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">Category</label>
-          <select id="cms-news-cat" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--cyan); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem; font-weight:700;">
-            <option value="News">News</option>
-            <option value="League">League</option>
-            <option value="Info">Info</option>
-            <option value="Free Board">Free Board</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block; font-size:0.72rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">Author / Sign-off</label>
-          <input type="text" id="cms-news-author" placeholder="HIGH COMMAND" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem;">
-        </div>
-      </div>
-
-      <div style="margin-bottom:12px; max-width:310px;">
-        <label for="cms-news-publish-date" style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Publication Date</label>
-        <input type="date" id="cms-news-publish-date" aria-label="Select publication date" style="width:100%; color-scheme:dark; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem;">
-        <div style="margin-top:4px; color:var(--text-muted); font-size:0.73rem;">Select a date from the calendar. Editing a post does not reset its publication date.</div>
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Content / Message</label>
-        <textarea id="cms-news-body" rows="3" onpaste="handleCmsPaste(event)" placeholder="Write your post" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:10px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem; line-height:1.5; resize:vertical;"></textarea>
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Attach Multiple Images / Graphics (Optional)</label>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
-          <input type="file" id="cms-news-multi-file-input" accept="image/png, image/jpeg, image/webp, image/gif" multiple style="display:none;" onchange="handleCmsImageFileInput(event)">
-          <button type="button" onclick="document.getElementById('cms-news-multi-file-input').click()" class="btn-download-rep" style="background:rgba(var(--blue-rgb),0.15); color:var(--cyan); border-color:var(--cyan); font-size:0.78rem; padding:7px 14px; cursor:pointer;">
-            Upload images
-          </button>
-          <span style="font-size:0.75rem; color:var(--text-muted); font-family:Archivo,sans-serif;">(You can also paste images with Ctrl+V)</span>
-        </div>
-        <!-- Images Preview Grid with Delete Buttons -->
-        <div id="cms-images-preview-grid" style="display:none; gap:8px; flex-wrap:wrap; padding:8px; background:rgba(255,255,255,0.8); border:1px solid var(--border-color); border-radius:6px; margin-bottom:10px;"></div>
-
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="text" id="cms-news-image-url" placeholder="Or paste image URL here (https://...)..." style="flex:1; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px 10px; border-radius:4px; font-size:0.85rem;" oninput="previewCmsImageUrl(this.value)">
-          <img id="cms-news-image-preview" src="" alt="Preview" style="display:none; width:40px; height:40px; border-radius:4px; border:1px solid var(--cyan); object-fit:cover;">
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button onclick="publishClanNews()" class="btn-download-rep" style="background:var(--cyan); color:#ffffff; cursor:pointer; font-weight:800; padding:8px 20px;" id="cms-submit-btn">
-          Publish
-        </button>
-        <button onclick="cancelClanNewsEdit()" class="btn-download-rep" id="cms-cancel-btn" style="display:none; background:transparent; border-color:var(--text-dim); color:var(--text-muted); cursor:pointer;">
-          Cancel
-        </button>
       </div>
     </div>
+
 
     <!-- DYNAMIC COMMUNITY GRID -->
     <div id="clan-news-grid" class="deck match-deck">
@@ -1543,33 +1434,18 @@
       </div>
       <div id="wd-cal-modal-list"></div>
       <div class="wd-cal-staff">
-        <form id="wd-cal-event-form" onsubmit="saveClanEvent(event)">
-          <div class="wd-cal-kicker" id="wd-event-kicker">Add or edit event</div>
-          <input id="wd-event-title" required placeholder="Event title">
-          <div class="wd-cal-form-row">
-            <input id="wd-event-date" type="date" required aria-label="Event date" onchange="updateDualTimePreview()">
-            <div style="display:flex; gap:4px; align-items:center;">
-              <input id="wd-event-time" type="time" aria-label="Event time" oninput="updateDualTimePreview()" style="flex:1;">
-              <select id="wd-event-tz" aria-label="Timezone" onchange="updateDualTimePreview()" style="width:75px; padding:6px 4px; font-size:0.75rem;">
-                <option value="CET">CET</option>
-                <option value="EST">EST</option>
-              </select>
-            </div>
+        <form id="wd-cal-event-form" class="wd-form admin-fields" onsubmit="saveClanEvent(event)">
+          <h4 id="wd-event-kicker">New event</h4>
+          <div class="wd-fields">
+            <div class="is-full"><label for="wd-event-title">Title</label><input id="wd-event-title" required autocomplete="off" placeholder="e.g. In-house night"></div>
+            <div class="is-wide"><label for="wd-event-kind">Type</label><select id="wd-event-kind"><option value="League">League</option><option value="Practice">Clan war or practice</option><option value="Event">Event</option></select></div>
+            <div class="is-wide"><label for="wd-event-date">Date</label><input id="wd-event-date" type="date" required onchange="updateDualTimePreview()"></div>
+            <div class="is-wide"><label for="wd-event-time">Time (optional)</label><input id="wd-event-time" type="time" oninput="updateDualTimePreview()"></div>
+            <div class="is-wide"><label for="wd-event-tz">Time zone</label><select id="wd-event-tz" onchange="updateDualTimePreview()"><option value="CET">CET</option><option value="EST">EST</option></select></div>
+            <div class="is-full" id="wd-time-preview" style="display:none"><p class="wd-form-hint">Converted: <span id="wd-time-preview-text"></span></p></div>
+            <div class="is-full"><label for="wd-event-note">Note (optional)</label><textarea id="wd-event-note" rows="2"></textarea></div>
           </div>
-          <div id="wd-time-preview" style="display:none; font-family:Archivo,sans-serif; font-size:0.75rem; color:var(--cyan); margin:-2px 0 8px 2px;">
-            Converted: <span id="wd-time-preview-text" style="color:var(--ink);"></span>
-          </div>
-          <select id="wd-event-kind" aria-label="Event type">
-            <option value="League">League</option>
-            <option value="Practice">CW / Team Practice</option>
-            <option value="Event">Event</option>
-          </select>
-          <textarea id="wd-event-note" rows="2" placeholder="Note"></textarea>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="submit" id="wd-event-save" style="flex:1;">Add event</button>
-            <button type="button" id="wd-event-cancel" class="wd-cal-textbtn" style="display:none;" onclick="resetClanEventForm()">Cancel</button>
-            <button type="button" id="wd-event-delete" class="wd-cal-textbtn" style="display:none; color:var(--loss); border-color:var(--loss);" onclick="deleteClanEvent(editingEventId)">Remove</button>
-          </div>
+          <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wd-event-save">Add event</button><button type="button" class="league-button" id="wd-event-cancel" style="display:none" onclick="resetClanEventForm()">Cancel</button><button type="button" class="league-button is-danger" id="wd-event-delete" style="display:none" onclick="deleteClanEvent(editingEventId)">Remove</button></div>
         </form>
       </div>
     </div>
@@ -4327,7 +4203,7 @@ function renderLatestTransmission(articles) {
       var cancelBtn = document.getElementById('cms-cancel-btn');
 
       if (heading) heading.innerText = 'Edit post';
-      if (submitBtn) submitBtn.innerText = '💾 SAVE CHANGES';
+      if (submitBtn) submitBtn.innerText = 'Save changes';
       if (cancelBtn) cancelBtn.style.display = 'inline-block';
 
       setTimeout(function() {
@@ -4358,6 +4234,8 @@ function renderLatestTransmission(articles) {
       if (imgUrlInput) imgUrlInput.value = '';
       if (imgFileInp) imgFileInp.value = '';
       if (imgPreview) imgPreview.style.display = 'none';
+      cmsAttachedImages = [];
+      renderCmsImagesPreview();
       if (heading) heading.innerText = 'New post';
       if (submitBtn) submitBtn.innerText = 'Publish';
       if (cancelBtn) cancelBtn.style.display = 'none';
@@ -6503,7 +6381,7 @@ function renderLatestTransmission(articles) {
       var dateInput = document.getElementById('wd-event-date');
       if (dateInput && selectedCalendarKey) dateInput.value = selectedCalendarKey;
       var kicker = document.getElementById('wd-event-kicker');
-      if (kicker) kicker.textContent = 'Add or edit event';
+      if (kicker) kicker.textContent = 'New event';
       var saveButton = document.getElementById('wd-event-save');
       if (saveButton) saveButton.textContent = 'Add event';
       var cancelButton = document.getElementById('wd-event-cancel');
@@ -6931,7 +6809,7 @@ function updateMatchTimePreview(){
       // This marker distinguishes an initialized-but-empty roster from a
       // brand-new collection, so deleting the last player will not reseed
       // default members on the next page load.
-      batch.set(db.collection('clan_roster').doc('__meta__'), {
+      batch.set(db.collection('clan_roster').doc('site-settings'), {
         initialized: true,
         schemaVersion: 1,
         initializedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -6965,7 +6843,7 @@ function updateMatchTimePreview(){
 
         var liveRoster = [];
         snapshot.forEach(function(doc) {
-          if (doc.id === '__meta__') {
+          if (doc.id === 'site-settings') {
             wdMoodFromCloud((doc.data() || {}).mood);
             wdBwclFromCloud((doc.data() || {}).bwcl);
             return;
@@ -7778,16 +7656,16 @@ function updateMatchTimePreview(){
   <button type="button" class="btn-download-rep" onclick="document.getElementById('wd-file-dialog').close()">Close</button>
 </dialog>
 
-<script src="mood.js?v=2"></script>
+<script src="mood.js?v=3"></script>
 <script src="cards.js?v=10"></script>
 <script src="account.js?v=1"></script>
-<script src="admin-cards.js?v=1"></script>
 <script src="matches.js?v=2"></script>
-<script src="decks.js?v=5"></script>
+<script src="decks.js?v=6"></script>
 <script src="overview.js?v=5"></script>
 <dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Join White Dragon Clan</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close joining information" autofocus>×</button></div><div class="clan-apply-body"><p>Meet us on Battle.net, join our ShieldBattery channel, or contact a clan representative on Discord.</p><dl class="clan-channel"><dt>Gateway</dt><dd>US West</dd><dt>Channel</dt><dd>Op White-Dragon</dd></dl><a class="wd-contact-action clan-shieldbattery-link" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel</a><button type="button" class="wd-contact-action" onclick="copyJoinInfo()">Copy joining details</button><div class="clan-discord-contacts" aria-label="Discord recruitment contacts"><span class="clan-contact-label">Contact us on Discord</span><a class="wd-contact-action clan-contact" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer"><span>LunarPop[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer"><span>z'DAwgZ[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer"><span>Cheesecake[WD]</span><span aria-hidden="true">↗</span></a></div></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country1"></script>
+<script src="admin-cards.js?v=1"></script>
 <script src="lang-ko.js?v=1"></script>
 <script src="lang.js?v=1"></script>
 </body>

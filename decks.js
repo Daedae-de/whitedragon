@@ -46,19 +46,23 @@ function wdNewsArt(item) {
   art.appendChild(img);
   return art;
 }
+function wdNewsDate(item) {
+  var date = /^\d{4}-\d{2}-\d{2}$/.test(item.publishedDate || '') && new Date(item.publishedDate + 'T12:00:00');
+  return date && !isNaN(date) ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : item.date || 'recent';
+}
 function wdNewsCard(item) {
   var look = wdNewsLook(item), made = wdDeckCard(look.kind), face = wdNode('button', 'pcard-face');
   face.type = 'button'; face.onclick = function() { openArticleModal(item); };
   made.text.append(wdNode('strong', 'dcard-title', item.title || 'Clan update'),
     wdNode('span', 'dcard-line is-long', String(item.body || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\s+/g, ' ').trim()),
-    wdNode('small', '', look.name + ', ' + (item.date || 'recent')), wdNode('small', 'match-league', 'by ' + (item.author || 'High Command')));
+    wdNode('small', '', look.name + ', ' + wdNewsDate(item)), wdNode('small', 'match-league', 'by ' + (item.author || 'High Command')));
   face.append(wdNewsArt(item), made.text);
   made.card.appendChild(face);
   return made.card;
 }
 
 // BWCL tables. Everything is entered on the website by admins and stored in
-// Firestore: clan_roster/__meta__, field "bwcl". Example: bwcl.s66.C = list of clans.
+// Firestore: clan_roster/site-settings, field "bwcl". Example: bwcl.s66.C = list of clans.
 // The highest season is the current one, the others are the archive.
 // The list below is only the start content; saved tables always win.
 var WD_BWCL_START = {
@@ -97,7 +101,7 @@ function wdBwclSave(change, status) {
     return null;
   }
   status.textContent = 'Saving\u2026';
-  return firebase.firestore().collection('clan_roster').doc('__meta__').set({ bwcl: change }, { merge: true }).catch(function(error) {
+  return firebase.firestore().collection('clan_roster').doc('site-settings').set({ bwcl: change }, { merge: true }).catch(function(error) {
     status.textContent = error && error.code === 'permission-denied' ? 'Not saved. Your account needs the Admin or Webmaster role.' : 'Not saved. Check your connection and try again.';
     throw error;
   });
@@ -161,10 +165,11 @@ function wdBwclForm(season, division) {
   return form;
 }
 function wdBwclSeasonForm(seasons) {
-  var form = wdNode('form', 'league-form'), number = wdBwclInput('Season number', seasons[0].season + 1, 'number'), boxes = wdNode('div', 'league-checks');
-  form.appendChild(wdNode('p', '', 'The new season opens first. The season before it moves to the archive.'));
+  var form = wdNode('form', 'wd-form league-season'), number = wdBwclInput('Season number', seasons[0].season + 1, 'number'), boxes = wdNode('div', 'league-checks');
+  form.appendChild(wdNode('h3', '', 'New season'));
+  form.appendChild(wdNode('p', 'wd-form-hint', 'The new season opens first. The season before it moves to the archive.'));
   var label = wdNode('label', 'league-number', 'Season'); label.appendChild(number); form.appendChild(label);
-  form.appendChild(wdNode('p', '', 'In which divisions does White Dragon play?'));
+  form.appendChild(wdNode('p', 'league-question', 'In which divisions does White Dragon play?'));
   ['A', 'B', 'C', 'D', 'E'].forEach(function(name) {
     var item = wdNode('label'), box = document.createElement('input');
     box.type = 'checkbox'; box.value = name; box.checked = seasons[0].divisions.some(function(division) { return division.name === name; });
@@ -182,12 +187,23 @@ function wdBwclSeasonForm(seasons) {
     chosen.forEach(function(box) { change['s' + value][box.value] = []; });
     wdBwclRun(change, parts, function() { wdBwclSeason = value; });
   };
-  return form;
+  // The card at the side shows the new season while you choose.
+  var frame = wdNode('div', 'admin-card'), inner = wdNode('div', 'admin-card-in'), preview = wdNode('div', 'admin-preview');
+  function draw() {
+    var chosen = Array.from(boxes.querySelectorAll('input:checked')).map(function(box) { return 'Division ' + box.value; });
+    preview.replaceChildren(wdClanCard({ name: 'White Dragon', points: null, note: 'Season ' + (number.value || '?') }, 0));
+    preview.querySelector('.match-score').remove();
+    chosen.forEach(function(name) { preview.querySelector('.mcard-text').appendChild(wdNode('span', 'dcard-line', name)); });
+  }
+  form.addEventListener('input', draw); draw();
+  preview.setAttribute('aria-hidden', 'true');
+  inner.append(preview, form); frame.appendChild(inner);
+  return frame;
 }
 function wdBwclRemoveSeason(season) {
   if (!confirm('Remove season ' + season.season + ' with all its tables?')) return;
   var change = {}; change['bwcl.' + season.key] = firebase.firestore.FieldValue.delete();
-  firebase.firestore().collection('clan_roster').doc('__meta__').update(change).then(function() {
+  firebase.firestore().collection('clan_roster').doc('site-settings').update(change).then(function() {
     delete wdBwclCloud[season.key]; wdBwclSeason = 0; wdDrawLeague();
   }).catch(function(error) { alert('Season not removed: ' + (error && error.message || error)); });
 }
