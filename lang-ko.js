@@ -643,7 +643,6 @@ window.WD_KO = {
  "How to join us?": "가입 방법은?",
  "Hello": "안녕하세요",
  "Countries": "국가 목록",
- "Planned match": "예정된 경기",
  "Practice": "연습",
  "Your time:": "내 시간:",
  "Your time": "내 시간",
