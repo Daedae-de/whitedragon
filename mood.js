@@ -1,5 +1,5 @@
 // Website colours. The clan colour is stored for all visitors in Firestore:
-// clan_roster/__meta__, field "mood" (Admin and Webmaster only).
+// clan_roster/site-settings, field "mood" (Admin and Webmaster only).
 // Every visitor can choose an own colour, which stays in this browser.
 (function () {
   var MOODS = [["winternacht", "Winter night", "#0A1B45", "#9DBFE8", "#0B1F44"], ["wintertag", "Winter day", "#A9D4F2", "#83B0D6", "#0B1F44"], ["silber", "White and silver", "#D3DBE1", "#B0BCC5", "#13212C"], ["schwarz", "Black and silver", "#07090C", "#A9B2BA", "#0C0F13"], ["rot", "Red", "#7E0C14", "#EE9A9C", "#1A0809"], ["sterne", "Starry sky", "#120C29", "#9A8BD0", "#1C1438"], ["eismeer", "Arctic sea", "#0A3C45", "#A9CFCB", "#0B3E47"], ["himmelblau", "Sky blue and yellow", "#6CC5E6", "#4F9DBF", "#07222E"], ["lavendel", "Lavender", "#BCCBF6", "#8B9CDD", "#1A2456"], ["salbei", "Sage", "#B9CCC3", "#86A294", "#10201D"]];
@@ -91,7 +91,7 @@
     }
     var name = current();
     say('Saving\u2026');
-    firebase.firestore().collection('clan_roster').doc('__meta__').set({ mood: name }, { merge: true }).then(function () {
+    firebase.firestore().collection('clan_roster').doc('site-settings').set({ mood: name }, { merge: true }).then(function () {
       live = name;
       choose('');
       try { localStorage.setItem(STORE, live); } catch (e) {}

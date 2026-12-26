@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter14">
+<link rel="stylesheet" href="styles.css?v=winter15">
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
 <body class="wd" data-mood="lavendel" data-default="lavendel">
@@ -63,7 +63,7 @@
         <li><button class="nav-tab-btn" id="btn-tab-members" onclick="switchTab('members')">Members</button></li>
         <li><button class="nav-tab-btn" id="btn-tab-about" onclick="switchTab('about')">About</button></li>
       </ul>
-      <div class="winter-tools" id="winter-account-tools"><button type="button" id="wd-colour" aria-label="Choose your colour" title="Choose your colour"><i></i></button><button type="button" id="winter-register">Register</button></div>
+      <div class="winter-tools" id="winter-account-tools"><button type="button" id="wd-lang" aria-label="한국어로 보기">KR</button><button type="button" id="wd-colour" aria-label="Choose your colour" title="Choose your colour"><i></i></button><button type="button" id="winter-register">Register</button></div>
     </div>
   </header>
 
@@ -137,26 +137,18 @@
     </div>
 
     <!-- ADMIN ROSTER CONTROL TERMINAL -->
-    <div id="admin-roster-control-panel" style="display:none; margin-bottom:16px; background:rgba(255,255,255,0.92); border:1.5px solid var(--cyan); border-radius:8px; padding:14px; box-shadow:0 0 16px rgba(var(--blue-rgb),0.2);">
-      <div style="font-family:Archivo,sans-serif; font-size:0.8rem; color:var(--cyan); font-weight:800; margin-bottom:8px;">
-        ⚡ SQUAD ROSTER MANAGEMENT
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <select id="roster-add-member-select" style="background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px 10px; border-radius:5px; font-size:0.85rem; min-width:180px;"></select>
-        <select id="roster-add-squad-select" style="background:#ffffff; border:1px solid var(--border-color); color:var(--cyan); padding:7px 10px; border-radius:5px; font-weight:bold; font-size:0.85rem;">
-          <option value="WD-A">Squad: WD-A</option>
-          <option value="WD-B">Squad: WD-B</option>
-          <option value="WD-C">Squad: WD-C</option>
-        </select>
-        <select id="roster-add-role-select" style="background:#ffffff; border:1px solid var(--border-color); color:#8c620a; padding:7px 10px; border-radius:5px; font-weight:bold; font-size:0.85rem;">
-          <option value="Player">Player</option>
-          <option value="Starter">Active Starter</option>
-          <option value="Captain">Captain</option>
-          <option value="Squadleader">Squadleader</option>
-        </select>
-        <button onclick="addMemberToRosterUI()" class="btn-download-rep" style="background:var(--cyan); color:#ffffff; font-weight:800; cursor:pointer;">
-          + ASSIGN TO SQUAD
-        </button>
+    <div id="admin-roster-control-panel" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="roster-preview" aria-hidden="true"></div>
+        <form class="wd-form" onsubmit="event.preventDefault(); addMemberToRosterUI()">
+          <h3>Add a player to a squad</h3>
+          <div class="wd-fields">
+            <div class="is-wide"><label for="roster-add-member-select">Player</label><select id="roster-add-member-select"></select></div>
+            <div><label for="roster-add-squad-select">Squad</label><select id="roster-add-squad-select"><option value="WD-A">WD-A</option><option value="WD-B">WD-B</option><option value="WD-C">WD-C</option></select></div>
+            <div><label for="roster-add-role-select">Role</label><select id="roster-add-role-select"><option value="Player">Player</option><option value="Starter">Active starter</option><option value="Captain">Captain</option><option value="Squadleader">Squad leader</option></select></div>
+          </div>
+          <div class="wd-form-actions"><button type="submit" class="winter-primary">Add to squad</button></div>
+        </form>
       </div>
     </div>
 
@@ -215,9 +207,34 @@
   .winner{color:var(--blue);font-weight:700}
 &lt;/style&gt;
 &lt;script&gt;
+  // The clan website sends its language: English text -&gt; translation.
+  let words = {};
+  const originals = new WeakMap();
+  const say = text =&gt; words[text] || text.replace(/^(Winner|Tournament champion): /, (_, kind) =&gt; words[kind] ? words[kind] + &#x27;: &#x27; : kind + &#x27;: &#x27;);
+  function put(node) {
+    const kept = originals.get(node), source = kept &amp;&amp; node.data === kept.shown ? kept.source : node.data;
+    const clean = source.replace(/\s+/g, &#x27; &#x27;).trim();
+    if (!clean || node.parentNode.closest(&#x27;script,style&#x27;)) return;
+    const shown = say(clean) === clean ? source : say(clean);
+    if (node.data !== shown) node.data = shown;
+    originals.set(node, { source, shown });
+  }
+  function speakAll() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) put(walker.currentNode);
+    const field = document.getElementById(&#x27;name&#x27;);
+    field.placeholder = say(&#x27;Player name&#x27;);
+  }
+  function speak(next) {
+    words = next;
+    speakAll();
+    if (!speak.on) { speak.on = true; new MutationObserver(speakAll).observe(document.body, { childList: true, subtree: true, characterData: true }); }
+  }
   // Colours come from the clan website around this frame.
   addEventListener(&#x27;message&#x27;, function (e) {
-    if (e.source !== parent || !e.data || !e.data.wdColours) return;
+    if (e.source !== parent || !e.data) return;
+    if (e.data.wdWords) speak(e.data.wdWords);
+    if (!e.data.wdColours) return;
     for (const k of [&#x27;ink&#x27;, &#x27;snow&#x27;, &#x27;muted&#x27;, &#x27;line&#x27;, &#x27;dash&#x27;, &#x27;blue&#x27;, &#x27;focus&#x27;]) {
       if (/^#[0-9a-f]{6}$/i.test(e.data.wdColours[k])) document.documentElement.style.setProperty(&#x27;--&#x27; + k, e.data.wdColours[k]);
     }
@@ -430,130 +447,50 @@
     </div>
 
 <!-- ADMIN & WEBMASTER MATCH ENTRY TERMINAL (VERBESSERT) -->
-    <div id="admin-match-terminal" style="display:none; margin-bottom:22px; border:1.5px solid var(--cyan); background:linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.98) 100%); border-radius:10px; padding:18px 20px; box-shadow:0 0 25px rgba(var(--blue-rgb),0.2);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <div style="font-family:Archivo,sans-serif; font-size:0.85rem; color:var(--cyan); font-weight:800;" id="match-cms-heading">
-          New match
-        </div>
-        <input type="hidden" id="match-edit-id" value="">
-      </div>
-
-      <!-- Match Metadata Grid -->
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:16px;">
-        <div>
-          <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">CATEGORY</label>
-          <select id="match-inp-cat" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--cyan); padding:7px; border-radius:4px; font-weight:bold;">
-            <option value="Clan League">🏆 Clan League (BWCL)</option>
-            <option value="WD Star League">⚔️ WD Star League (In-House)</option>
-            <option value="Clan Match">🛡️ Clan Match (Friendly CW)</option>
-          </select>
-        </div>
-        <div>
-          <label for="match-inp-date" style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px;">DATE / CALENDAR</label>
-          <div style="display:flex; align-items:stretch; gap:6px;">
-            <input type="date" id="match-inp-date" oninput="updateMatchTimePreview()" onchange="updateMatchTimePreview()" aria-label="Match date" onclick="openMatchDatePicker()" style="flex:1; min-width:0; width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); color-scheme:dark; padding:7px; border-radius:4px; font-family:Archivo,sans-serif; cursor:pointer;">
-            <button type="button" onclick="openMatchDatePicker()" aria-label="Open calendar" title="Choose date from calendar" class="btn-download-rep" style="display:inline-flex; align-items:center; justify-content:center; min-width:42px; padding:6px 10px; cursor:pointer;">
-              📅
-            </button>
+    <div id="admin-match-terminal" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="match-preview" aria-hidden="true"></div>
+        <div class="wd-form">
+          <h3 id="match-cms-heading">New match</h3>
+          <input type="hidden" id="match-edit-id" value="">
+          <div class="wd-fields">
+            <div class="is-wide"><label for="match-inp-title">Match title</label><input type="text" id="match-inp-title" autocomplete="off" placeholder="e.g. White Dragon vs dB)-3"></div>
+            <div><label for="match-inp-cat">Category</label><select id="match-inp-cat"><option value="Clan League">Clan League</option><option value="WD Star League">WD Star League</option><option value="Clan Match">Clan Match</option></select></div>
+            <div><label for="match-inp-squad">Our squad</label><select id="match-inp-squad"><option value="">No squad</option><option value="WD-A">WD-A</option><option value="WD-B">WD-B</option><option value="WD-C">WD-C</option></select></div>
+            <div><label for="match-inp-result">Result</label><select id="match-inp-result"><option value="WIN">Win</option><option value="LOSS">Loss</option><option value="UPCOMING">Upcoming</option><option value="POSTPONED">Postponed</option></select></div>
+            <div><label for="match-inp-score">Total score</label><input type="text" id="match-inp-score" autocomplete="off" placeholder="e.g. 4 : 2"></div>
+            <div><label for="match-inp-date">Date</label><input type="date" id="match-inp-date" oninput="updateMatchTimePreview()" onchange="updateMatchTimePreview()" onclick="openMatchDatePicker()"></div>
+            <div><label for="match-inp-time">Time (optional)</label><input id="match-inp-time" type="time" step="60" oninput="updateMatchTimePreview()" aria-describedby="match-time-preview"></div>
+            <div><label for="match-inp-tz">Time zone</label><select id="match-inp-tz" onchange="updateMatchTimePreview()"><option value="CET">CET (Germany)</option><option value="EST">EST (US East)</option></select></div>
           </div>
-        </div>
-        <div>
-          <label for="match-inp-squad" style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">WD SQUAD</label>
-          <select id="match-inp-squad" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px; font-weight:bold;">
-            <option value="">White Dragon (no squad)</option>
-            <option value="WD-A">WD-A</option>
-            <option value="WD-B">WD-B</option>
-            <option value="WD-C">WD-C</option>
-          </select>
-        </div>
-        <div>
-          <label for="match-inp-time">MATCH TIME (OPTIONAL)</label><input id="match-inp-time" type="time" step="60" oninput="updateMatchTimePreview()" aria-describedby="match-time-preview"><label for="match-inp-tz">TIME ZONE</label><select id="match-inp-tz" onchange="updateMatchTimePreview()"><option value="CET">CET / CEST — Germany</option><option value="EST">EST / EDT — US Eastern</option></select><p id="match-time-preview" class="match-time-preview" role="status" aria-live="polite">Optional. Both time zones will be shown automatically.</p></div><div><label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">MATCH TITLE</label>
-          <input type="text" id="match-inp-title" placeholder="e.g. WD vs dB)-3" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">RESULT STATUS</label>
-          <select id="match-inp-result" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px;">
-            <option value="WIN">WIN</option>
-            <option value="LOSS">LOSS</option>
-            <option value="UPCOMING">UPCOMING</option>
-            <option value="POSTPONED">POSTPONED</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">TOTAL SCORE</label>
-          <input type="text" id="match-inp-score" placeholder="e.g. WIN (4 : 2)" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px;">
-        </div>
-      </div>
+          <p id="match-time-preview" class="match-time-preview wd-form-hint" role="status" aria-live="polite">Optional. Both time zones will be shown automatically.</p>
+          <div class="wd-fields"><div class="is-full"><label for="match-inp-note">Maps or note</label><input type="text" id="match-inp-note" placeholder="e.g. 1v1 map: Backrooms"></div></div>
 
-      <!-- TABELLARISCHER SET BUILDER -->
-<!-- TABELLARISCHER SET BUILDER (AKTUALISIERT) -->
-      <div style="background:rgba(255,255,255,0.8); border:1px solid rgba(var(--blue-rgb),0.3); border-radius:8px; padding:12px; margin-bottom:12px; overflow-x:auto;">
-        <div style="font-family:Archivo,sans-serif; font-size:0.75rem; color:var(--cyan); font-weight:800; margin-bottom:8px;">
-          🛠️ MATCH SET TABLE (Points: Clan League win +2 pts / loss +1 pt)
+          <h4>Sets</h4>
+          <ul class="match-sets" id="match-form-sets"></ul>
+          <form class="set-form" id="builder-table-body" onsubmit="event.preventDefault(); addSetFromTableBuilder()">
+            <div class="set-form-top">
+              <div><label for="b-set-number">Set</label><input type="number" id="b-set-number" min="1" step="1" value="1"></div>
+              <div><label for="b-type">Type</label><select id="b-type" onchange="toggleTable2v2Mode()"><option value="1v1">1v1</option><option value="2v2">2v2</option></select></div>
+              <div class="is-map"><label for="b-map">Map</label><input type="text" id="b-map" autocomplete="off"></div>
+              <div><label for="b-score">Score</label><input type="text" id="b-score" value="2 - 0" autocomplete="off"></div>
+              <div><label for="b-result">Result</label><select id="b-result"><option value="WIN">Win</option><option value="LOSS">Loss</option><option value="POSTPONED">Postponed</option></select></div>
+            </div>
+            <div class="set-form-sides">
+              <fieldset><legend>White Dragon</legend>
+                <div class="set-player"><select id="b-wd1" aria-label="Player 1"></select><select id="b-wdr1" aria-label="Race of player 1"><option value="T">Terran</option><option value="P">Protoss</option><option value="Z">Zerg</option><option value="R">Random</option></select></div>
+                <div id="table-wd2-container" style="display:none"><div class="set-player"><select id="b-wd2" aria-label="Player 2"></select><select id="b-wdr2" aria-label="Race of player 2"><option value="T">Terran</option><option value="P">Protoss</option><option value="Z">Zerg</option><option value="R">Random</option></select></div></div>
+              </fieldset>
+              <fieldset><legend>Opponent</legend>
+                <div class="set-player"><input type="text" id="b-opp1" autocomplete="off" aria-label="Opponent 1" placeholder="Name"><select id="b-oppr1" aria-label="Race of opponent 1"><option value="Z">Zerg</option><option value="P">Protoss</option><option value="T">Terran</option><option value="R">Random</option></select></div>
+                <div id="table-opp2-container" style="display:none"><div class="set-player"><input type="text" id="b-opp2" autocomplete="off" aria-label="Opponent 2" placeholder="Name"><select id="b-oppr2" aria-label="Race of opponent 2"><option value="Z">Zerg</option><option value="P">Protoss</option><option value="T">Terran</option><option value="R">Random</option></select></div></div>
+              </fieldset>
+            </div>
+            <div class="set-form-end"><p class="wd-form-hint">Clan League points: 2 for a win, 1 for a loss.</p><button type="submit" class="league-button">Add set</button></div>
+          </form>
+          <details class="set-text"><summary>Edit the sets as text</summary><textarea id="match-inp-sets" rows="6" aria-label="Sets as text, one per line" placeholder="#1 1v1 | Map | [T] KaRDiNaL[WD] 2 - 0 dB)Opponent [Z] | WIN"></textarea></details>
+          <div class="wd-form-actions"><button type="button" class="winter-primary" onclick="saveNewMatchRecord()">Save match</button><button type="button" class="league-button" onclick="cancelMatchCMS()">Cancel</button></div>
         </div>
-
-        <table style="width:100%; min-width:750px; border-collapse: collapse; font-size:0.8rem; text-align:left;">
-          <thead style="border-bottom:1px solid var(--border-color); color:var(--text-muted); font-family:Archivo,sans-serif; font-size:0.65rem;">
-            <tr>
-              <th style="padding:6px 4px;">Set #</th>
-              <th style="padding:6px 4px;">Type</th>
-              <th style="padding:6px 4px;">Map</th>
-              <th style="padding:6px 4px;">WD player(s)</th>
-              <th style="padding:6px 4px; text-align:center;">Score</th>
-              <th style="padding:6px 4px;">Opp player(s)</th>
-              <th style="padding:6px 4px; text-align:center;">Result</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="builder-table-body">
-            <tr>
-              <td style="padding:4px;"><input type="number" id="b-set-number" min="1" step="1" value="1" aria-label="Set number" title="Set number" style="width:48px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--ink); padding:4px; text-align:center;"></td>
-              <td style="padding:4px;"><select id="b-type" onchange="toggleTable2v2Mode()" style="background:#f1f5f7; border:1px solid var(--border-color); color:var(--cyan); padding:4px;"><option value="1v1">1v1</option><option value="2v2">2v2</option></select></td>
-              <td style="padding:4px;"><input type="text" id="b-map" placeholder="Map..." style="width:90px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--ink); padding:4px;"></td>
-              <td style="padding:4px;">
-                <!-- WD Player 1 -->
-                <select id="b-wd1" style="width:100px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--ink); padding:4px;"></select>
-                <select id="b-wdr1" style="width:45px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--cyan); padding:4px;"><option value="T">T</option><option value="P">P</option><option value="Z">Z</option><option value="R">R</option></select><br>
-                <!-- WD Player 2 (Nur bei 2v2 sichtbar) -->
-                <div id="table-wd2-container" style="display:none; margin-top:3px;">
-                  <select id="b-wd2" style="width:100px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--ink); padding:4px;"></select>
-                  <select id="b-wdr2" style="width:45px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--cyan); padding:4px;"><option value="T">T</option><option value="P">P</option><option value="Z">Z</option></select>
-                </div>
-              </td>
-              <!-- Free input field instead of a score dropdown -->
-              <td style="padding:4px; text-align:center;"><input type="text" id="b-score" value="2 - 0" style="width:60px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--ink); padding:4px; text-align:center; font-weight:bold;"></td>
-              <td style="padding:4px;">
-                <input type="text" id="b-opp1" placeholder="Opp 1..." style="width:90px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--ink); padding:4px;"> <select id="b-oppr1" style="width:45px; background:#f1f5f7; border:1px solid var(--border-color); color:#8c620a; padding:4px;"><option value="Z">Z</option><option value="P">P</option><option value="T">T</option><option value="R">R</option></select><br>
-                <div id="table-opp2-container" style="display:none; margin-top:3px;">
-                  <input type="text" id="b-opp2" placeholder="Opp 2..." style="width:90px; background:#f1f5f7; border:1px solid var(--border-color); color:var(--ink); padding:4px;"> <select id="b-oppr2" style="width:45px; background:#f1f5f7; border:1px solid var(--border-color); color:#8c620a; padding:4px;"><option value="Z">Z</option><option value="P">P</option><option value="T">T</option></select>
-                </div>
-              </td>
-              <td style="padding:4px; text-align:center;"><select id="b-result" onchange="this.style.color = (this.value === 'WIN') ? 'var(--win)' : ((this.value === 'LOSS') ? 'var(--loss)' : '#8c620a')" style="background:#f1f5f7; border:1px solid var(--border-color); color:var(--win); padding:4px; font-weight:bold;"><option value="WIN">WIN</option><option value="LOSS" style="color:var(--loss);">LOSS</option><option value="POSTPONED" style="color:#8c620a;">POSTPONED</option></select></td>
-              <td style="padding:4px; text-align:right;"><button type="button" onclick="addSetFromTableBuilder()" class="btn-download-rep" style="background:var(--cyan); color:#ffffff; font-weight:800; font-size:0.7rem; padding:4px 8px;">+ ADD</button></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Sets textarea (stores the formatted table for the database) -->
-      <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px;">
-          GENERATED MATCH DATA (Filled automatically from the table above)
-        </label>
-        <textarea id="match-inp-sets" rows="4" placeholder="#1 1v1 | Map | [T] KaRDiNaL[WD] 2:0 dB)Opponent [Z] | WIN" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-family:Archivo,sans-serif; font-size:0.85rem; line-height:1.45; resize:vertical;"></textarea>
-      </div>
-
-      <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px;">MAP NOTES / MOTW BRIEF</label>
-        <input type="text" id="match-inp-note" placeholder="e.g. 1n1 MOTW: Backrooms" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px;">
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button onclick="saveNewMatchRecord()" class="btn-download-rep" style="background:var(--win); color:#ffffff; font-weight:800; cursor:pointer;">
-          Save match
-        </button>
-        <button onclick="cancelMatchCMS()" class="btn-download-rep" style="background:transparent; border-color:var(--text-dim); color:var(--text-muted); cursor:pointer;">Cancel
-        </button>
       </div>
     </div>
 
@@ -580,66 +517,34 @@
     </div>
 
     <!-- REPLAY UPLOAD TERMINAL -->
-    <div id="replay-upload-card" class="card" style="display:none; margin-bottom: 22px; border: 1.5px solid var(--cyan); background: linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.98) 100%); box-shadow: 0 0 25px rgba(var(--blue-rgb), 0.18);">
-      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-        <span style="display: inline-block; width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 8px var(--cyan);"></span>
-        <span style="font-family: Archivo,sans-serif; font-size: 0.82rem; font-weight: 800; color: var(--cyan); letter-spacing: 1.5px; text-transform: uppercase;">Upload a replay</span>
-      </div>
-      <p style="color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; line-height: 1.55;">
-        Upload your BWCL tournament sets, clan war games, or casual in-house replays. Stored replays will be available for instant download below.
-      </p>
-
-      <!-- Drag & Drop Zone -->
-      <div id="drop-zone" onclick="document.getElementById('rep-file-input').click()" style="border: 2px dashed rgba(var(--blue-rgb), 0.45); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.6); transition: all 0.2s;" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
-        <input type="file" id="rep-file-input" accept=".rep,.zip" style="display: none;" onchange="handleFileSelect(event)">
-        <div style="font-size: 2rem; color: var(--cyan); margin-bottom: 6px;">📂</div>
-        <div style="font-family: Archivo,sans-serif; font-size: 0.92rem; font-weight: 800; color: var(--ink); margin-bottom: 4px;">
-          Click here or drop a replay
-        </div>
-        <div style="color: var(--text-muted); font-size: 0.8rem; font-family: Archivo,sans-serif;">
-          Supports StarCraft: Remastered replay files (.rep) and archives (.zip) up to 5 MB
-        </div>
-      </div>
-
-      <!-- File Details & Metadata Form -->
-      <div id="upload-form" style="display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color);">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px;">
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Match Title</label>
-            <input type="text" id="rep-title-input" placeholder="e.g. BWCL S65 W5 vs dB)-3" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
+    <div id="replay-upload-card" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="replay-preview" aria-hidden="true"></div>
+        <div class="wd-form">
+          <h3>Upload a replay</h3>
+          <div id="drop-zone" class="drop-zone" onclick="document.getElementById('rep-file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <input type="file" id="rep-file-input" accept=".rep,.zip" hidden onclick="event.stopPropagation()" onchange="handleFileSelect(event)">
+            <button type="button" class="league-button">Choose a replay</button><strong>or drop it here</strong>
+            <p class="wd-form-hint">.rep or .zip, up to 5 MB</p>
           </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Players / Matchup</label>
-            <input type="text" id="rep-players-input" placeholder="e.g. Cheesecake[WD] vs ..." style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Map Name</label>
-            <input type="text" id="rep-map-input" placeholder="e.g. Backrooms / Lost Temple" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-          <label>Format
-            <select id="rep-mode-input"><option value="">Unknown</option><option>1v1</option><option>2v2</option></select>
-          </label>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <div id="file-info-text" style="font-family: Archivo,sans-serif; font-size: 0.85rem; color: var(--cyan);"></div>
-          <div style="display: flex; gap: 8px;">
-            <button onclick="saveReplay()" class="btn-download-rep" style="background: var(--cyan); color: #ffffff; cursor: pointer;">
-              Save replay
-            </button>
-            <button onclick="cancelUpload()" class="btn-download-rep" style="background: transparent; border-color: var(--text-dim); color: var(--text-muted); cursor: pointer;">
-              CANCEL
-            </button>
+          <div id="upload-form" style="display:none">
+            <p class="wd-form-file" id="file-info-text" role="status"></p>
+            <div class="wd-fields">
+              <div class="is-wide"><label for="rep-title-input">Title</label><input type="text" id="rep-title-input" autocomplete="off" placeholder="e.g. BWCL S66 week 1, set 1"></div>
+              <div class="is-wide"><label for="rep-players-input">Players</label><input type="text" id="rep-players-input" autocomplete="off" placeholder="e.g. Cheesecake vs Ace"></div>
+              <div class="is-wide"><label for="rep-map-input">Map</label><input type="text" id="rep-map-input" autocomplete="off" placeholder="e.g. Backrooms"></div>
+              <div><label for="rep-mode-input">Format</label><select id="rep-mode-input"><option value="">Unknown</option><option value="1v1">1v1</option><option value="2v2">2v2</option></select></div>
+            </div>
+            <div class="wd-form-actions"><button type="button" class="winter-primary" onclick="saveReplay()">Save replay</button><button type="button" class="league-button" onclick="cancelUpload()">Cancel</button></div>
           </div>
         </div>
       </div>
     </div>
-
     <!-- REPLAY LIST HEADING -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
       <h3 class="deck-count">All replays (<span id="rep-count">0</span>)</h3>
       <button onclick="clearUserReplays()" id="btn-clear-reps" style="display: none; background: transparent; border: 1px solid var(--loss); color: var(--loss); padding: 4px 10px; border-radius: 4px; font-size: 0.72rem; font-family: Archivo,sans-serif; cursor: pointer;">
-        CLEAR UPLOADED
+        Clear uploaded
       </button>
     </div>
 
@@ -656,7 +561,7 @@
       <div style="font-size: 1.8rem; margin-bottom: 6px; color: var(--cyan);">💾</div>
       <div style="font-family: Archivo,sans-serif; font-size: 0.95rem; color: var(--ink); font-weight: 700; margin-bottom: 4px;">No replays yet</div>
       <p style="font-size: 0.88rem; max-width: 500px; margin: 0 auto; color: #53697e;">
-        Replays will be uploaded after each official clan war. You can also upload match .rep files anytime using the terminal above.
+        New replays appear here after each clan war.
       </p>
     </div>
   </section>
@@ -671,63 +576,28 @@
     </div>
 
     <!-- UPLOAD TERMINAL -->
-    <div id="map-upload-card" class="card" style="display:none; margin-bottom: 22px; border: 1.5px solid var(--cyan); background: linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.98) 100%); box-shadow: 0 0 25px rgba(var(--blue-rgb), 0.18);">
-      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-        <span style="display: inline-block; width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 8px var(--cyan);"></span>
-        <span style="font-family: Archivo,sans-serif; font-size: 0.82rem; font-weight: 800; color: var(--cyan); letter-spacing: 1.5px; text-transform: uppercase;">Upload a file</span>
-      </div>
-      <p style="color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; line-height: 1.55;">
-        Upload tournament map packs, single custom maps, StarCraft utilities, or helpful software. Stored downloads are accessible below.
-      </p>
-
-      <!-- Drag & Drop Zone -->
-      <div id="map-drop-zone" onclick="document.getElementById('map-file-input').click()" style="border: 2px dashed rgba(var(--blue-rgb), 0.45); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.6); transition: all 0.2s;" ondragover="handleMapDragOver(event)" ondragleave="handleMapDragLeave(event)" ondrop="handleMapDrop(event)">
-        <input type="file" id="map-file-input" style="display: none;" onchange="handleMapFileSelect(event)">
-        <div style="font-size: 2rem; color: var(--cyan); margin-bottom: 6px;">📦</div>
-        <div style="font-family: Archivo,sans-serif; font-size: 0.92rem; font-weight: 800; color: var(--ink); margin-bottom: 4px;">
-          Click here or drop a file
-        </div>
-        <div style="color: var(--text-muted); font-size: 0.8rem; font-family: Archivo,sans-serif;">
-          Supports Map Packs (.zip, .rar), StarCraft Maps (.scx, .scm), and Software / Tools (.exe, .zip)
-        </div>
-      </div>
-
-      <!-- File Details & Metadata Form -->
-      <div id="map-upload-form" style="display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color);">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Category</label>
-            <select id="map-category-input" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--cyan); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem; font-weight: 700;">
-              <option value="Map Pack">📦 Map Pack</option>
-              <option value="Map">🗺️ Single Map (.scx)</option>
-              <option value="Software">⚙️ Software / Tool</option>
-              <option value="Other">📁 Other Resource</option>
-            </select>
+    <div id="map-upload-card" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="vault-preview" aria-hidden="true"></div>
+        <div class="wd-form">
+          <h3>Upload a file</h3>
+          <div id="map-drop-zone" class="drop-zone" onclick="document.getElementById('map-file-input').click()" ondragover="handleMapDragOver(event)" ondragleave="handleMapDragLeave(event)" ondrop="handleMapDrop(event)">
+            <input type="file" id="map-file-input" hidden onclick="event.stopPropagation()" onchange="handleMapFileSelect(event)">
+            <button type="button" class="league-button">Choose a file</button><strong>or drop it here</strong>
+            <p class="wd-form-hint">Map packs, maps (.scx, .scm) or tools, up to 5 MB</p>
           </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Title</label>
-            <input type="text" id="map-title-input" placeholder="e.g. BWCL S65 Official Map Pack" style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-          <div>
-            <label style="display: block; font-family: Archivo,sans-serif; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase;">Description / Notes</label>
-            <input type="text" id="map-desc-input" placeholder="e.g. Backrooms, Octagon, Nightmare..." style="width: 100%; background: #ffffff; border: 1px solid var(--border-color); color: var(--ink); padding: 8px 12px; border-radius: 6px; font-family: Archivo,sans-serif; font-size: 0.95rem;">
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <div id="map-file-info-text" style="font-family: Archivo,sans-serif; font-size: 0.85rem; color: var(--cyan);"></div>
-          <div style="display: flex; gap: 8px;">
-            <button onclick="saveMapDownload()" class="btn-download-rep" style="background: var(--cyan); color: #ffffff; cursor: pointer;">
-              Save file
-            </button>
-            <button onclick="cancelMapUpload()" class="btn-download-rep" style="background: transparent; border-color: var(--text-dim); color: var(--text-muted); cursor: pointer;">
-              CANCEL
-            </button>
+          <div id="map-upload-form" style="display:none">
+            <p class="wd-form-file" id="map-file-info-text" role="status"></p>
+            <div class="wd-fields">
+              <div class="is-wide"><label for="map-title-input">Title</label><input type="text" id="map-title-input" autocomplete="off" placeholder="e.g. BWCL S66 map pack"></div>
+              <div class="is-wide"><label for="map-category-input">Category</label><select id="map-category-input"><option value="Map Pack">Map pack</option><option value="Map">Map</option><option value="Software">Software</option><option value="Other">Other</option></select></div>
+              <div class="is-full"><label for="map-desc-input">Description</label><input type="text" id="map-desc-input" autocomplete="off" placeholder="e.g. Backrooms, Octagon, Nightmare"></div>
+            </div>
+            <div class="wd-form-actions"><button type="button" class="winter-primary" onclick="saveMapDownload()">Save file</button><button type="button" class="league-button" onclick="cancelMapUpload()">Cancel</button></div>
           </div>
         </div>
       </div>
     </div>
-
     <!-- FILTER BUTTONS & HEADING -->
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
       <div class="wd-filter-row" id="dl-filter-buttons" style="margin-bottom:0;">
@@ -738,7 +608,7 @@
         <button onclick="filterDownloads('Other')" class="nav-tab-btn" id="filter-dl-Other">Other (<span id="count-other">0</span>)</button>
       </div>
       <button onclick="clearUserMaps()" id="btn-clear-maps" style="display: none; background: transparent; border: 1px solid var(--loss); color: var(--loss); padding: 4px 10px; border-radius: 4px; font-size: 0.72rem; font-family: Archivo,sans-serif; cursor: pointer;">
-        CLEAR DOWNLOADS
+        Clear downloads
       </button>
     </div>
 
@@ -748,7 +618,7 @@
       <div style="font-size: 1.8rem; margin-bottom: 6px; color: var(--cyan);">📦</div>
       <div style="font-family: Archivo,sans-serif; font-size: 0.95rem; color: var(--ink); font-weight: 700; margin-bottom: 4px;">No downloads in this category yet</div>
       <p style="font-size: 0.88rem; max-width: 500px; margin: 0 auto; color: #53697e;">
-        Upload tournament map packages, custom maps, or StarCraft software using the terminal above.
+        New files appear here as soon as a member uploads them.
       </p>
     </div>
   </section>
@@ -759,9 +629,6 @@
       <div>
         <h2>Community</h2>
         <div class="section-subtitle">Announcements, league updates, info board, and free community discussions.</div>
-      </div>
-      <div id="news-admin-badge" style="display:none; font-family:Archivo,sans-serif; font-size:0.75rem; color:var(--cyan); background:rgba(var(--blue-rgb),0.12); padding:4px 10px; border-radius:4px; border:1px solid var(--cyan);">
-        ⚡ HIGH COMMAND CMS ACTIVE
       </div>
     </div>
 
@@ -775,74 +642,32 @@
     </div>
 
     <!-- ADMIN & MEMBER TRANSMISSION / POST DISPATCH TERMINAL (WITH EDIT SUPPORT) -->
-    <div id="admin-news-terminal" style="display:none; margin-bottom:24px; border:1.5px solid var(--cyan); background:linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.98) 100%); border-radius:10px; padding:18px 20px; box-shadow:0 0 25px rgba(var(--blue-rgb),0.2);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="display:inline-block; width:8px; height:8px; background:var(--cyan); border-radius:50%; box-shadow:0 0 8px var(--cyan);"></span>
-          <span style="font-family:Archivo,sans-serif; font-size:0.88rem; font-weight:800; color:var(--ink); letter-spacing:1px;" id="cms-form-heading">New post</span>
+    <div id="admin-news-terminal" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="news-preview" aria-hidden="true"></div>
+        <div class="wd-form">
+          <h3 id="cms-form-heading">New post</h3>
+          <input type="hidden" id="cms-edit-article-id" value="">
+          <div class="wd-fields">
+            <div class="is-full"><label for="cms-news-title">Title</label><input type="text" id="cms-news-title" autocomplete="off" placeholder="e.g. We won week 5"></div>
+            <div class="is-full"><label for="cms-news-body">Text</label><textarea id="cms-news-body" rows="6" onpaste="handleCmsPaste(event)" placeholder="Write your post"></textarea></div>
+            <div><label for="cms-news-cat">Category</label><select id="cms-news-cat"><option value="News">News</option><option value="League">League</option><option value="Info">Info</option><option value="Free Board">Free board</option></select></div>
+            <div><label for="cms-news-author">Author</label><input type="text" id="cms-news-author" placeholder="High Command"></div>
+            <div><label for="cms-news-publish-date">Date</label><input type="date" id="cms-news-publish-date"></div>
+          </div>
+          <h4>Pictures (optional)</h4>
+          <div class="news-pictures">
+            <input type="file" id="cms-news-multi-file-input" accept="image/png, image/jpeg, image/webp, image/gif" multiple hidden onchange="handleCmsImageFileInput(event)">
+            <button type="button" class="league-button" onclick="document.getElementById('cms-news-multi-file-input').click()">Upload pictures</button>
+            <span class="wd-form-hint">You can also paste pictures into the text with Ctrl+V.</span>
+          </div>
+          <div id="cms-images-preview-grid" style="display:none"></div>
+          <div class="news-link"><div><label for="cms-news-image-url">Picture link</label><input type="url" id="cms-news-image-url" placeholder="https://" oninput="previewCmsImageUrl(this.value)"></div><img id="cms-news-image-preview" src="" alt="" style="display:none"></div>
+          <div class="wd-form-actions"><button type="button" class="winter-primary" id="cms-submit-btn" onclick="publishClanNews()">Publish</button><button type="button" class="league-button" id="cms-cancel-btn" onclick="cancelClanNewsEdit()" style="display:none">Cancel</button></div>
         </div>
-        
-      </div>
-      <input type="hidden" id="cms-edit-article-id" value="">
-
-      <div class="cms-form-grid" style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px; margin-bottom:12px;">
-        <div>
-          <label style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Headline / Title</label>
-          <input type="text" id="cms-news-title" placeholder="e.g. Victorious BWCL Week #5 Debrief" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem;">
-        </div>
-        <div>
-          <label style="display:block; font-size:0.72rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">Category</label>
-          <select id="cms-news-cat" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--cyan); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem; font-weight:700;">
-            <option value="News">News</option>
-            <option value="League">League</option>
-            <option value="Info">Info</option>
-            <option value="Free Board">Free Board</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block; font-size:0.72rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">Author / Sign-off</label>
-          <input type="text" id="cms-news-author" placeholder="HIGH COMMAND" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem;">
-        </div>
-      </div>
-
-      <div style="margin-bottom:12px; max-width:310px;">
-        <label for="cms-news-publish-date" style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Publication Date</label>
-        <input type="date" id="cms-news-publish-date" aria-label="Select publication date" style="width:100%; color-scheme:dark; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem;">
-        <div style="margin-top:4px; color:var(--text-muted); font-size:0.73rem;">Select a date from the calendar. Editing a post does not reset its publication date.</div>
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Content / Message</label>
-        <textarea id="cms-news-body" rows="3" onpaste="handleCmsPaste(event)" placeholder="Enter post or transmission text..." style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:10px 12px; border-radius:6px; font-family:Archivo,sans-serif; font-size:0.95rem; line-height:1.5; resize:vertical;"></textarea>
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-family:Archivo,sans-serif; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Attach Multiple Images / Graphics (Optional)</label>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
-          <input type="file" id="cms-news-multi-file-input" accept="image/png, image/jpeg, image/webp, image/gif" multiple style="display:none;" onchange="handleCmsImageFileInput(event)">
-          <button type="button" onclick="document.getElementById('cms-news-multi-file-input').click()" class="btn-download-rep" style="background:rgba(var(--blue-rgb),0.15); color:var(--cyan); border-color:var(--cyan); font-size:0.78rem; padding:7px 14px; cursor:pointer;">
-            Upload images
-          </button>
-          <span style="font-size:0.75rem; color:var(--text-muted); font-family:Archivo,sans-serif;">(You can also paste images with Ctrl+V)</span>
-        </div>
-        <!-- Images Preview Grid with Delete Buttons -->
-        <div id="cms-images-preview-grid" style="display:none; gap:8px; flex-wrap:wrap; padding:8px; background:rgba(255,255,255,0.8); border:1px solid var(--border-color); border-radius:6px; margin-bottom:10px;"></div>
-
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="text" id="cms-news-image-url" placeholder="Or paste image URL here (https://...)..." style="flex:1; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px 10px; border-radius:4px; font-size:0.85rem;" oninput="previewCmsImageUrl(this.value)">
-          <img id="cms-news-image-preview" src="" alt="Preview" style="display:none; width:40px; height:40px; border-radius:4px; border:1px solid var(--cyan); object-fit:cover;">
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button onclick="publishClanNews()" class="btn-download-rep" style="background:var(--cyan); color:#ffffff; cursor:pointer; font-weight:800; padding:8px 20px;" id="cms-submit-btn">
-          Publish
-        </button>
-        <button onclick="cancelClanNewsEdit()" class="btn-download-rep" id="cms-cancel-btn" style="display:none; background:transparent; border-color:var(--text-dim); color:var(--text-muted); cursor:pointer;">
-          CANCEL
-        </button>
       </div>
     </div>
+
 
     <!-- DYNAMIC COMMUNITY GRID -->
     <div id="clan-news-grid" class="deck match-deck">
@@ -860,64 +685,27 @@
     </div>
 
     <!-- ADMIN MEMBER RECRUITMENT TERMINAL -->
-    <div id="admin-members-add-panel" style="display:none; margin-bottom:20px; background:rgba(255,255,255,0.95); border:1.5px solid var(--cyan); border-radius:8px; padding:16px; box-shadow:0 0 20px rgba(var(--blue-rgb),0.2);">
-      <!-- Enlist Section -->
-      <div style="font-family:Archivo,sans-serif; font-size:0.82rem; color:var(--cyan); font-weight:800; margin-bottom:10px;">
-        ⚡ CLAN RECRUITMENT & OPERATOR ENLISTMENT
-      </div>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-bottom:12px;">
+    <div id="admin-members-add-panel" class="admin-card" style="display:none">
+      <div class="admin-card-in">
+        <div class="admin-preview" id="member-preview" aria-hidden="true"></div>
         <div>
-          <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">HANDLE / NAME</label>
-          <input type="text" id="new-mem-name" placeholder="e.g. ShadowDragon" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">RACE</label>
-          <select id="new-mem-race" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--cyan); padding:7px; border-radius:4px; font-weight:bold;">
-            <option value="Terran">Terran [T]</option>
-            <option value="Protoss">Protoss [P]</option>
-            <option value="Zerg">Zerg [Z]</option>
-            <option value="Random">Random [R]</option>
-            <option value="UMS">UMS</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">RANK TIER</label>
-          <select id="new-mem-rank" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px;">
-            <option value="Privates">Privates</option>
-            <option value="Corporals">Corporals</option>
-            <option value="Officers">Officers</option>
-            <option value="Captains">Captains</option>
-            <option value="Colonel">Colonel</option>
-            <option value="Generals">Generals</option>
-            <option value="High Council">High Council</option>
-            <option value="Founders">Founders</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block; font-size:0.68rem; color:var(--text-muted); font-family:Archivo,sans-serif;">COUNTRY</label>
-          <input type="text" id="new-mem-country" placeholder="e.g. Germany, USA, Global" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:7px; border-radius:4px;">
-<label for="new-mem-joined-date" style="display:block;font-size:.75rem;margin-top:8px">WD member since (blank = today)</label><input type="date" id="new-mem-joined-date" style="width:100%;padding:8px;margin-top:4px;color-scheme:light;background:#fffaf2;border:1px solid #bfb7a8;border-radius:5px">
-        </div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
-        <button onclick="enlistNewClanMemberUI()" class="btn-download-rep" style="background:var(--win); color:#ffffff; font-weight:800; cursor:pointer;">
-          🎖️ ENLIST MEMBER
-        </button>
-      </div>
-
-      <!-- Quick Expel Section for Admin/Webmaster -->
-      <div style="border-top:1px dashed rgba(239,68,68,0.4); padding-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <span style="font-family:Archivo,sans-serif; font-size:0.75rem; color:var(--loss); font-weight:800;">
-            ⚠️ EXPEL / REMOVE OPERATOR FROM CLAN
-          </span>
-          <div style="font-size:0.7rem; color:var(--text-muted);">Permanently removes a player from the roster and the member list.</div>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <select id="quick-expel-select" style="background:#ffffff; border:1px solid var(--loss); color:var(--ink); padding:6px 10px; border-radius:4px; font-size:0.8rem;"></select>
-          <button onclick="quickExpelMemberUI()" class="btn-download-rep" style="background:rgba(239,68,68,0.25); border:1px solid var(--loss); color:var(--ink); font-weight:bold; cursor:pointer; padding:6px 14px;">
-            🗑️ REMOVE MEMBER
-          </button>
+          <form class="wd-form" id="member-form" onsubmit="event.preventDefault(); enlistNewClanMemberUI()">
+            <h3>New member</h3>
+            <div class="wd-fields">
+              <div class="is-wide"><label for="new-mem-name">Player name</label><input type="text" id="new-mem-name" autocomplete="off" placeholder="e.g. ShadowDragon"></div>
+              <div><label for="new-mem-race">Race</label><select id="new-mem-race"><option value="Terran">Terran</option><option value="Protoss">Protoss</option><option value="Zerg">Zerg</option><option value="Random">Random</option><option value="UMS">UMS</option></select></div>
+              <div><label for="new-mem-rank">Rank</label><select id="new-mem-rank"><option value="Privates">Privates</option><option value="Corporals">Corporals</option><option value="Officers">Officers</option><option value="Captains">Captains</option><option value="Colonel">Colonel</option><option value="Generals">Generals</option><option value="High Council">High Council</option><option value="Founders">Founders</option></select></div>
+              <div><label for="new-mem-country">Country</label><input type="text" id="new-mem-country" placeholder="e.g. Germany"></div>
+              <div><label for="new-mem-joined-date">Member since</label><input type="date" id="new-mem-joined-date" aria-describedby="new-mem-hint"></div>
+            </div>
+            <p class="wd-form-hint" id="new-mem-hint">Leave the date empty to use today.</p>
+            <div class="wd-form-actions"><button type="submit" class="winter-primary">Add member</button></div>
+          </form>
+          <form class="wd-form wd-form-remove" onsubmit="event.preventDefault(); quickExpelMemberUI()">
+            <h3>Remove a member</h3>
+            <p class="wd-form-hint">The player leaves the member list and the squad. This cannot be undone.</p>
+            <div class="wd-inline"><select id="quick-expel-select" aria-label="Member to remove"></select><button type="submit" class="league-button is-danger">Remove member</button></div>
+          </form>
         </div>
       </div>
     </div>
@@ -1058,7 +846,7 @@
             </div>
 
             <div>
-              <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">PREFERRED RACE</label>
+              <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">Preferred race</label>
               <select id="edit-race-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--cyan); padding:7px 10px; border-radius:4px; font-weight:bold; font-size:0.88rem;">
                 <option value="Terran">Terran [T]</option>
                 <option value="Protoss">Protoss [P]</option>
@@ -1066,7 +854,7 @@
                 <option value="Random">Random [R]</option>
                 <option value="UMS">UMS</option>
               </select>
-              <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin:8px 0 4px; text-transform:uppercase;">NATIONALITY / COUNTRY</label>
+              <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin:8px 0 4px; text-transform:uppercase;">Country</label>
               <select id="edit-country-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:#8c620a; padding:7px 10px; border-radius:4px; font-weight:bold; font-size:0.88rem;">
                 <option value="Global">🌐 Global / Other</option>
                 <option value="EU">🇪🇺 European Union (EU)</option>
@@ -1341,7 +1129,7 @@
           </div>
 
           <div style="margin-bottom:10px;">
-            <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:3px;">BIO / HARDWARE / MATCHUPS</label>
+            <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:3px;">About you</label>
             <textarea id="edit-bio-text" rows="2" placeholder="Commander notes, favorite matchups, hotkeys..." style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-size:0.85rem; resize:vertical;"></textarea>
           </div>
 
@@ -1353,7 +1141,7 @@
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
               <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">CLAN RANK</label>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">Rank</label>
                 <select id="edit-rank-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:5px 8px; border-radius:4px; font-size:0.8rem;">
             <option value="Founders">Founders</option>
             <option value="High Council">High Council</option>
@@ -1366,7 +1154,7 @@
           </select>
               </div>
               <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">FUNCTION / ROLE</label>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">Role</label>
                 <select id="edit-role-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:5px 8px; border-radius:4px; font-size:0.8rem;">
                   <option value="Player">Player</option>
                   <option value="Captain">Captain</option>
@@ -1374,7 +1162,7 @@
                 </select>
               </div>
               <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">STATUS</label>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">Status</label>
                 <select id="edit-status-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:#14734d; font-weight:bold; padding:5px 8px; border-radius:4px; font-size:0.8rem;">
                   <option value="Active" style="color:#14734d;">● Active</option>
                   <option value="Inactive" style="color:#b52d45;">○ Inactive</option>
@@ -1558,7 +1346,7 @@
             <p>If you answer an event with going, maybe or decline, only you and the admins can see it. Changes that admins make to matches, events and accounts are logged with their e-mail address. Only admins can read this log.</p>
 
             <h3>Stored in your browser</h3>
-            <p>Your browser keeps your login, the visitor ID, the website colour, copies of the member, squad, match and news lists for faster loading, and the time of your last application. You can delete this in your browser settings at any time. We use no advertising or marketing cookies.</p>
+            <p>Your browser keeps your login, the visitor ID, the website colour, your language, copies of the member, squad, match and news lists for faster loading, and the time of your last application. You can delete this in your browser settings at any time. We use no advertising or marketing cookies.</p>
 
             <h3>Where the data is</h3>
             <p>GitHub and Google are companies from the USA. Data can be processed outside the European Union. Links to Discord, ShieldBattery, Battle.net and the leagues open their own websites with their own privacy rules.</p>
@@ -1646,33 +1434,18 @@
       </div>
       <div id="wd-cal-modal-list"></div>
       <div class="wd-cal-staff">
-        <form id="wd-cal-event-form" onsubmit="saveClanEvent(event)">
-          <div class="wd-cal-kicker" id="wd-event-kicker">Add or edit event</div>
-          <input id="wd-event-title" required placeholder="Event title">
-          <div class="wd-cal-form-row">
-            <input id="wd-event-date" type="date" required aria-label="Event date" onchange="updateDualTimePreview()">
-            <div style="display:flex; gap:4px; align-items:center;">
-              <input id="wd-event-time" type="time" aria-label="Event time" oninput="updateDualTimePreview()" style="flex:1;">
-              <select id="wd-event-tz" aria-label="Timezone" onchange="updateDualTimePreview()" style="width:75px; padding:6px 4px; font-size:0.75rem;">
-                <option value="CET">CET</option>
-                <option value="EST">EST</option>
-              </select>
-            </div>
+        <form id="wd-cal-event-form" class="wd-form admin-fields" onsubmit="saveClanEvent(event)">
+          <h4 id="wd-event-kicker">New event</h4>
+          <div class="wd-fields">
+            <div class="is-full"><label for="wd-event-title">Title</label><input id="wd-event-title" required autocomplete="off" placeholder="e.g. In-house night"></div>
+            <div class="is-wide"><label for="wd-event-kind">Type</label><select id="wd-event-kind"><option value="League">League</option><option value="Practice">Clan war or practice</option><option value="Event">Event</option></select></div>
+            <div class="is-wide"><label for="wd-event-date">Date</label><input id="wd-event-date" type="date" required onchange="updateDualTimePreview()"></div>
+            <div class="is-wide"><label for="wd-event-time">Time (optional)</label><input id="wd-event-time" type="time" oninput="updateDualTimePreview()"></div>
+            <div class="is-wide"><label for="wd-event-tz">Time zone</label><select id="wd-event-tz" onchange="updateDualTimePreview()"><option value="CET">CET</option><option value="EST">EST</option></select></div>
+            <div class="is-full" id="wd-time-preview" style="display:none"><p class="wd-form-hint">Converted: <span id="wd-time-preview-text"></span></p></div>
+            <div class="is-full"><label for="wd-event-note">Note (optional)</label><textarea id="wd-event-note" rows="2"></textarea></div>
           </div>
-          <div id="wd-time-preview" style="display:none; font-family:Archivo,sans-serif; font-size:0.75rem; color:var(--cyan); margin:-2px 0 8px 2px;">
-            Converted: <span id="wd-time-preview-text" style="color:var(--ink);"></span>
-          </div>
-          <select id="wd-event-kind" aria-label="Event type">
-            <option value="League">League</option>
-            <option value="Practice">CW / Team Practice</option>
-            <option value="Event">Event</option>
-          </select>
-          <textarea id="wd-event-note" rows="2" placeholder="Note"></textarea>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="submit" id="wd-event-save" style="flex:1;">Add event</button>
-            <button type="button" id="wd-event-cancel" class="wd-cal-textbtn" style="display:none;" onclick="resetClanEventForm()">CANCEL</button>
-            <button type="button" id="wd-event-delete" class="wd-cal-textbtn" style="display:none; color:var(--loss); border-color:var(--loss);" onclick="deleteClanEvent(editingEventId)">REMOVE</button>
-          </div>
+          <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wd-event-save">Add event</button><button type="button" class="league-button" id="wd-event-cancel" style="display:none" onclick="resetClanEventForm()">Cancel</button><button type="button" class="league-button is-danger" id="wd-event-delete" style="display:none" onclick="deleteClanEvent(editingEventId)">Remove</button></div>
         </form>
       </div>
     </div>
@@ -3207,13 +2980,13 @@ function renderFirestoreReplays(cloudReplays) {
         : currentUser;
 
       if (!user) {
-        alert("ACCESS DENIED // CLEARANCE REQUIRED:\n\nPlease log in to " + actionName + ".");
+        alert("Please log in to " + actionName + ".");
         openAuthModal();
         return false;
       }
 
       if (!user.emailVerified) {
-        alert("CLEARANCE PENDING // EMAIL VERIFICATION REQUIRED:\n\nYour account (" + user.email + ") is not verified yet. Please check your inbox and verify your email to " + actionName + ".");
+        alert("Please confirm your e-mail address " + user.email + " first. The link is in your inbox.");
         openAuthModal();
         switchAuthView('profile');
         return false;
@@ -3228,7 +3001,7 @@ function renderFirestoreReplays(cloudReplays) {
         ? firebase.auth().currentUser
         : currentUser;
       if (!isClanWriter(user)) {
-        alert("ACCESS DENIED // GUEST CLEARANCE:\n\nThis account is still a guest. You can read posts. Writing unlocks after an admin links the email to a Name[WD] member.");
+        alert("This account is still a guest. You can read everything. Posting unlocks after an admin links your account to a player name.");
         openAuthModal();
         switchAuthView('profile');
         return false;
@@ -3362,7 +3135,7 @@ function saveReplay() {
     mode: document.getElementById('rep-mode-input').value
   }).then(function() {
     cancelUpload();
-    alert('Replay saved to Firestore.');
+    alert('Replay saved.');
   }).catch(function(err) {
     alert('Save failed: ' + (err && err.message ? err.message : err));
   });
@@ -3833,7 +3606,7 @@ function handleMatchReplayFile(event) {
         category: document.getElementById('map-category-input').value || 'Map Pack'
       }).then(function() {
         cancelMapUpload();
-        alert('File saved to the Clan Vault.');
+        alert('File saved.');
       }).catch(function(error) {
         alert('Upload failed: ' + error.message);
       });
@@ -4315,14 +4088,14 @@ function renderLatestTransmission(articles) {
           db.collection('clan_news').doc(editId).set(articleData, { merge: true })
             .then(function() {
               cancelClanNewsEdit();
-              alert("Transmission successfully updated!");
+              alert("Post saved.");
             })
             .catch(function(e) { alert("Error: " + e.message); });
         } else {
           db.collection('clan_news').add(articleData)
             .then(function() {
               cancelClanNewsEdit();
-              alert("Transmission successfully broadcasted!");
+              alert("Post published.");
             })
             .catch(function(e) { alert("Error: " + e.message); });
         }
@@ -4346,7 +4119,7 @@ function renderLatestTransmission(articles) {
       localStorage.setItem('wd_clan_news', JSON.stringify(news));
       renderClanNews(news);
       cancelClanNewsEdit();
-      alert("Transmission saved to local vault!");
+      alert("Saved in this browser only.");
     }
 
         function editClanNews(id) {
@@ -4373,7 +4146,7 @@ function renderLatestTransmission(articles) {
       }
 
       if (!article) {
-        alert("Transmission not found.");
+        alert("Post not found.");
         return;
       }
 
@@ -4430,7 +4203,7 @@ function renderLatestTransmission(articles) {
       var cancelBtn = document.getElementById('cms-cancel-btn');
 
       if (heading) heading.innerText = 'Edit post';
-      if (submitBtn) submitBtn.innerText = '💾 SAVE CHANGES';
+      if (submitBtn) submitBtn.innerText = 'Save changes';
       if (cancelBtn) cancelBtn.style.display = 'inline-block';
 
       setTimeout(function() {
@@ -4461,6 +4234,8 @@ function renderLatestTransmission(articles) {
       if (imgUrlInput) imgUrlInput.value = '';
       if (imgFileInp) imgFileInp.value = '';
       if (imgPreview) imgPreview.style.display = 'none';
+      cmsAttachedImages = [];
+      renderCmsImagesPreview();
       if (heading) heading.innerText = 'New post';
       if (submitBtn) submitBtn.innerText = 'Publish';
       if (cancelBtn) cancelBtn.style.display = 'none';
@@ -4468,7 +4243,7 @@ function renderLatestTransmission(articles) {
 
     function deleteClanNews(newsId) {
       if (!ensureClanWriter("delete a post")) return;
-      if (!confirm("Are you sure you want to remove this transmission?")) return;
+      if (!confirm("Delete this post?")) return;
       if (typeof firebase !== 'undefined' && firebase.firestore) {
         try {
           firebase.firestore().collection('clan_news').doc(newsId).delete();
@@ -4928,9 +4703,7 @@ function renderLatestTransmission(articles) {
       syncWriteSurfaces(user);
 
       var cmsTerminal = document.getElementById('admin-news-terminal');
-      var cmsBadge = document.getElementById('news-admin-badge');
       if (cmsTerminal) cmsTerminal.style.display = staff ? 'block' : 'none';
-      if (cmsBadge) cmsBadge.style.display = staff ? 'inline-block' : 'none';
       var btnMatchCms = document.getElementById('btn-toggle-match-cms');
       if (btnMatchCms) btnMatchCms.style.display = staff ? 'inline-block' : 'none';
       var rosterCtrlPanel = document.getElementById('admin-roster-control-panel');
@@ -5038,11 +4811,11 @@ function renderLatestTransmission(articles) {
       var pass = document.getElementById('reg-pass').value;
 
       if (!email || !pass) {
-        showAuthMessage("Please provide both email and password.", true);
+        showAuthMessage("Enter your e-mail address and password.", true);
         return;
       }
       if (pass.length < 6) {
-        showAuthMessage("Password must be at least 6 characters.", true);
+        showAuthMessage("The password needs at least 6 characters.", true);
         return;
       }
 
@@ -5079,7 +4852,7 @@ function renderLatestTransmission(articles) {
       var pass = document.getElementById('login-pass').value;
 
       if (!email || !pass) {
-        showAuthMessage("Please provide both email and password.", true);
+        showAuthMessage("Enter your e-mail address and password.", true);
         return;
       }
 
@@ -5103,7 +4876,7 @@ function renderLatestTransmission(articles) {
       clearAuthMessage();
       var email = (document.getElementById('forgot-email').value || '').trim();
       if (!email) {
-        showAuthMessage("Please enter your registered email address.", true);
+        showAuthMessage("Enter your e-mail address.", true);
         return;
       }
 
@@ -5125,7 +4898,7 @@ function renderLatestTransmission(articles) {
       clearAuthMessage();
       var user = firebaseInitialized ? firebase.auth().currentUser : currentUser;
       if (!user) {
-        showAuthMessage("No operator currently signed in.", true);
+        showAuthMessage("You are not logged in.", true);
         return;
       }
 
@@ -5188,9 +4961,7 @@ function renderLatestTransmission(articles) {
       updateProfileUI(user);
 
       var cmsTerminal = document.getElementById('admin-news-terminal');
-      var cmsBadge = document.getElementById('news-admin-badge');
       if (cmsTerminal) cmsTerminal.style.display = (isAdmin || isWebmaster) ? 'block' : 'none';
-      if (cmsBadge) cmsBadge.style.display = (isAdmin || isWebmaster) ? 'inline-block' : 'none';
 
       // Matches, Roster & Members Admin Controls
       var btnMatchCms = document.getElementById('btn-toggle-match-cms');
@@ -5237,9 +5008,7 @@ function renderLatestTransmission(articles) {
       switchAuthView('login');
 
       var cmsTerminal = document.getElementById('admin-news-terminal');
-      var cmsBadge = document.getElementById('news-admin-badge');
       if (cmsTerminal) cmsTerminal.style.display = 'none';
-      if (cmsBadge) cmsBadge.style.display = 'none';
 
       var btnMatchCms = document.getElementById('btn-toggle-match-cms');
       if (btnMatchCms) btnMatchCms.style.display = 'none';
@@ -5276,7 +5045,7 @@ function renderLatestTransmission(articles) {
 
     // Webmaster Direct Delete Handlers
     async function adminDeleteReplay(repId) {
-      if (!confirm("WEBMASTER COMMAND: Are you sure you want to delete this replay from Clan Vault?")) return;
+      if (!confirm("Delete this replay?")) return;
       try {
         const db = await getVaultDB();
         const tx = db.transaction('replays', 'readwrite');
@@ -5286,7 +5055,7 @@ function renderLatestTransmission(articles) {
     }
 
     async function adminDeleteDownload(dlId) {
-      if (!confirm("WEBMASTER COMMAND: Are you sure you want to remove this download from Clan Vault?")) return;
+      if (!confirm("Delete this file?")) return;
 
       // 1. Attempt to delete from Firebase
       if (typeof firebase !== 'undefined' && firebase.firestore) {
@@ -5364,7 +5133,7 @@ function renderLatestTransmission(articles) {
 
     async function adminDeleteMember(memberId) {
       if (!(await verifyClanManagementAccess())) return;
-      if (!confirm('Expel ' + memberId + ' from the clan permanently?')) return;
+      if (!confirm('Remove ' + memberId + ' from the clan permanently?')) return;
       try {
         var db = firebase.firestore();
         var batch = db.batch();
@@ -5387,7 +5156,7 @@ function renderLatestTransmission(articles) {
       } catch (err) { console.warn('Local cache update failed:', err); }
       closeModal();
       renderRosterTableAndTiers();
-      alert('Commander ' + memberId + ' was successfully expelled.');
+      alert(memberId + ' was removed.');
     }
 
         function handleAvatarFileUpload(event) {
@@ -5562,7 +5331,7 @@ function renderLatestTransmission(articles) {
       var isSelf = wdOwnsRecord(p, user, 'email');
 
       if (!isSelf && !isAdminUser && !isWebmaster) {
-        alert("ACCESS DENIED // You can only edit your own profile.");
+        alert("You can only edit your own profile.");
         openAuthModal();
         return;
       }
@@ -5594,7 +5363,7 @@ function renderLatestTransmission(articles) {
           .then(function() {
             cancelDossierEdit();
             closeModal();
-            alert("Changes saved live to the cloud successfully!");
+            alert("Profile saved.");
           })
           .catch(function(err) {
             alert("Error saving: " + err.message);
@@ -5918,6 +5687,7 @@ function renderLatestTransmission(articles) {
       document.getElementById('b-opp1').value = '';
       document.getElementById('b-opp2').value = '';
       if (setNumberInput) setNumberInput.value = String(setNumber + 1);
+      wdDrawMatchForm();
     }
 
     function initBuilderMemberSelects() {
@@ -5935,7 +5705,7 @@ function renderLatestTransmission(articles) {
         });
       }
       if (selP2) {
-        selP2.innerHTML = '<option value="">-- Partner --</option>';
+        selP2.innerHTML = '<option value="">Choose a partner</option>';
         allMembers.forEach(function(m) {
           var opt = document.createElement('option');
           opt.value = m.id;
@@ -6611,7 +6381,7 @@ function renderLatestTransmission(articles) {
       var dateInput = document.getElementById('wd-event-date');
       if (dateInput && selectedCalendarKey) dateInput.value = selectedCalendarKey;
       var kicker = document.getElementById('wd-event-kicker');
-      if (kicker) kicker.textContent = 'Add or edit event';
+      if (kicker) kicker.textContent = 'New event';
       var saveButton = document.getElementById('wd-event-save');
       if (saveButton) saveButton.textContent = 'Add event';
       var cancelButton = document.getElementById('wd-event-cancel');
@@ -6749,6 +6519,9 @@ function updateMatchTimePreview(){
         document.getElementById('match-inp-score').value = '';
         document.getElementById('match-inp-note').value = '';
         document.getElementById('match-inp-sets').value = '';
+        document.getElementById('match-inp-result').value = 'WIN';
+        wdPlayerRace(['b-wd1', 'b-wdr1']);
+        wdDrawMatchForm();
       }
     }
 
@@ -6781,7 +6554,10 @@ function updateMatchTimePreview(){
       document.getElementById('match-inp-note').value = m.note || '';
       document.getElementById('match-inp-sets').value = Array.isArray(m.sets) ? m.sets.filter(function(line) { return typeof line === 'string'; }).join('\n') : typeof m.sets === 'string' ? m.sets : '';
 
-      terminal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('b-set-number').value = String(wdFormSets().length + 1);
+      wdPlayerRace(['b-wd1', 'b-wdr1']);
+      wdDrawMatchForm();
+      terminal.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function filterMatchCategory(cat) {
@@ -6844,7 +6620,7 @@ function updateMatchTimePreview(){
         })
           .then(function() {
             cancelMatchCMS();
-            alert('Match successfully saved and synchronized in Firebase!');
+            alert('Match saved.');
           })
           .catch(function(e) {
             alert('Save to Firebase failed: ' + e.message);
@@ -7033,7 +6809,7 @@ function updateMatchTimePreview(){
       // This marker distinguishes an initialized-but-empty roster from a
       // brand-new collection, so deleting the last player will not reseed
       // default members on the next page load.
-      batch.set(db.collection('clan_roster').doc('__meta__'), {
+      batch.set(db.collection('clan_roster').doc('site-settings'), {
         initialized: true,
         schemaVersion: 1,
         initializedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -7067,7 +6843,7 @@ function updateMatchTimePreview(){
 
         var liveRoster = [];
         snapshot.forEach(function(doc) {
-          if (doc.id === '__meta__') {
+          if (doc.id === 'site-settings') {
             wdMoodFromCloud((doc.data() || {}).mood);
             wdBwclFromCloud((doc.data() || {}).bwcl);
             return;
@@ -7226,7 +7002,7 @@ function updateMatchTimePreview(){
         firebase.firestore().collection('clan_roster').doc(memberId).set(rosterEntry, { merge: true })
           .then(function() {
             // onSnapshot updates every connected device; this cache is only for offline fallback.
-            alert('Commander successfully assigned to ' + squad + ' and synchronized with all devices!');
+            alert('Player added to ' + squad + '.');
           })
           .catch(function(error) {
             console.error('Squad assignment failed:', error);
@@ -7353,7 +7129,7 @@ function updateMatchTimePreview(){
       var rank = document.getElementById('new-mem-rank').value;
       var country = document.getElementById('new-mem-country').value.trim() || 'Global';
 
-      if (!name) { alert('Please provide the member alias/handle.'); return; }
+      if (!name) { alert('Enter the player name.'); return; }
       var joinedDate=document.getElementById('new-mem-joined-date').value || getBerlinDateKey(new Date());
       if(!wdMembershipDateKey(joinedDate)){alert('Choose a valid membership start date.');return;}
 
@@ -7381,7 +7157,8 @@ function updateMatchTimePreview(){
           .then(function() {
             document.getElementById('new-mem-name').value = '';
             document.getElementById('new-mem-joined-date').value = '';
-            alert('Operator ' + newMember.name + ' successfully synchronized across all devices!');
+            wdDrawMemberForm();
+            alert(newMember.name + ' was added.');
           })
           .catch(function(err) {
             alert('Sync error: ' + err.message);
@@ -7590,7 +7367,7 @@ function updateMatchTimePreview(){
       // 2. POPULATE ADMIN DROPDOWNS
       var expelSelect = document.getElementById('quick-expel-select');
       if (expelSelect) {
-        expelSelect.innerHTML = '<option value="">-- Choose Member to Expel --</option>';
+        expelSelect.innerHTML = '<option value="">Choose a member</option>';
         allMembers.forEach(function(m) {
           var opt = document.createElement('option');
           opt.value = m.id;
@@ -7601,13 +7378,14 @@ function updateMatchTimePreview(){
 
       var addSelect = document.getElementById('roster-add-member-select');
       if (addSelect) {
-        addSelect.innerHTML = '<option value="">-- Choose Clan Member --</option>';
+        addSelect.innerHTML = '<option value="">Choose a player</option>';
         allMembers.forEach(function(m) {
           var opt = document.createElement('option');
           opt.value = m.id;
           opt.innerText = m.name;
           addSelect.appendChild(opt);
         });
+        wdDrawRosterForm(); wdDrawMemberForm();
       }
 
       // 3. RENDER CLEAN ROSTER TABLE (WITHOUT AFFILIATION & SCHEDULE)
@@ -7878,15 +7656,18 @@ function updateMatchTimePreview(){
   <button type="button" class="btn-download-rep" onclick="document.getElementById('wd-file-dialog').close()">Close</button>
 </dialog>
 
-<script src="mood.js?v=2"></script>
-<script src="cards.js?v=9"></script>
+<script src="mood.js?v=3"></script>
+<script src="cards.js?v=10"></script>
 <script src="account.js?v=1"></script>
-<script src="matches.js?v=1"></script>
-<script src="decks.js?v=5"></script>
+<script src="matches.js?v=2"></script>
+<script src="decks.js?v=6"></script>
 <script src="overview.js?v=5"></script>
 <dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Join White Dragon Clan</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close joining information" autofocus>×</button></div><div class="clan-apply-body"><p>Meet us on Battle.net, join our ShieldBattery channel, or contact a clan representative on Discord.</p><dl class="clan-channel"><dt>Gateway</dt><dd>US West</dd><dt>Channel</dt><dd>Op White-Dragon</dd></dl><a class="wd-contact-action clan-shieldbattery-link" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel</a><button type="button" class="wd-contact-action" onclick="copyJoinInfo()">Copy joining details</button><div class="clan-discord-contacts" aria-label="Discord recruitment contacts"><span class="clan-contact-label">Contact us on Discord</span><a class="wd-contact-action clan-contact" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer"><span>LunarPop[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer"><span>z'DAwgZ[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer"><span>Cheesecake[WD]</span><span aria-hidden="true">↗</span></a></div></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country1"></script>
+<script src="admin-cards.js?v=1"></script>
+<script src="lang-ko.js?v=1"></script>
+<script src="lang.js?v=1"></script>
 </body>
 </html>
 
