@@ -26,7 +26,8 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter18">
+<link rel="stylesheet" href="styles.css?v=winter19">
+  <script>try{if(localStorage.getItem("wd_night")==="1")document.documentElement.setAttribute("data-night","")}catch(e){}</script>
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
 <body class="wd" data-mood="lavendel" data-default="lavendel">
@@ -62,8 +63,9 @@
         <li><button class="nav-tab-btn" id="btn-tab-community" onclick="switchTab('community')">Community</button></li>
         <li><button class="nav-tab-btn" id="btn-tab-members" onclick="switchTab('members')">Members</button></li>
         <li><button class="nav-tab-btn" id="btn-tab-about" onclick="switchTab('about')">About</button></li>
+        <li class="nav-night"><button type="button" class="nav-tab-btn" data-night-switch></button></li>
       </ul>
-      <div class="winter-tools" id="winter-account-tools"><button type="button" id="wd-lang" aria-label="한국어로 보기">KR</button><button type="button" id="wd-colour" aria-label="Choose your colour" title="Choose your colour"><i></i></button><button type="button" id="winter-register">Register</button></div>
+      <div class="winter-tools" id="winter-account-tools"><button type="button" id="wd-lang" aria-label="한국어로 보기">KR</button><button type="button" id="wd-night" data-night-switch aria-label="Night mode" title="Night mode"></button><button type="button" id="wd-colour" aria-label="Choose your colour" title="Choose your colour"><i></i></button><button type="button" id="winter-register">Register</button></div>
     </div>
   </header>
 
@@ -191,13 +193,13 @@
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
 &lt;title&gt;WD Star League · Tournament Demo&lt;/title&gt;
 &lt;style&gt;
-  :root{color-scheme:light;--ink:#1A2456;--snow:#F5F7FE;--muted:#484F78;--line:#D6D8E0;--dash:#757B99;--blue:#4A4FC4;--focus:#8084D6;font:16px/1.5 Archivo,system-ui,sans-serif;background:#fff;color:var(--ink)}
+  :root{color-scheme:var(--scheme);--scheme:light;--card:#FFFFFF;--solid:#1A2456;--ink:#1A2456;--snow:#F5F7FE;--muted:#484F78;--line:#D6D8E0;--dash:#757B99;--blue:#4A4FC4;--focus:#8084D6;font:16px/1.5 Archivo,system-ui,sans-serif;background:var(--card);color:var(--ink)}
   body{margin:0}main{max-width:1080px;margin:auto;padding:clamp(18px,4vw,40px)}
   h1{margin:0;font-size:1.5rem}h2{font-size:1.1rem}p{color:var(--muted)}
   form,.round{background:var(--snow);border:1px solid var(--line);border-radius:12px;padding:16px}
-  label{display:block;margin-bottom:6px;font-weight:600}input,button{font:inherit;color:inherit;background:#fff;border:1.5px solid var(--dash);border-radius:10px;padding:8px 12px;min-height:44px;box-sizing:border-box}
+  label{display:block;margin-bottom:6px;font-weight:600}input,button{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--dash);border-radius:10px;padding:8px 12px;min-height:44px;box-sizing:border-box}
   button{cursor:pointer;font-weight:600;border-color:var(--ink);border-radius:22px;padding:8px 18px}button:disabled{cursor:default;opacity:.45}button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-  .primary{background:var(--ink);color:#fff}
+  .primary{background:var(--solid);color:#fff}
   .actions{display:flex;gap:8px;flex-wrap:wrap}.actions input{flex:1;min-width:120px}
   #players{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0}
   #players button{font-size:.9rem}#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:20px}
@@ -235,7 +237,8 @@
     if (e.source !== parent || !e.data) return;
     if (e.data.wdWords) speak(e.data.wdWords);
     if (!e.data.wdColours) return;
-    for (const k of [&#x27;ink&#x27;, &#x27;snow&#x27;, &#x27;muted&#x27;, &#x27;line&#x27;, &#x27;dash&#x27;, &#x27;blue&#x27;, &#x27;focus&#x27;]) {
+    document.documentElement.style.setProperty(&#x27;--scheme&#x27;, e.data.night ? &#x27;dark&#x27; : &#x27;light&#x27;);
+    for (const k of [&#x27;card&#x27;, &#x27;solid&#x27;, &#x27;ink&#x27;, &#x27;snow&#x27;, &#x27;muted&#x27;, &#x27;line&#x27;, &#x27;dash&#x27;, &#x27;blue&#x27;, &#x27;focus&#x27;]) {
       if (/^#[0-9a-f]{6}$/i.test(e.data.wdColours[k])) document.documentElement.style.setProperty(&#x27;--&#x27; + k, e.data.wdColours[k]);
     }
   });
@@ -560,7 +563,7 @@
     <div id="no-replays-msg" class="card" style="text-align: center; padding: 28px 20px; color: var(--text-muted);">
       <div style="font-size: 1.8rem; margin-bottom: 6px; color: var(--cyan);">💾</div>
       <div style="font-family: Archivo,sans-serif; font-size: 0.95rem; color: var(--ink); font-weight: 700; margin-bottom: 4px;">No replays yet</div>
-      <p style="font-size: 0.88rem; max-width: 500px; margin: 0 auto; color: #53697e;">
+      <p style="font-size: 0.88rem; max-width: 500px; margin: 0 auto; color: var(--t-53697e);">
         New replays appear here after each clan war.
       </p>
     </div>
@@ -617,7 +620,7 @@
     <div id="no-maps-msg" class="card" style="text-align: center; padding: 28px 20px; color: var(--text-muted);">
       <div style="font-size: 1.8rem; margin-bottom: 6px; color: var(--cyan);">📦</div>
       <div style="font-family: Archivo,sans-serif; font-size: 0.95rem; color: var(--ink); font-weight: 700; margin-bottom: 4px;">No downloads in this category yet</div>
-      <p style="font-size: 0.88rem; max-width: 500px; margin: 0 auto; color: #53697e;">
+      <p style="font-size: 0.88rem; max-width: 500px; margin: 0 auto; color: var(--t-53697e);">
         New files appear here as soon as a member uploads them.
       </p>
     </div>
@@ -819,7 +822,7 @@
         </div>
         <!-- Inline Editor Form -->
         <div id="dossier-edit-form" style="display:none; margin-top:16px; border-top:1px solid var(--border-color); padding-top:14px;">
-          <div style="font-family:Archivo,sans-serif; font-size:0.8rem; color:#8c620a; font-weight:800; margin-bottom:10px;">
+          <div style="font-family:Archivo,sans-serif; font-size:0.8rem; color:var(--t-8c620a); font-weight:800; margin-bottom:10px;">
             Edit profile
           </div>
 
@@ -839,7 +842,7 @@
 
               <!-- URL Input & Preview thumbnail -->
               <div style="display:flex; gap:8px; align-items:center;">
-                <input type="text" id="edit-avatar-url" placeholder="Or paste image link (https://...)" style="flex:1; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:6px 10px; border-radius:4px; font-size:0.82rem;" oninput="previewAvatarUrl(this.value)">
+                <input type="text" id="edit-avatar-url" placeholder="Or paste image link (https://...)" style="flex:1; background:var(--card); border:1px solid var(--border-color); color:var(--ink); padding:6px 10px; border-radius:4px; font-size:0.82rem;" oninput="previewAvatarUrl(this.value)">
                 <img id="edit-avatar-preview-img" src="" alt="Preview" style="display:none; width:34px; height:34px; border-radius:5px; border:1.5px solid var(--cyan); object-fit:cover; flex-shrink:0;">
               </div>
               <div id="edit-avatar-status" style="font-size:0.68rem; color:var(--cyan); font-family:Archivo,sans-serif; margin-top:3px; display:none;"></div>
@@ -847,7 +850,7 @@
 
             <div>
               <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">Preferred race</label>
-              <select id="edit-race-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--cyan); padding:7px 10px; border-radius:4px; font-weight:bold; font-size:0.88rem;">
+              <select id="edit-race-select" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--cyan); padding:7px 10px; border-radius:4px; font-weight:bold; font-size:0.88rem;">
                 <option value="Terran">Terran [T]</option>
                 <option value="Protoss">Protoss [P]</option>
                 <option value="Zerg">Zerg [Z]</option>
@@ -855,7 +858,7 @@
                 <option value="UMS">UMS</option>
               </select>
               <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin:8px 0 4px; text-transform:uppercase;">Country</label>
-              <select id="edit-country-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:#8c620a; padding:7px 10px; border-radius:4px; font-weight:bold; font-size:0.88rem;">
+              <select id="edit-country-select" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--t-8c620a); padding:7px 10px; border-radius:4px; font-weight:bold; font-size:0.88rem;">
                 <option value="Global">🌐 Global / Other</option>
                 <option value="EU">🇪🇺 European Union (EU)</option>
 
@@ -1130,21 +1133,21 @@
 
           <div style="margin-bottom:10px;">
             <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:3px;">About you</label>
-            <textarea id="edit-bio-text" rows="2" placeholder="Favourite matchups, hotkeys, anything you like" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-size:0.85rem; resize:vertical;"></textarea>
+            <textarea id="edit-bio-text" rows="2" placeholder="Favourite matchups, hotkeys, anything you like" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-size:0.85rem; resize:vertical;"></textarea>
           </div>
 
           <div class="edit-stream"><label for="edit-stream">Stream link</label><input type="text" inputmode="url" id="edit-stream" maxlength="200" autocomplete="off" placeholder="https://www.twitch.tv/" aria-describedby="edit-stream-hint"><p id="edit-stream-hint">Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel.</p></div>
 
           <!-- ADMIN-ONLY HIERARCHY & STATUS FIELDS -->
           <div id="admin-hierarchy-fields" style="display:none; background:rgba(245,158,11,0.08); border:1px dashed #8c620a; border-radius:6px; padding:10px; margin-bottom:12px;">
-<label for="edit-joined-date" style="display:block;font-size:.8rem;margin-bottom:12px">WD member since<input type="date" id="edit-joined-date" style="display:block;padding:8px;margin-top:5px;color-scheme:light;background:#fffaf2;color:#35453d;border:1px solid #bfb7a8;border-radius:5px"><small>Only results on or after this date count. Leave blank for legacy members with no known join date.</small></label>
-            <div style="font-size:0.72rem; color:#8c620a; font-weight:800; font-family:Archivo,sans-serif; margin-bottom:6px;">
+<label for="edit-joined-date" style="display:block;font-size:.8rem;margin-bottom:12px">WD member since<input type="date" id="edit-joined-date" style="display:block;padding:8px;margin-top:5px;color-scheme:var(--scheme);background:var(--card);color:var(--t-35453d);border:1px solid #bfb7a8;border-radius:5px"><small>Only results on or after this date count. Leave blank for legacy members with no known join date.</small></label>
+            <div style="font-size:0.72rem; color:var(--t-8c620a); font-weight:800; font-family:Archivo,sans-serif; margin-bottom:6px;">
               Rank, role and status (admins only)
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
               <div>
                 <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">Rank</label>
-                <select id="edit-rank-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:5px 8px; border-radius:4px; font-size:0.8rem;">
+                <select id="edit-rank-select" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--ink); padding:5px 8px; border-radius:4px; font-size:0.8rem;">
             <option value="Founders">Founders</option>
             <option value="High Council">High Council</option>
             <option value="Generals">Generals</option>
@@ -1157,7 +1160,7 @@
               </div>
               <div>
                 <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">Role</label>
-                <select id="edit-role-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:5px 8px; border-radius:4px; font-size:0.8rem;">
+                <select id="edit-role-select" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--ink); padding:5px 8px; border-radius:4px; font-size:0.8rem;">
                   <option value="Player">Player</option>
                   <option value="Captain">Captain</option>
                   <option value="Squadleader">Squadleader</option>
@@ -1165,9 +1168,9 @@
               </div>
               <div>
                 <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:2px;">Status</label>
-                <select id="edit-status-select" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:#14734d; font-weight:bold; padding:5px 8px; border-radius:4px; font-size:0.8rem;">
-                  <option value="Active" style="color:#14734d;">● Active</option>
-                  <option value="Inactive" style="color:#b52d45;">○ Inactive</option>
+                <select id="edit-status-select" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--t-14734d); font-weight:bold; padding:5px 8px; border-radius:4px; font-size:0.8rem;">
+                  <option value="Active" style="color:var(--t-14734d);">● Active</option>
+                  <option value="Inactive" style="color:var(--t-b52d45);">○ Inactive</option>
                 </select>
               </div>
             </div>
@@ -1348,7 +1351,7 @@
             <p>If you answer an event with going, maybe or decline, only you and the admins can see it. Changes that admins make to matches, events and accounts are logged with their e-mail address. Only admins can read this log.</p>
 
             <h3>Stored in your browser</h3>
-            <p>Your browser keeps your login, the visitor ID, the website colour, your language, copies of the member, squad, match and news lists for faster loading, and the time of your last application. You can delete this in your browser settings at any time. We use no advertising or marketing cookies.</p>
+            <p>Your browser keeps your login, the visitor ID, the website colour, day or night mode, your language, copies of the member, squad, match and news lists for faster loading, and the time of your last application. You can delete this in your browser settings at any time. We use no advertising or marketing cookies.</p>
 
             <h3>Where the data is</h3>
             <p>GitHub and Google are companies from the USA. Data can be processed outside the European Union. Links to Discord, Twitch and other streams, ShieldBattery, Battle.net and the leagues open their own websites with their own privacy rules.</p>
@@ -5561,7 +5564,7 @@ function renderLatestTransmission(articles) {
         } else if (out === 'L' || out === 'LOSS') {
           resBadge = '<span style="color:var(--loss); font-weight:bold; font-family:Archivo,sans-serif;">LOSS</span>';
         } else if (out === 'POSTPONED') {
-          resBadge = '<span style="color:#8c620a; font-weight:bold; font-family:Archivo,sans-serif; background:rgba(251,191,36,0.12); padding:1px 6px; border-radius:3px; border:1px solid rgba(251,191,36,0.35);">POSTPONED</span>';
+          resBadge = '<span style="color:var(--t-8c620a); font-weight:bold; font-family:Archivo,sans-serif; background:rgba(251,191,36,0.12); padding:1px 6px; border-radius:3px; border:1px solid rgba(251,191,36,0.35);">POSTPONED</span>';
         }
       } else if (s.slice(-2).toUpperCase() === ' W') {
         textPart = s.slice(0, -2).trim();
@@ -7619,9 +7622,9 @@ function updateMatchTimePreview(){
 <div id="wd-health-modal" hidden role="dialog" aria-modal="true" aria-labelledby="wd-health-title">
  <section class="wd-health-panel">
   <div class="wd-health-head"><h2 id="wd-health-title">Sync status</h2><button id="wd-health-close" type="button">Close</button></div>
-  <p style="font-size:13px;color:#53697e;margin:0 0 14px">Read-only diagnostics. The monitor does not write to Firestore or test Storage uploads. A cached snapshot does not confirm a server connection.</p>
+  <p style="font-size:13px;color:var(--t-53697e);margin:0 0 14px">Read-only diagnostics. The monitor does not write to Firestore or test Storage uploads. A cached snapshot does not confirm a server connection.</p>
   <div id="wd-health-rows"></div>
-  <p style="font-size:12px;color:#53697e;margin-top:14px">Timestamps are local to your device. Status represents the current browser session only.</p>
+  <p style="font-size:12px;color:var(--t-53697e);margin-top:14px">Timestamps are local to your device. Status represents the current browser session only.</p>
  </section>
 </div>
 <script>
@@ -7671,7 +7674,8 @@ function updateMatchTimePreview(){
   <button type="button" class="btn-download-rep" onclick="document.getElementById('wd-file-dialog').close()">Close</button>
 </dialog>
 
-<script src="mood.js?v=3"></script>
+<script src="night.js?v=1"></script>
+<script src="mood.js?v=4"></script>
 <script src="cards.js?v=12"></script>
 <script src="notice.js?v=1"></script>
 <script src="account.js?v=1"></script>

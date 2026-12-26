@@ -350,7 +350,7 @@ window.WD_KO = {
  "Calendar answers and admin log": "일정 응답과 관리 기록",
  "If you answer an event with going, maybe or decline, only you and the admins can see it. Changes that admins make to matches, events and accounts are logged with their e-mail address. Only admins can read this log.": "일정에 참석, 미정, 불참으로 응답하면 본인과 관리자만 볼 수 있습니다. 관리자가 경기, 일정, 계정을 변경하면 이메일 주소와 함께 기록되며, 이 기록은 관리자만 볼 수 있습니다.",
  "Stored in your browser": "브라우저에 저장되는 정보",
- "Your browser keeps your login, the visitor ID, the website colour, your language, copies of the member, squad, match and news lists for faster loading, and the time of your last application. You can delete this in your browser settings at any time. We use no advertising or marketing cookies.": "브라우저에는 로그인 정보, 방문자 ID, 사이트 색상, 언어, 빠른 표시를 위한 멤버·스쿼드·경기·소식 목록 사본, 마지막 신청 시간이 저장됩니다. 브라우저 설정에서 언제든지 지울 수 있습니다. 광고나 마케팅 쿠키는 사용하지 않습니다.",
+ "Your browser keeps your login, the visitor ID, the website colour, day or night mode, your language, copies of the member, squad, match and news lists for faster loading, and the time of your last application. You can delete this in your browser settings at any time. We use no advertising or marketing cookies.": "브라우저에는 로그인 정보, 방문자 ID, 사이트 색상, 주간·야간 모드, 언어, 빠른 표시를 위한 멤버·스쿼드·경기·소식 목록 사본, 마지막 신청 시간이 저장됩니다. 브라우저 설정에서 언제든지 지울 수 있습니다. 광고나 마케팅 쿠키는 사용하지 않습니다.",
  "Where the data is": "데이터 위치",
  "GitHub and Google are companies from the USA. Data can be processed outside the European Union. Links to Discord, Twitch and other streams, ShieldBattery, Battle.net and the leagues open their own websites with their own privacy rules.": "GitHub와 Google은 미국 회사이며, 데이터가 유럽 연합 밖에서 처리될 수 있습니다. 디스코드, 트위치 등 방송, ShieldBattery, Battle.net, 리그 링크는 각자의 개인정보 규정이 적용되는 외부 사이트로 연결됩니다.",
  "How long we keep it": "보관 기간",
@@ -621,5 +621,7 @@ window.WD_KO = {
  "Delete all files that are stored only in this browser?": "이 브라우저에만 저장된 파일을 모두 삭제할까요?",
  "Delete this match? It disappears on all devices.": "이 경기를 삭제할까요? 모든 기기에서 사라집니다.",
  "Remove this player from the squad?": "이 선수를 스쿼드에서 제거할까요?",
- "Please tick the box to agree.": "동의란에 체크해 주세요."
+ "Please tick the box to agree.": "동의란에 체크해 주세요.",
+ "Night mode": "야간 모드",
+ "Day mode": "주간 모드"
 };
