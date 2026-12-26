@@ -614,5 +614,12 @@ window.WD_KO = {
  "This stream link is not supported. Use a link to your channel on Twitch, YouTube, SOOP, CHZZK, Kick or TikTok.": "지원하지 않는 방송 링크입니다. Twitch, YouTube, SOOP, 치지직, Kick, TikTok 채널 링크를 입력하세요.",
  "Not saved. The new Firestore rules for the stream link are missing. Please tell the webmaster.": "저장하지 못했습니다. 방송 링크용 새 Firestore 규칙이 없습니다. 웹마스터에게 알려 주세요.",
  "Profile picture": "프로필 사진",
- "Favourite matchups, hotkeys, anything you like": "좋아하는 대진, 단축키, 하고 싶은 말"
+ "Favourite matchups, hotkeys, anything you like": "좋아하는 대진, 단축키, 하고 싶은 말",
+ "OK": "확인",
+ "Clear": "비우기",
+ "Delete all replays that are stored only in this browser?": "이 브라우저에만 저장된 리플레이를 모두 삭제할까요?",
+ "Delete all files that are stored only in this browser?": "이 브라우저에만 저장된 파일을 모두 삭제할까요?",
+ "Delete this match? It disappears on all devices.": "이 경기를 삭제할까요? 모든 기기에서 사라집니다.",
+ "Remove this player from the squad?": "이 선수를 스쿼드에서 제거할까요?",
+ "Please tick the box to agree.": "동의란에 체크해 주세요."
 };

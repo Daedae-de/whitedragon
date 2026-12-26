@@ -200,8 +200,8 @@ function wdBwclSeasonForm(seasons) {
   inner.append(preview, form); frame.appendChild(inner);
   return frame;
 }
-function wdBwclRemoveSeason(season) {
-  if (!confirm('Remove season ' + season.season + ' with all its tables?')) return;
+async function wdBwclRemoveSeason(season) {
+  if (!(await wdConfirm('Remove season ' + season.season + ' with all its tables?'))) return;
   var change = {}; change['bwcl.' + season.key] = firebase.firestore.FieldValue.delete();
   firebase.firestore().collection('clan_roster').doc('site-settings').update(change).then(function() {
     delete wdBwclCloud[season.key]; wdBwclSeason = 0; wdDrawLeague();

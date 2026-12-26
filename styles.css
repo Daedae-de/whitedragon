@@ -1717,9 +1717,9 @@ body.wd .admin-card .league-checks input{width:22px;height:22px;min-height:0;mar
 /* Stream symbol on cards and in the profile */
 .pcard-stream{position:absolute;right:23.5cqw;bottom:5cqw;width:15cqw;height:15cqw;min-width:28px;min-height:28px;display:grid;place-items:center;border-radius:28%}
 .pcard-stream::after{content:'';position:absolute;inset:-8px -4px}
-.pcard-stream i,.stream-link i{display:grid;place-items:center;background:var(--stream);color:#fff}
+.pcard-stream i,.stream-link i{display:grid;place-items:center;background:var(--stream);color:var(--stream-ink)}
 .pcard-stream i{width:100%;height:100%;border-radius:28%}
-.pcard-stream svg{width:84%;height:84%}.stream-link svg{width:20px!important;height:20px!important}
+.pcard-stream svg{width:62%;height:62%}.pcard-stream svg:has(.wave){width:84%;height:84%}.stream-link svg{width:20px!important;height:20px!important}
 .pcard-stream svg,.stream-link svg{fill:currentColor}.pcard-stream .wave,.stream-link .wave{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .pcard-stream:hover i,.stream-link:hover{filter:brightness(1.15)}.pcard-stream:focus-visible,.stream-link:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .stream-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 16px 0 12px;border-radius:999px;background:var(--stream);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
@@ -1732,6 +1732,16 @@ body.wd .bigcard #dossier-edit-form button{min-height:46px;padding:0 20px!import
 body.wd .bigcard #dossier-edit-form button[onclick^=save]{background:var(--ink)!important;color:#fff!important}
 body.wd .bigcard #admin-hierarchy-fields{margin:18px 0!important;padding:16px!important;border:0!important;border-radius:14px!important;background:var(--mark)!important}
 body.wd .bigcard #admin-hierarchy-fields>div:first-of-type{font:700 17px Archivo,sans-serif!important;color:var(--ink)!important}
+/* Messages as cards */
+.wd-notice{width:min(420px,calc(100vw - 32px));margin:auto;padding:0;border:0;background:none;color:var(--ink);overflow:visible}
+.wd-notice::backdrop{background:rgba(10,27,69,.6);backdrop-filter:blur(4px)}
+.notice-card{padding:14px 14px 20px;border:4px solid var(--frame);border-radius:26px;background:#fff;box-shadow:0 24px 80px rgba(10,27,69,.45)}
+.notice-card .match-art{display:flex;justify-content:center;height:104px;border-radius:14px;overflow:hidden}
+.notice-card p{margin:18px 10px 20px;font:600 19px/1.45 Archivo,sans-serif;white-space:pre-line;overflow-wrap:anywhere}
+.notice-actions{display:flex;flex-wrap:wrap;gap:10px;padding:0 10px}.notice-actions .winter-primary{min-width:110px;font-family:inherit}.notice-actions button{min-height:50px}
+.wd-toast{position:fixed;inset:auto auto calc(24px + var(--below,0px)) 50%;translate:-50% 0;z-index:10100;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(460px,calc(100vw - 32px));margin:0;box-sizing:border-box;padding:10px 10px 10px 14px;border:3px solid var(--frame);border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 14px 44px rgba(10,27,69,.35)}
+.wd-toast img{width:44px;height:44px;object-fit:contain}.wd-toast p{margin:0;font:700 18px/1.35 Archivo,sans-serif;overflow-wrap:anywhere}
+.wd-toast button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:16px;cursor:pointer}.wd-toast button:hover{background:var(--mark);color:var(--ink)}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:#fff;color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}
