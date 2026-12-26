@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter17">
+<link rel="stylesheet" href="styles.css?v=winter18">
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
 <body class="wd" data-mood="lavendel" data-default="lavendel">
@@ -7431,7 +7431,7 @@ function updateMatchTimePreview(){
           if (!p || (currentRosterRace !== 'All' && p.race !== currentRosterRace)) return;
           var role = entry.role || p.role || 'Player';
           var lead = role === 'Squadleader' || role === 'Captain';
-          var line = role === 'Squadleader' ? 'Squad leader' : role === 'Player' ? '' : role;
+          var line = role === 'Squadleader' ? 'Squad leader' : role;
           if (currentActiveSquad === 'ALL') line = [line, entry.squad || 'WD-A'].filter(Boolean).join(', ');
           rTbody.appendChild(wdCard(p, { line: line, lead: lead, onRemove: canModerate ? function() { removeMemberFromRoster(p.id); } : null }));
         });
