@@ -1460,21 +1460,40 @@
 
 <section id="tab-apply" class="section-wrap">
   <div class="section-head"><div><h2>Join White Dragon</h2><div class="section-subtitle">Tell us about your StarCraft experience. Clan admins will review your application.</div></div></div>
-  <div class="wd-application-layout">
-    <form id="wd-application-form" class="wd-application-card">
-      <label for="application-name">Player name <span aria-hidden="true">*</span></label><input id="application-name" name="playerName" required maxlength="80" autocomplete="nickname">
-      <label for="application-country">Country of residence <span aria-hidden="true">*</span></label><input id="application-country" name="country" required maxlength="80" autocomplete="country-name" placeholder="e.g. Germany" aria-describedby="application-country-help"><p id="application-country-help" class="application-help">Which country do you live in? Country only — no city or address needed.</p><label for="application-race">Preferred race <span aria-hidden="true">*</span></label><select id="application-race" name="race" required><option value="">Choose your race</option><option>Terran</option><option>Zerg</option><option>Protoss</option><option>Random</option></select>
-      <label for="application-mmr">Current MMR <span aria-hidden="true">*</span></label><input id="application-mmr" name="mmr" type="number" required min="0" max="10000" step="1" inputmode="numeric" aria-describedby="application-mmr-help"><p id="application-mmr-help" class="application-help">Enter your current StarCraft ladder MMR.</p><label for="application-discord">Discord username or ID <span aria-hidden="true">*</span></label><input id="application-discord" name="discord" required maxlength="100" placeholder="Your Discord username or numeric user ID" autocomplete="off">
-      <label for="application-bnet">Battle.net ID <span class="application-optional">optional</span></label><input id="application-bnet" name="battleNet" maxlength="100" placeholder="Your player name or BattleTag" autocomplete="off">
-      <label for="application-shieldbattery">ShieldBattery ID <span class="application-optional">optional</span></label><input id="application-shieldbattery" name="shieldBattery" maxlength="100" placeholder="Your ShieldBattery player name or ID" autocomplete="off">
-      <label for="application-comment">Comment <span class="application-optional">optional</span></label><textarea id="application-comment" name="comment" maxlength="2000" rows="5" placeholder="Your experience, availability, or a short introduction"></textarea>
-      <div class="application-honeypot" aria-hidden="true"><label for="application-website">Leave this field empty</label><input id="application-website" name="website" tabindex="-1" autocomplete="off"></div>
-      <label class="application-consent"><input id="application-consent" type="checkbox" required> <span>I agree that White Dragon admins may use these details to review my application and contact me about joining.</span></label>
-      <p class="application-help">Only clan admins and the webmaster can read your application. Please use gaming IDs; do not include passwords, your address, or other sensitive information.</p>
-      <p id="application-message" role="status" aria-live="polite"></p><button type="submit" class="winter-primary" id="application-submit">Send application</button><p class="apply-privacy">How we use your data: <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p>
-    </form>
-    <aside class="wd-application-card application-aside"><div id="apply-card"></div><h3>White Dragon Clan</h3><p>StarCraft: Remastered · US West</p><p>Battle.net channel<br><strong>Op White-Dragon</strong></p><a class="wd-contact-action" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel</a><button type="button" class="wd-contact-action" onclick="document.getElementById('clan-apply-dialog').showModal()">View clan contacts</button><p>After submitting, an admin can contact you on Discord. This form does not register a website account.</p><button type="button" class="last-match-details" onclick="switchTab('overview')">← Back to overview</button></aside>
+  <form id="wd-application-form" class="admin-card wd-form">
+    <div class="admin-card-in">
+      <div class="admin-preview"><div id="apply-card" aria-hidden="true"></div></div>
+      <div>
+        <h3>Your player card</h3>
+        <div class="wd-fields">
+          <div class="is-wide"><label for="application-name">Player name <span aria-hidden="true">*</span></label><input id="application-name" name="playerName" required maxlength="80" autocomplete="nickname" placeholder="e.g. ShadowDragon"></div>
+          <div><label for="application-race">Preferred race <span aria-hidden="true">*</span></label><select id="application-race" name="race" required><option value="">Choose your race</option><option>Terran</option><option>Zerg</option><option>Protoss</option><option>Random</option></select></div>
+          <div><label for="application-mmr">Current MMR <span aria-hidden="true">*</span></label><input id="application-mmr" name="mmr" type="number" required min="0" max="10000" step="1" inputmode="numeric" placeholder="e.g. 1850" aria-describedby="application-mmr-help"><p class="wd-form-hint" id="application-mmr-help">Your ladder MMR.</p></div>
+          <div class="is-wide"><label for="application-country">Country of residence <span aria-hidden="true">*</span></label><input id="application-country" name="country" required maxlength="80" autocomplete="country-name" placeholder="e.g. Germany" aria-describedby="application-country-help"><p id="application-country-help" class="wd-form-hint">Country only, no city or address.</p></div>
+          <div class="is-wide"><label for="application-discord">Discord username or ID <span aria-hidden="true">*</span></label><input id="application-discord" name="discord" required maxlength="100" placeholder="Your Discord username or numeric user ID" autocomplete="off"></div>
+        </div>
+        <h4>More about you</h4>
+        <div class="wd-fields">
+          <div class="is-wide"><label for="application-bnet">Battle.net ID <span class="application-optional">optional</span></label><input id="application-bnet" name="battleNet" maxlength="100" placeholder="Your player name or BattleTag" autocomplete="off"></div>
+          <div class="is-wide"><label for="application-shieldbattery">ShieldBattery ID <span class="application-optional">optional</span></label><input id="application-shieldbattery" name="shieldBattery" maxlength="100" placeholder="Your ShieldBattery player name or ID" autocomplete="off"></div>
+          <div class="is-full"><label for="application-comment">Comment <span class="application-optional">optional</span></label><textarea id="application-comment" name="comment" maxlength="2000" rows="4" placeholder="Your experience, availability, or a short introduction"></textarea></div>
+        </div>
+        <div class="application-honeypot" aria-hidden="true"><label for="application-website">Leave this field empty</label><input id="application-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="application-consent"><input id="application-consent" type="checkbox" required> <span>I agree that White Dragon admins may use these details to review my application and contact me about joining.</span></label>
+        <p class="wd-form-hint">Only clan admins and the webmaster can read your application. Please use gaming IDs; do not include passwords, your address, or other sensitive information.</p>
+        <p id="application-message" role="status" aria-live="polite"></p>
+        <div class="wd-form-actions"><button type="submit" class="winter-primary" id="application-submit">Send application</button></div>
+        <p class="apply-privacy">How we use your data: <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p>
+      </div>
+    </div>
+  </form>
+  <h3 class="apply-meet">Meet the clan</h3>
+  <div class="deck about-deck apply-deck">
+    <div class="pcard dcard is-clan"><div class="pcard-face"><span class="match-art"><img src="images/crest.png" alt=""></span><span class="mcard-text"><strong class="dcard-title">Battle.net channel</strong><span class="dcard-line is-full"><b>Op White-Dragon</b></span><span class="dcard-line is-full">StarCraft: Remastered · US West</span></span></div></div>
+    <div class="pcard dcard is-blue"><div class="pcard-face"><span class="match-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.5 3v5.6c0 4.7-3.1 8-7.5 9.8-4.4-1.800-7.500-5.100-7.500-9.800V5.800z"/><path d="M12.800 7.500l-3.300 5h4.500l-2.300 4"/></svg></span><span class="mcard-text"><strong class="dcard-title">ShieldBattery</strong><span class="dcard-line is-full">Chat with us in the White-Dragon channel.</span></span><span class="dcard-actions"><a class="wd-contact-action" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel</a></span></div></div>
+    <div class="pcard dcard is-violet"><div class="pcard-face"><span class="match-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8.500L7 20v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></span><span class="mcard-text"><strong class="dcard-title">Discord</strong><span class="dcard-line is-full">After you apply, an admin can contact you there. You can also write to us first.</span></span><span class="dcard-actions"><button type="button" class="wd-contact-action" onclick="wdShowContacts()">View clan contacts</button></span></div></div>
   </div>
+  <p class="wd-form-hint">This form does not register a website account.</p>
 </section>
 
   <footer>
@@ -7684,9 +7703,9 @@ function updateMatchTimePreview(){
 <script src="account.js?v=1"></script>
 <script src="live.js?v=1"></script>
 <script src="matches.js?v=2"></script>
-<script src="decks.js?v=7"></script>
+<script src="decks.js?v=8"></script>
 <script src="overview.js?v=5"></script>
-<dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Join White Dragon Clan</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close joining information" autofocus>×</button></div><div class="clan-apply-body"><p>Meet us on Battle.net, join our ShieldBattery channel, or contact a clan representative on Discord.</p><dl class="clan-channel"><dt>Gateway</dt><dd>US West</dd><dt>Channel</dt><dd>Op White-Dragon</dd></dl><a class="wd-contact-action clan-shieldbattery-link" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel</a><button type="button" class="wd-contact-action" onclick="copyJoinInfo()">Copy joining details</button><div class="clan-discord-contacts" aria-label="Discord recruitment contacts"><span class="clan-contact-label">Contact us on Discord</span><a class="wd-contact-action clan-contact" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer"><span>LunarPop[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer"><span>z'DAwgZ[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer"><span>Cheesecake[WD]</span><span aria-hidden="true">↗</span></a></div></div></dialog>
+<dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Clan contacts</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close" autofocus>✕</button></div><div class="clan-apply-body"><p>Click a card to write to us on Discord.</p><div class="contact-deck"><a class="contact-card" data-contact="LunarPop" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer">LunarPop</a><a class="contact-card" data-contact="zDAwgZ" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer">z'DAwgZ</a><a class="contact-card" data-contact="Cheesecake" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer">Cheesecake</a></div><p>In the game you find us on US West, in the channel <b>Op White-Dragon</b>.</p><button type="button" class="league-button" onclick="copyJoinInfo()">Copy joining details</button></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>

@@ -627,5 +627,17 @@ window.WD_KO = {
  "is live on Twitch": "님이 Twitch에서 방송 중",
  "is live on Kick": "님이 Kick에서 방송 중",
  "Watch": "보러 가기",
- "Live now": "방송 중"
+ "Live now": "방송 중",
+ "Your player card": "내 선수 카드",
+ "Country only, no city or address.": "국가만 입력하세요. 도시나 주소는 필요 없습니다.",
+ "Your ladder MMR.": "래더 MMR입니다.",
+ "More about you": "추가 정보",
+ "e.g. 1850": "예: 1850",
+ "Meet the clan": "클랜과 만나기",
+ "Chat with us in the White-Dragon channel.": "White-Dragon 채널에서 함께 채팅해요.",
+ "After you apply, an admin can contact you there. You can also write to us first.": "신청하면 관리자가 디스코드로 연락할 수 있습니다. 먼저 연락해 주셔도 됩니다.",
+ "This form does not register a website account.": "이 양식으로 사이트 계정이 만들어지지는 않습니다.",
+ "Clan contacts": "클랜 연락처",
+ "Click a card to write to us on Discord.": "카드를 누르면 디스코드로 연락할 수 있습니다.",
+ "In the game you find us on US West, in the channel": "게임에서는 US West 서버의 이 채널에 있습니다:"
 };

@@ -51,6 +51,7 @@
     [/^Edit match: (.+)$/, '경기 수정: $1'], [/^Remove set (\d+)$/, '세트 $1 삭제'], [/^Go to page (\d+)$/, '$1페이지로 이동'], [/^Page (\d+) of (\d+)$/, '$2페이지 중 $1페이지'],
     [/^Remove (.+) from the squad$/, '$1 선수를 스쿼드에서 제거'], [/^Remove (.+) from the clan$/, '$1 님을 클랜에서 제거'],
     [/^Remove (.+) from the clan permanently\?$/, '$1 님을 클랜에서 완전히 제거할까요?'],
+    [/^Write to (.+) on Discord$/, '$1 님에게 디스코드로 연락'],
     [/^Watch (.+) live on (.+)$/, '$2에서 $1 님의 방송 보기'],
     [/^Please fill in “(.+)”\.$/, function(m) { return '“' + t(m[1]) + '” 항목을 입력해 주세요.'; }], [/^Please check “(.+)”\.$/, function(m) { return '“' + t(m[1]) + '” 항목을 확인해 주세요.'; }],
     [/^(\d+) image\(s\) pasted and attached successfully!$/, '이미지 $1장을 붙여 넣었습니다.'], [/^Open the (.+) channel of (.+)$/, '$2의 $1 채널 열기'], [/^Enlarge the picture of (.+)$/, '$1 사진 크게 보기'], [/^Member for (.+)$/, '$1의 멤버'], [/^Role for (.+)$/, '$1의 권한'], [/^Application status for (.+)$/, '$1 신청 상태'],
