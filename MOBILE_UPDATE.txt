@@ -1,7 +1,0 @@
-RESPONSIVE FIX – 2 December 2026
-
-Upload the entire package including the updated index.html, armor-d-final.css, mobile-friendly.css and responsive-fix.css. Cache version identifiers updated.
-
-Full desktop shell now starts at 1600 CSS pixels instead of 1100. Below 1600: top menu, one-column overview and no fixed outer screen frame. Between 1600 and 1899: less dense desktop grid. Metadata decorations removed in compact mode to prevent interference. JavaScript and stored data unchanged.
-
-Static checks passed; breakpoint coverage checked from 320 to 1920 CSS pixels. These are configuration checks, not browser rendering tests.

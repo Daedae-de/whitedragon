@@ -1,1 +1,0 @@
-Removed only the outer page frame. Card and navigation borders remain. JavaScript unchanged. Upload all package contents. CSS cache version updated. Static checks passed; no browser visual verification.
