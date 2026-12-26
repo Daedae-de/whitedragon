@@ -1703,10 +1703,10 @@ body.wd .admin-card .league-checks input{width:22px;height:22px;min-height:0;mar
 .pcard-stream::after{content:'';position:absolute;inset:-8px -4px}
 .pcard-stream i,.stream-link i{display:grid;place-items:center;background:var(--stream);color:var(--stream-ink)}
 .pcard-stream i{width:100%;height:100%;border-radius:28%}
-.pcard-stream svg{width:62%;height:62%}.pcard-stream svg:has(.wave){width:84%;height:84%}.stream-link svg{width:20px!important;height:20px!important}
-.pcard-stream svg,.stream-link svg{fill:currentColor}.pcard-stream .wave,.stream-link .wave{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pcard-stream svg{width:62%;height:62%}.stream-link svg{width:26px!important;height:26px!important}
+.pcard-stream svg,.stream-link svg{fill:currentColor}.pcard-stream .chain,.stream-link .chain{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pcard-stream:hover i,.stream-link:hover{filter:brightness(1.15)}.pcard-stream:focus-visible,.stream-link:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.stream-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 16px 0 12px;border-radius:999px;background:var(--stream);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
+.stream-link{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:auto;border-radius:12px;background:var(--stream);color:#fff;font-size:16px;font-weight:700;text-decoration:none}
 .edit-stream{margin-bottom:14px}.edit-stream label{display:block;margin-bottom:6px;font:600 16px Archivo,sans-serif}.edit-stream input{width:100%;box-sizing:border-box;min-height:46px;padding:8px 12px;border:1.5px solid var(--dash);border-radius:10px;background:var(--field);color:var(--ink);font:500 16px Archivo,sans-serif}.edit-stream p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--muted)}
 /* Profile form */
 body.wd .bigcard #dossier-edit-form label{display:block;margin:0 0 6px!important;font:600 16px/1.3 Archivo,sans-serif!important;color:var(--ink)!important}
@@ -1757,6 +1757,8 @@ body.wd ::placeholder{color:var(--dim);opacity:.9}
 .contact-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 18px}.contact-card{display:block;color:inherit;text-decoration:none;border-radius:14px}.contact-card:hover .pcard-face{border-color:var(--blue)}.contact-card .pcard-face{cursor:pointer}
 body.wd .clan-apply-dialog{width:min(620px,calc(100vw - 32px))}body.wd .clan-apply-close{flex:none;font-size:17px}.clan-apply-body p{margin:0}.clan-apply-body .league-button{margin-top:16px}
 body.wd .apply-deck .dcard-actions .wd-contact-action{background:var(--card);color:var(--ink)}body.wd .apply-deck .dcard-actions .wd-contact-action:hover{background:var(--solid);color:#fff}
+.dcard .match-art svg.is-logo{fill:#fff;stroke:none}
+.link-out{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:var(--card);color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}
