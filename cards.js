@@ -88,6 +88,9 @@ function wdCard(member, options) {
   open.append(art, text); card.appendChild(open);
   var stream = wdStreamLink(member, 'pcard-stream');
   if (stream) { card.classList.add('has-stream'); card.appendChild(stream); }
+  if (member.id) card.dataset.member = member.id;
+  var live = window.wdLiveMark && wdLiveMark(member);
+  if (live) card.appendChild(live);
   if (options.onRemove) {
     var remove = wdNode('button', 'pcard-remove', '✕');
     remove.type = 'button'; remove.setAttribute('aria-label', 'Remove ' + name + ' from the ' + (options.removeFrom || 'squad'));
@@ -102,7 +105,10 @@ var wdFan = { cards: [], at: 0, goal: 0, raf: 0, last: 0, drag: null };
 function wdRenderFan(ranking) {
   var fan = document.getElementById('hero-fan');
   if (!fan) return;
-  var key = ranking.map(function(entry) { return [entry.member.id, entry.points, entry.member.avatar, entry.member.race, entry.member.name, entry.member.stream].join('|'); }).join(';');
+  // Whoever is live comes first, next to the clan card.
+  var isLive = window.wdIsLive || function() { return false; };
+  ranking = ranking.filter(function(entry) { return isLive(entry.member); }).concat(ranking.filter(function(entry) { return !isLive(entry.member); }));
+  var key = ranking.map(function(entry) { return [entry.member.id, entry.points, entry.member.avatar, entry.member.race, entry.member.name, entry.member.stream, isLive(entry.member)].join('|'); }).join(';');
   if (fan.dataset.key === key) return;
   fan.dataset.key = key;
   // Best players sit next to the clan card: 2nd, 4th, ... to the right, 1st, 3rd, ... to the left.
@@ -142,6 +148,7 @@ function wdFanDraw() {
     card.style.opacity = far > 2 ? 3 - far : 1;
     card.style.zIndex = 50 - Math.round(far * 10);
     card.style.transform = 'translate(' + (side * v[0] / 100 * width).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (side * v[3]).toFixed(2) + 'deg) scale(' + v[2].toFixed(3) + ')';
+    card.classList.toggle('is-right', off >= .5);
     var middle = far < .5, face = card.querySelector('button');
     card.setAttribute('aria-hidden', String(!middle));
     if (face) face.tabIndex = middle ? 0 : -1;
@@ -283,7 +290,9 @@ function wdRenderProfile(member) {
   card.className = 'bigcard race-' + race[0] + (rank === 'Founders' || rank === 'High Council' ? ' is-lead' : '');
 
   var art = wdCard(member, { line: '', still: true }).querySelector('.pcard-art');
-  document.getElementById('m-art').replaceChildren(art);
+  var frame = document.getElementById('m-art'), live = window.wdLiveMark && wdLiveMark(member);
+  frame.dataset.member = member.id; frame.replaceChildren(art);
+  if (live) frame.appendChild(live);
   document.getElementById('m-name').textContent = document.getElementById('m-name-back').textContent = wdCardName(member);
   document.getElementById('m-rank').innerHTML = getWDRankMarkHtml(member.rank) + '<span>' + rank + '</span>';
   var stream = wdStreamLink(member, 'stream-link', true);

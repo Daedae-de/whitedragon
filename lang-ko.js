@@ -339,7 +339,7 @@ window.WD_KO = {
  "Who is responsible": "운영 책임자",
  "The White Dragon clan runs this website as a hobby. We show no ads and sell nothing. For all privacy questions write to Death~Orb or RobFATKraft on Discord.": "이 사이트는 화이트 드래곤 클랜이 취미로 운영합니다. 광고를 보여 주지 않고 아무것도 판매하지 않습니다. 개인정보 관련 문의는 디스코드에서 Death~Orb 또는 RobFATKraft에게 보내 주세요.",
  "When you open the website": "사이트를 열 때",
- "The pages come from GitHub Pages. The clan data and the login come from Google Firebase. Both services receive technical data such as your IP address, your browser and the time, because a website cannot be delivered without it. Some pictures, for example league logos in the footer or pictures in posts, are loaded from other websites, which then receive the same technical data.": "페이지는 GitHub Pages에서, 클랜 데이터와 로그인은 Google Firebase에서 제공됩니다. 두 서비스는 IP 주소, 브라우저, 접속 시간 같은 기술 정보를 받습니다. 이 정보 없이는 사이트를 전송할 수 없기 때문입니다. 하단의 리그 로고나 글 속 이미지처럼 다른 사이트에서 불러오는 그림도 있으며, 이때 해당 사이트도 같은 기술 정보를 받습니다.",
+ "The pages come from GitHub Pages. The clan data and the login come from Google Firebase. Both services receive technical data such as your IP address, your browser and the time, because a website cannot be delivered without it. Some pictures, for example league logos in the footer or pictures in posts, are loaded from other websites, which then receive the same technical data. To show who is live, your browser also asks Twitch and Kick about the channels of our members.": "페이지는 GitHub Pages에서, 클랜 데이터와 로그인은 Google Firebase에서 제공됩니다. 두 서비스는 IP 주소, 브라우저, 접속 시간 같은 기술 정보를 받습니다. 이 정보 없이는 사이트를 전송할 수 없기 때문입니다. 하단의 리그 로고나 글 속 이미지처럼 다른 사이트에서 불러오는 그림도 있으며, 이때 해당 사이트도 같은 기술 정보를 받습니다. 누가 방송 중인지 표시하기 위해 브라우저가 Twitch와 Kick에 멤버 채널의 상태도 확인합니다.",
  "Visitor counter": "방문자 수",
  "To count visitors, Firebase gives your browser a random ID. We store this ID with the date of your visit. It contains no name and no e-mail address, and we do not follow which pages you open.": "방문자 수를 세기 위해 Firebase가 브라우저에 임의의 ID를 부여합니다. 이 ID를 방문 날짜와 함께 저장합니다. 이름이나 이메일 주소는 포함되지 않으며, 어떤 페이지를 열었는지는 추적하지 않습니다.",
  "Your account": "계정",
@@ -610,7 +610,7 @@ window.WD_KO = {
  "Your file": "새 파일",
  "Your post": "새 글",
  "Stream link": "방송 링크",
- "Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel.": "Twitch, YouTube, SOOP, 치지직, Kick, TikTok을 지원합니다. 카드에 표시되는 아이콘을 누르면 채널이 열립니다.",
+ "Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel. On Twitch and Kick it also shows when you are live.": "Twitch, YouTube, SOOP, 치지직, Kick, TikTok을 지원합니다. 카드에 표시되는 아이콘을 누르면 채널이 열립니다. Twitch와 Kick은 방송 중일 때도 표시됩니다.",
  "This stream link is not supported. Use a link to your channel on Twitch, YouTube, SOOP, CHZZK, Kick or TikTok.": "지원하지 않는 방송 링크입니다. Twitch, YouTube, SOOP, 치지직, Kick, TikTok 채널 링크를 입력하세요.",
  "Not saved. The new Firestore rules for the stream link are missing. Please tell the webmaster.": "저장하지 못했습니다. 방송 링크용 새 Firestore 규칙이 없습니다. 웹마스터에게 알려 주세요.",
  "Profile picture": "프로필 사진",
@@ -623,5 +623,9 @@ window.WD_KO = {
  "Remove this player from the squad?": "이 선수를 스쿼드에서 제거할까요?",
  "Please tick the box to agree.": "동의란에 체크해 주세요.",
  "Night mode": "야간 모드",
- "Day mode": "주간 모드"
+ "Day mode": "주간 모드",
+ "is live on Twitch": "님이 Twitch에서 방송 중",
+ "is live on Kick": "님이 Kick에서 방송 중",
+ "Watch": "보러 가기",
+ "Live now": "방송 중"
 };

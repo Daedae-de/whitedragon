@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter19">
+<link rel="stylesheet" href="styles.css?v=winter20">
   <script>try{if(localStorage.getItem("wd_night")==="1")document.documentElement.setAttribute("data-night","")}catch(e){}</script>
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
@@ -74,12 +74,14 @@
       <h1>White<br>Dragon</h1>
       <p class="hero-lead">Three races, three squads, one clan. We play StarCraft: Remastered on US West, in the channel Op White-Dragon.</p>
       <button type="button" class="wd-cta" id="clan-apply-open">Apply to join</button>
+      <div class="live-now" role="region" aria-label="Live now" hidden></div>
     </div>
     <div class="fan-box" role="group" aria-label="Clan members">
       <div class="fan" id="hero-fan"></div>
       <div class="fan-nav"><button type="button" id="fan-prev" aria-label="Previous member"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>Drag to see all members</span><button type="button" id="fan-next" aria-label="Next member"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </section>
+  <div class="live-now live-band" role="region" aria-label="Live now" hidden></div>
   </div>
 
   <!-- ==================== 1. OVERVIEW TAB ==================== -->
@@ -1136,7 +1138,7 @@
             <textarea id="edit-bio-text" rows="2" placeholder="Favourite matchups, hotkeys, anything you like" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-size:0.85rem; resize:vertical;"></textarea>
           </div>
 
-          <div class="edit-stream"><label for="edit-stream">Stream link</label><input type="text" inputmode="url" id="edit-stream" maxlength="200" autocomplete="off" placeholder="https://www.twitch.tv/" aria-describedby="edit-stream-hint"><p id="edit-stream-hint">Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel.</p></div>
+          <div class="edit-stream"><label for="edit-stream">Stream link</label><input type="text" inputmode="url" id="edit-stream" maxlength="200" autocomplete="off" placeholder="https://www.twitch.tv/" aria-describedby="edit-stream-hint"><p id="edit-stream-hint">Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel. On Twitch and Kick it also shows when you are live.</p></div>
 
           <!-- ADMIN-ONLY HIERARCHY & STATUS FIELDS -->
           <div id="admin-hierarchy-fields" style="display:none; background:rgba(245,158,11,0.08); border:1px dashed #8c620a; border-radius:6px; padding:10px; margin-bottom:12px;">
@@ -1333,7 +1335,7 @@
             <p>The White Dragon clan runs this website as a hobby. We show no ads and sell nothing. For all privacy questions write to Death~Orb or RobFATKraft on Discord.</p>
 
             <h3>When you open the website</h3>
-            <p>The pages come from GitHub Pages. The clan data and the login come from Google Firebase. Both services receive technical data such as your IP address, your browser and the time, because a website cannot be delivered without it. Some pictures, for example league logos in the footer or pictures in posts, are loaded from other websites, which then receive the same technical data.</p>
+            <p>The pages come from GitHub Pages. The clan data and the login come from Google Firebase. Both services receive technical data such as your IP address, your browser and the time, because a website cannot be delivered without it. Some pictures, for example league logos in the footer or pictures in posts, are loaded from other websites, which then receive the same technical data. To show who is live, your browser also asks Twitch and Kick about the channels of our members.</p>
 
             <h3>Visitor counter</h3>
             <p>To count visitors, Firebase gives your browser a random ID. We store this ID with the date of your visit. It contains no name and no e-mail address, and we do not follow which pages you open.</p>
@@ -7446,6 +7448,7 @@ function updateMatchTimePreview(){
 
       // 4. MEMBERS TAB
       renderMembersDeck();
+      if (window.wdLiveMembersChanged) wdLiveMembersChanged();
       if (window.wdDrawLeague && !wdBwclEditing) wdDrawLeague();
 
       renderOverviewPointsRanking();
@@ -7676,9 +7679,10 @@ function updateMatchTimePreview(){
 
 <script src="night.js?v=1"></script>
 <script src="mood.js?v=4"></script>
-<script src="cards.js?v=12"></script>
+<script src="cards.js?v=13"></script>
 <script src="notice.js?v=1"></script>
 <script src="account.js?v=1"></script>
+<script src="live.js?v=1"></script>
 <script src="matches.js?v=2"></script>
 <script src="decks.js?v=7"></script>
 <script src="overview.js?v=5"></script>
@@ -7686,8 +7690,8 @@ function updateMatchTimePreview(){
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
-<script src="lang-ko.js?v=4"></script>
-<script src="lang.js?v=3"></script>
+<script src="lang-ko.js?v=5"></script>
+<script src="lang.js?v=4"></script>
 </body>
 </html>
 
