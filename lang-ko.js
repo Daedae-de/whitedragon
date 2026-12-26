@@ -640,5 +640,6 @@ window.WD_KO = {
  "Clan contacts": "클랜 연락처",
  "Click a card to write to us on Discord.": "카드를 누르면 디스코드로 연락할 수 있습니다.",
  "In the game you find us on US West, in the channel": "게임에서는 US West 서버의 이 채널에 있습니다:",
- "How to join us?": "가입 방법은?"
+ "How to join us?": "가입 방법은?",
+ "Hello": "안녕하세요"
 };

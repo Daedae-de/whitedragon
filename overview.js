@@ -70,6 +70,7 @@ function wdTeamsRow(match, middle) {
 }
 // Splits a stored set line such as "#1 1v1 | Map | [T] Name 2 - 0 Name [Z] | W".
 function wdReadSet(raw) {
+  raw = wdNormalizePlayerName(raw);
   var line = String(raw || '').trim();
   var type = line.match(/^(?:#\d+\s+)?([12][vn][12])\b/i);
   var end = line.match(/\|\s*(WIN|LOSS|W|L)\s*$/i);

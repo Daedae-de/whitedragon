@@ -10,7 +10,7 @@ function wdAccountName(user) {
 }
 function wdWelcome(user) {
   user = user || currentUser;
-  return user ? 'Welcome ' + wdAccountName(user) : 'Welcome';
+  return user ? 'Hello, ' + wdAccountName(user) : 'Hello';
 }
 // Login window: own player card, role and account state.
 function wdDrawAccount(user, role) {

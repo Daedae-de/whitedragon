@@ -36,7 +36,7 @@
     [/^([A-Z][a-z]{2}), ([A-Z][a-z]{2,8}) (\d{1,2})$/, function(m) { return DAYS[m[1]] && MONTHS[m[2]] && MONTHS[m[2]] + '월 ' + m[3] + '일 (' + DAYS[m[1]] + ')'; }],
     [/^([A-Z][a-z]{2,8}) (\d{4})$/, function(m) { return MONTHS[m[1]] && m[2] + '년 ' + MONTHS[m[1]] + '월'; }],
     [/^(\d+) points?$/, '$1점'], [/^(\d+) W (\d+) L$/, '$1승 $2패'], [/^(\d+)(?:st|nd|rd|th)$/, '$1위'],
-    [/^Welcome (.+)$/, '$1님 환영합니다'], [/^by (.+)$/, '작성자 $1'],
+    [/^Hello, (.+)$/, '안녕하세요, $1님'], [/^by (.+)$/, '작성자 $1'],
     [/^(?:BWCL )?[Ss]eason (\d+)$/, function(m) { return (/^BWCL/.test(m[0]) ? 'BWCL ' : '') + '시즌 ' + m[1]; }],
     [/^Division ([A-Z])$/, '디비전 $1'], [/^Promoted to Division ([A-Z])$/, '디비전 $1 승격'],
     [/^White Dragon plays in (.+)\.$/, function(m) { return '화이트 드래곤은 ' + m[1].replace(/Division ([A-Z])/g, '디비전 $1').replace(' and ', '와 ') + '에서 뜁니다.'; }],

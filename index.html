@@ -7140,7 +7140,7 @@ function updateMatchTimePreview(){
 
     // Display alias only. Keep historical Firestore IDs and match references unchanged.
     function wdNormalizePlayerName(value) {
-      return String(value == null ? '' : value).replace(/cheesycake/gi, 'Cheesecake');
+      return String(value == null ? '' : value).replace(/chees[ey]\s?cake/gi, 'Cheesecake');
     }
 
     function getFullClanMembersList() {
@@ -7700,11 +7700,11 @@ function updateMatchTimePreview(){
 <script src="mood.js?v=4"></script>
 <script src="cards.js?v=13"></script>
 <script src="notice.js?v=1"></script>
-<script src="account.js?v=1"></script>
+<script src="account.js?v=2"></script>
 <script src="live.js?v=1"></script>
-<script src="matches.js?v=2"></script>
+<script src="matches.js?v=3"></script>
 <script src="decks.js?v=8"></script>
-<script src="overview.js?v=5"></script>
+<script src="overview.js?v=6"></script>
 <dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Clan contacts</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close" autofocus>✕</button></div><div class="clan-apply-body"><p>Click a card to write to us on Discord.</p><div class="contact-deck"><a class="contact-card" data-contact="LunarPop" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer">LunarPop</a><a class="contact-card" data-contact="zDAwgZ" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer">z'DAwgZ</a><a class="contact-card" data-contact="Cheesecake" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer">Cheesecake</a></div><p>In the game you find us on US West, in the channel <b>Op White-Dragon</b>.</p><button type="button" class="league-button" onclick="copyJoinInfo()">Copy joining details</button></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>

@@ -31,7 +31,7 @@ function wdMatchView(match) {
     label: { WIN: 'Win', LOSS: 'Loss', POSTPONED: 'Postponed', DRAW: 'Draw' }[state] || 'Upcoming',
     date: date ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : kindOpen ? 'Date open' : '',
     teams: wdMatchTeams(match),
-    sets: (Array.isArray(match.sets) ? match.sets : String(match.sets || '').split(/\r?\n/)).filter(function(line) { return typeof line === 'string' && line.trim(); })
+    sets: (Array.isArray(match.sets) ? match.sets : String(match.sets || '').split(/\r?\n/)).filter(function(line) { return typeof line === 'string' && line.trim(); }).map(wdNormalizePlayerName)
   };
   view.big = score ? score[1] + ' – ' + score[2] : view.kind !== 'open' ? view.label
     : state === 'POSTPONED' || !date ? 'vs' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
