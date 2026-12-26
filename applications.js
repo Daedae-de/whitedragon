@@ -52,7 +52,7 @@
         try{await db().collection('clan_applications').doc(record.id).update({status:select.value,adminNote:note.value.trim(),reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:current.uid});if(token===version&&allowed())message('application-admin-message','Review saved.');}
         catch(error){if(token===version&&allowed())message('application-admin-message','Could not save the review. Check your permissions and retry.',true);}finally{save.disabled=false;}
       });
-      remove.addEventListener('click',async function(){if(!allowed()||!confirm('Permanently delete this application?'))return;var token=version;remove.disabled=true;try{await db().collection('clan_applications').doc(record.id).delete();if(token===version&&allowed())message('application-admin-message','Application deleted.');}catch(error){if(token===version&&allowed())message('application-admin-message','Could not delete the application.',true);}finally{remove.disabled=false;}});
+      remove.addEventListener('click',async function(){if(!allowed()||!(await wdConfirm('Permanently delete this application?')))return;var token=version;remove.disabled=true;try{await db().collection('clan_applications').doc(record.id).delete();if(token===version&&allowed())message('application-admin-message','Application deleted.');}catch(error){if(token===version&&allowed())message('application-admin-message','Could not delete the application.',true);}finally{remove.disabled=false;}});
       actions.append(select,save,remove);card.appendChild(actions);list.appendChild(card);
     });
   }
