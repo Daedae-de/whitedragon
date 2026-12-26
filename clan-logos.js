@@ -55,11 +55,11 @@ window.WD_CLAN_LOGOS = Object.freeze({
   "cwtd": "clan-icons/CWT_D.png",
   "crazywarriorsteam3": "clan-icons/CWT_D.png",
   "cwt3": "clan-icons/CWT_D.png",
-  "wdd": "christmas-logo.jpg",
-  "whitedragon": "christmas-logo.jpg",
-  "wd": "christmas-logo.jpg",
-  "whitedragonwd": "christmas-logo.jpg",
-  "whitedragonclan": "christmas-logo.jpg",
+  "wdd": "images/crest.png",
+  "whitedragon": "images/crest.png",
+  "wd": "images/crest.png",
+  "whitedragonwd": "images/crest.png",
+  "whitedragonclan": "images/crest.png",
   "sasd": "clan-icons/SAS_D.png",
   "sas": "clan-icons/SAS_D.png"
 });
