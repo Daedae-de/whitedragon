@@ -12,6 +12,35 @@ function wdNode(tag, className, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+// Stream link of a member. Only known platforms are accepted and shown.
+var WD_STREAMS = [
+  ['Twitch', /^(?:www\.|m\.)?twitch\.tv$/, '#7B3FE4'], ['YouTube', /^(?:(?:www\.|m\.)?youtube\.com|youtu\.be)$/, '#C4161C'],
+  ['SOOP', /^(?:[a-z]+\.)?(?:sooplive\.co\.kr|sooplive\.com|afreecatv\.com)$/, '#1E5BFF'], ['CHZZK', /^(?:m\.)?chzzk\.naver\.com$/, '#0A7A55'],
+  ['Kick', /^(?:www\.)?kick\.com$/, '#1E7A12'], ['TikTok', /^(?:www\.)?tiktok\.com$/, '#111111']
+];
+function wdStream(value) {
+  var text = String(value || '').trim(), url;
+  if (!text || text.length > 200) return null;
+  // A name alone means a Twitch channel.
+  if (/^@?\w{3,25}$/.test(text)) text = 'https://www.twitch.tv/' + text.replace('@', '');
+  if (!/^https?:\/\//i.test(text)) text = 'https://' + text;
+  try { url = new URL(text); } catch (e) { return null; }
+  var platform = WD_STREAMS.find(function(entry) { return entry[1].test(url.hostname); });
+  if (!platform || url.port || url.username || url.pathname.length < 2) return null;
+  return { name: platform[0], color: platform[2], url: 'https://' + url.hostname + url.pathname + (platform[0] === 'YouTube' ? url.search : '') };
+}
+function wdStreamLink(member, className, text) {
+  var stream = wdStream(member.stream);
+  if (!stream) return null;
+  var link = wdNode('a', className);
+  link.href = stream.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.draggable = false;
+  link.style.setProperty('--stream', stream.color);
+  link.title = stream.name;
+  link.setAttribute('aria-label', 'Open the ' + stream.name + ' channel of ' + wdCardName(member));
+  link.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8v8l6.5-4z"/><path class="wave" d="M6 5a9.6 9.6 0 0 0 0 14M18 5a9.6 9.6 0 0 1 0 14"/></svg></i>';
+  if (text) link.appendChild(wdNode('span', '', stream.name));
+  return link;
+}
 function wdCard(member, options) {
   options = options || {};
   var race = wdCardRace(member.race), name = wdCardName(member);
@@ -51,6 +80,8 @@ function wdCard(member, options) {
   if (options.line) text.appendChild(wdNode('small', '', options.line));
   text.appendChild(meta);
   open.append(art, text); card.appendChild(open);
+  var stream = wdStreamLink(member, 'pcard-stream');
+  if (stream) { card.classList.add('has-stream'); card.appendChild(stream); }
   if (options.onRemove) {
     var remove = wdNode('button', 'pcard-remove', '✕');
     remove.type = 'button'; remove.setAttribute('aria-label', 'Remove ' + name + ' from the ' + (options.removeFrom || 'squad'));
@@ -65,7 +96,7 @@ var wdFan = { cards: [], at: 0, goal: 0, raf: 0, last: 0, drag: null };
 function wdRenderFan(ranking) {
   var fan = document.getElementById('hero-fan');
   if (!fan) return;
-  var key = ranking.map(function(entry) { return [entry.member.id, entry.points, entry.member.avatar, entry.member.race, entry.member.name].join('|'); }).join(';');
+  var key = ranking.map(function(entry) { return [entry.member.id, entry.points, entry.member.avatar, entry.member.race, entry.member.name, entry.member.stream].join('|'); }).join(';');
   if (fan.dataset.key === key) return;
   fan.dataset.key = key;
   // Best players sit next to the clan card: 2nd, 4th, ... to the right, 1st, 3rd, ... to the left.
@@ -249,6 +280,8 @@ function wdRenderProfile(member) {
   document.getElementById('m-art').replaceChildren(art);
   document.getElementById('m-name').textContent = document.getElementById('m-name-back').textContent = wdCardName(member);
   document.getElementById('m-rank').innerHTML = getWDRankMarkHtml(member.rank) + '<span>' + rank + '</span>';
+  var stream = wdStreamLink(member, 'stream-link', true);
+  if (stream) document.getElementById('m-rank').appendChild(stream);
 
   var facts = document.getElementById('m-facts');
   facts.replaceChildren();

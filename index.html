@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter15">
+<link rel="stylesheet" href="styles.css?v=winter16">
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
 <body class="wd" data-mood="lavendel" data-default="lavendel">
@@ -826,7 +826,7 @@
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
             <div>
               <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:4px; text-transform:uppercase;">
-                Avatar Picture (Upload / URL)
+                Profile picture
               </label>
 
               <!-- Direct File Upload Button + Hidden Input -->
@@ -1130,8 +1130,10 @@
 
           <div style="margin-bottom:10px;">
             <label style="display:block; font-size:0.7rem; color:var(--text-muted); font-family:Archivo,sans-serif; margin-bottom:3px;">About you</label>
-            <textarea id="edit-bio-text" rows="2" placeholder="Commander notes, favorite matchups, hotkeys..." style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-size:0.85rem; resize:vertical;"></textarea>
+            <textarea id="edit-bio-text" rows="2" placeholder="Favourite matchups, hotkeys, anything you like" style="width:100%; background:#ffffff; border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-size:0.85rem; resize:vertical;"></textarea>
           </div>
+
+          <div class="edit-stream"><label for="edit-stream">Stream link</label><input type="text" inputmode="url" id="edit-stream" maxlength="200" autocomplete="off" placeholder="https://www.twitch.tv/" aria-describedby="edit-stream-hint"><p id="edit-stream-hint">Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel.</p></div>
 
           <!-- ADMIN-ONLY HIERARCHY & STATUS FIELDS -->
           <div id="admin-hierarchy-fields" style="display:none; background:rgba(245,158,11,0.08); border:1px dashed #8c620a; border-radius:6px; padding:10px; margin-bottom:12px;">
@@ -1337,7 +1339,7 @@
             <p>When you create an account we store your e-mail address, your role, the player name linked to you and the date. Firebase manages your password. We cannot see it. Your e-mail address is visible to clan admins only.</p>
 
             <h3>What everyone can see</h3>
-            <p>Player profiles with name, rank, squad, race, country, picture, text, status, member date and match results. Posts, replays, maps and other files that you publish, with the name and details you enter. Do not upload anything that should stay private.</p>
+            <p>Player profiles with name, rank, squad, race, country, picture, text, stream link, status, member date and match results. Posts, replays, maps and other files that you publish, with the name and details you enter. Do not upload anything that should stay private.</p>
 
             <h3>Applications</h3>
             <p>When you apply, we store your player name, country, race, MMR, Discord name, comment and, if you enter them, your Battle.net and ShieldBattery IDs. Clan admins can read this and add notes. We use it only to review your application and to contact you.</p>
@@ -1349,7 +1351,7 @@
             <p>Your browser keeps your login, the visitor ID, the website colour, your language, copies of the member, squad, match and news lists for faster loading, and the time of your last application. You can delete this in your browser settings at any time. We use no advertising or marketing cookies.</p>
 
             <h3>Where the data is</h3>
-            <p>GitHub and Google are companies from the USA. Data can be processed outside the European Union. Links to Discord, ShieldBattery, Battle.net and the leagues open their own websites with their own privacy rules.</p>
+            <p>GitHub and Google are companies from the USA. Data can be processed outside the European Union. Links to Discord, Twitch and other streams, ShieldBattery, Battle.net and the leagues open their own websites with their own privacy rules.</p>
 
             <h3>How long we keep it</h3>
             <p>Accounts, profiles, posts and files stay until you or an admin delete them. Applications stay until an admin deletes them. You can ask for deletion at any time.</p>
@@ -5095,6 +5097,7 @@ function renderLatestTransmission(articles) {
           if (c.avatar !== undefined && c.avatar !== '') member.avatar = c.avatar;
           if (c.race !== undefined && c.race !== '') member.race = c.race;
           if (c.bio !== undefined) member.bio = c.bio;
+          if (c.stream !== undefined) member.stream = c.stream;
           // Ignore stale local rank overrides; Firestore owns rank.
           if (c.role !== undefined && c.role !== '') member.role = c.role;
           if (c.country !== undefined && c.country !== '') member.country = c.country;
@@ -5111,6 +5114,7 @@ function renderLatestTransmission(articles) {
               if (c.avatar !== undefined && c.avatar !== '') member.avatar = c.avatar;
               if (c.race !== undefined && c.race !== '') member.race = c.race;
               if (c.bio !== undefined) member.bio = c.bio;
+          if (c.stream !== undefined) member.stream = c.stream;
               // Ignore stale local rank overrides; Firestore owns rank.
               if (c.role !== undefined && c.role !== '') member.role = c.role;
               if (c.country !== undefined && c.country !== '') member.country = c.country;
@@ -5268,6 +5272,7 @@ function renderLatestTransmission(articles) {
 
         document.getElementById('edit-race-select').value = p.race || 'Terran';
         document.getElementById('edit-bio-text').value = p.bio || '';
+        document.getElementById('edit-stream').value = p.stream || '';
         var countrySel = document.getElementById('edit-country-select');
         if (countrySel) {
           countrySel.value = p.country || 'Global';
@@ -5278,6 +5283,7 @@ function renderLatestTransmission(articles) {
         document.getElementById('edit-avatar-url').disabled = !canEditPersonal;
         document.getElementById('edit-race-select').disabled = !canEditPersonal;
         document.getElementById('edit-bio-text').disabled = !canEditPersonal;
+        document.getElementById('edit-stream').disabled = !canEditPersonal;
         var uploadBtn = document.querySelector('#dossier-edit-form button[onclick*="edit-avatar-file-input"]');
         if (uploadBtn) {
           uploadBtn.style.display = canEditPersonal ? 'flex' : 'none';
@@ -5343,6 +5349,14 @@ function renderLatestTransmission(articles) {
         country: document.getElementById('edit-country-select').value
       };
       updates.flagKey = updates.country.toLowerCase().replace(/[^a-z]/g, '');
+      // Sent only after a change, so profiles also save with older Firestore rules.
+      var streamText = document.getElementById('edit-stream').value.trim(), stream = wdStream(streamText);
+      if (streamText && !stream) {
+        alert('This stream link is not supported. Use a link to your channel on Twitch, YouTube, SOOP, CHZZK, Kick or TikTok.');
+        document.getElementById('edit-stream').focus();
+        return;
+      }
+      if ((stream ? stream.url : '') !== (p.stream || '')) updates.stream = stream ? stream.url : '';
 
 	if (isAdminUser || isWebmaster) {
         var joinedValue=document.getElementById('edit-joined-date').value;
@@ -5366,7 +5380,8 @@ function renderLatestTransmission(articles) {
             alert("Profile saved.");
           })
           .catch(function(err) {
-            alert("Error saving: " + err.message);
+            alert(err.code === 'permission-denied' && updates.stream !== undefined && !isAdminUser
+              ? 'Not saved. The new Firestore rules for the stream link are missing. Please tell the webmaster.' : "Error saving: " + err.message);
           });
       } else {
         var customs = getCustomProfiles();
@@ -7657,7 +7672,7 @@ function updateMatchTimePreview(){
 </dialog>
 
 <script src="mood.js?v=3"></script>
-<script src="cards.js?v=10"></script>
+<script src="cards.js?v=11"></script>
 <script src="account.js?v=1"></script>
 <script src="matches.js?v=2"></script>
 <script src="decks.js?v=6"></script>
@@ -7666,8 +7681,8 @@ function updateMatchTimePreview(){
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country1"></script>
 <script src="admin-cards.js?v=1"></script>
-<script src="lang-ko.js?v=1"></script>
-<script src="lang.js?v=1"></script>
+<script src="lang-ko.js?v=2"></script>
+<script src="lang.js?v=2"></script>
 </body>
 </html>
 

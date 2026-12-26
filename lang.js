@@ -51,7 +51,7 @@
     [/^Edit match: (.+)$/, '경기 수정: $1'], [/^Remove set (\d+)$/, '세트 $1 삭제'], [/^Go to page (\d+)$/, '$1페이지로 이동'], [/^Page (\d+) of (\d+)$/, '$2페이지 중 $1페이지'],
     [/^Remove (.+) from the squad$/, '$1 선수를 스쿼드에서 제거'], [/^Remove (.+) from the clan$/, '$1 님을 클랜에서 제거'],
     [/^Remove (.+) from the clan permanently\?$/, '$1 님을 클랜에서 완전히 제거할까요?'],
-    [/^Enlarge the picture of (.+)$/, '$1 사진 크게 보기'], [/^Member for (.+)$/, '$1의 멤버'], [/^Role for (.+)$/, '$1의 권한'], [/^Application status for (.+)$/, '$1 신청 상태'],
+    [/^Open the (.+) channel of (.+)$/, '$2의 $1 채널 열기'], [/^Enlarge the picture of (.+)$/, '$1 사진 크게 보기'], [/^Member for (.+)$/, '$1의 멤버'], [/^Role for (.+)$/, '$1의 권한'], [/^Application status for (.+)$/, '$1 신청 상태'],
     [/^(.+) was added\.$/, '$1 님을 추가했습니다.'], [/^(.+) was removed\.$/, '$1 님을 제거했습니다.'], [/^Player added to (WD-[ABC])\.$/, '$1에 선수를 추가했습니다.'],
     [/^(.+) is already linked to another account\.$/, '$1 님은 이미 다른 계정과 연결되어 있습니다.'],
     [/^We sent a link to (.+)\.$/, '$1 주소로 링크를 보냈습니다.'], [/^We sent the link again to (.+)\.$/, '$1 주소로 링크를 다시 보냈습니다.'],
