@@ -1742,6 +1742,9 @@ body.wd .bigcard #admin-hierarchy-fields>div:first-of-type{font:700 17px Archivo
 .wd-toast{position:fixed;inset:auto auto calc(24px + var(--below,0px)) 50%;translate:-50% 0;z-index:10100;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(460px,calc(100vw - 32px));margin:0;box-sizing:border-box;padding:10px 10px 10px 14px;border:3px solid var(--frame);border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 14px 44px rgba(10,27,69,.35)}
 .wd-toast img{width:44px;height:44px;object-fit:contain}.wd-toast p{margin:0;font:700 18px/1.35 Archivo,sans-serif;overflow-wrap:anywhere}
 .wd-toast button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:16px;cursor:pointer}.wd-toast button:hover{background:var(--mark);color:var(--ink)}
+/* Rank, stream and flag always stand on one line at the bottom of the card */
+.pcard-text:has(.pcard-meta){flex:1;display:flex;flex-direction:column}.pcard-text>.pcard-meta{margin-top:auto;flex:none}
+body.wd .tier-group{overflow:visible}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:#fff;color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}
