@@ -149,6 +149,7 @@ function wdFanDraw() {
     card.style.zIndex = 50 - Math.round(far * 10);
     card.style.transform = 'translate(' + (side * v[0] / 100 * width).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (side * v[3]).toFixed(2) + 'deg) scale(' + v[2].toFixed(3) + ')';
     card.classList.toggle('is-right', off >= .5);
+    card.classList.toggle('is-left', off <= -.5);
     var middle = far < .5, face = card.querySelector('button');
     card.setAttribute('aria-hidden', String(!middle));
     if (face) face.tabIndex = middle ? 0 : -1;
