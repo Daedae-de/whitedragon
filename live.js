@@ -41,7 +41,7 @@
   function draw() {
     var list = members(), byId = {}, on = list.filter(wdIsLive);
     list.forEach(function (member) { byId[member.id] = member; });
-    document.querySelectorAll('.pcard[data-member],#m-art[data-member]').forEach(function (card) {
+    document.querySelectorAll('.pcard[data-member],#m-card[data-member]').forEach(function (card) {
       var old = card.querySelector(':scope>.pcard-live'), mark = wdLiveMark(byId[card.dataset.member]);
       if (Boolean(old) === Boolean(mark) && (!old || old.href === mark.href)) return;
       if (old) old.remove();

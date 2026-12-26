@@ -290,9 +290,11 @@ function wdRenderProfile(member) {
   card.className = 'bigcard race-' + race[0] + (rank === 'Founders' || rank === 'High Council' ? ' is-lead' : '');
 
   var art = wdCard(member, { line: '', still: true }).querySelector('.pcard-art');
-  var frame = document.getElementById('m-art'), live = window.wdLiveMark && wdLiveMark(member);
-  frame.dataset.member = member.id; frame.replaceChildren(art);
-  if (live) frame.appendChild(live);
+  document.getElementById('m-art').replaceChildren(art);
+  var live = window.wdLiveMark && wdLiveMark(member), old = card.querySelector(':scope>.pcard-live');
+  card.dataset.member = member.id;
+  if (old) old.remove();
+  if (live) card.appendChild(live);
   document.getElementById('m-name').textContent = document.getElementById('m-name-back').textContent = wdCardName(member);
   document.getElementById('m-rank').innerHTML = getWDRankMarkHtml(member.rank) + '<span>' + rank + '</span>';
   var stream = wdStreamLink(member, 'stream-link');
