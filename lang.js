@@ -6,7 +6,7 @@
   try { lang = localStorage.getItem(STORE) || (/^ko\b/i.test(navigator.language) ? 'ko' : 'en'); } catch (e) {}
   if (lang !== 'ko') lang = 'en';
 
-  var OWN_TEXT = '.dcard-line,.dcard-title,.rank-name,.pcard-text>strong,.set-side,.match-note,#art-modal-body,#art-modal-title,#m-bio-text,#m-name,#m-name-back,.live-name,textarea,script,style,iframe,.league-row input,#pick';
+  var OWN_TEXT = '.dcard-line,.dcard-title,.rank-name,.pcard-text>strong,.set-side,.match-note,#art-modal-body,#art-modal-title,#m-bio-text,#m-name,#m-name-back,.live-name,.duel-name,textarea,script,style,iframe,.league-row input,#pick';
   var MONTHS = {}, DAYS = { Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일' };
   ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].forEach(function(name, i) { MONTHS[name] = MONTHS[name.slice(0, 3)] = i + 1; });
   MONTHS.Sept = 9;
@@ -30,6 +30,13 @@
   function t(text) { return ko(text) || text; }
 
   var RULES = [
+    [/^Tier ([SABCDEF])$/, '$1 티어'], [/^Tier of (.+)$/, '$1 님의 티어'], [/^(\d+) MMR and more$/, '$1 MMR 이상'], [/^below (\d+) MMR$/, '$1 MMR 미만'], [/^(\d+) to (\d+) MMR$/, '$1~$2 MMR'],
+    [/^WD Star League season (\d+)$/, 'WD 스타 리그 시즌 $1'], [/^Register for season (\d+)$/, '시즌 $1 참가 신청'], [/^Open registration for season (\d+)$/, '시즌 $1 참가 신청 열기'], [/^Champion of season (\d+)$/, '시즌 $1 우승'], [/^Final score (.+)$/, '결승 스코어 $1'],
+    [/^Best of (\d)$/, function(m) { return m[1] + '판 ' + (Number(m[1]) + 1) / 2 + '선승제'; }], [/^Best of (\d), finished$/, function(m) { return m[1] + '판 ' + (Number(m[1]) + 1) / 2 + '선승제, 종료'; }], [/^Best of (\d), (\d+) match(?:es)? open$/, function(m) { return m[1] + '판 ' + (Number(m[1]) + 1) / 2 + '선승제, 남은 경기 ' + m[2] + '개'; }],
+    [/^(\d+) players?$/, '선수 $1명'], [/^(\d+) matches in (\d+) rounds$/, '$2라운드, 총 $1경기'], [/^Round of (\d+)$/, '$1강'], [/^Draw: (.+)$/, function(m) { return '추첨: ' + t(m[1]); }],
+    [/^Waiting for confirmation \((\d+)\)$/, '승인 대기 ($1)'], [/^(.+) did not show up$/, '$1 님 불참'], [/^(\d+) MMR, (.+)$/, function(m) { return m[1] + ' MMR, ' + t(m[2]); }], [/^(\d+) MMR \((.+)\)$/, function(m) { return m[1] + ' MMR (' + t(m[2]) + ')'; }],
+    [/^Close the registration and draw the first matches\? (\d+) players take part\.$/, '참가 신청을 마감하고 첫 경기를 추첨할까요? 선수 $1명이 참가합니다.'], [/^The draw needs at least (\d+) confirmed players\.$/, '추첨하려면 승인된 선수가 최소 $1명 필요합니다.'],
+    [/^Remove (.+) from this season\?$/, '$1 님을 이번 시즌에서 제거할까요?'], [/^Remove (.+) from the WD Star League$/, '$1 님을 WD 스타 리그에서 제거'], [/^Delete the registration of (.+)\?$/, '$1 님의 신청을 삭제할까요?'],
     [/^(\d{1,2}) ([A-Z][a-z]{2,8}) (\d{4})$/, function(m) { return MONTHS[m[2]] && m[3] + '년 ' + MONTHS[m[2]] + '월 ' + m[1] + '일'; }],
     [/^(\d{1,2}) ([A-Z][a-z]{2,8})$/, function(m) { return MONTHS[m[2]] && MONTHS[m[2]] + '월 ' + m[1] + '일'; }],
     [/^([A-Z][a-z]{2}),? (\d{1,2}) ([A-Z][a-z]{2,8})$/, function(m) { return DAYS[m[1]] && MONTHS[m[3]] && MONTHS[m[3]] + '월 ' + m[2] + '일 (' + DAYS[m[1]] + ')'; }],
@@ -148,11 +155,6 @@
     if (touched.length > 20000) touched = touched.filter(function(ref) { var node = ref.deref(); return node && node.isConnected; });
   });
 
-  // The tournament frame is a separate document and gets its words by message.
-  var frame = document.querySelector('.wd-wdsl-demo');
-  function tellFrame() { if (frame && frame.contentWindow) frame.contentWindow.postMessage({ wdWords: lang === 'ko' ? Object.assign({}, words, { Register: '등록' }) : {} }, '*'); }
-  if (frame) frame.addEventListener('load', tellFrame);
-
   function apply() {
     document.documentElement.lang = lang;
     if (lang === 'ko') {
@@ -162,7 +164,6 @@
     button.textContent = lang === 'ko' ? 'EN' : 'KR';
     button.setAttribute('aria-label', lang === 'ko' ? 'Switch to English' : '한국어로 보기');
     button.lang = lang === 'ko' ? 'en' : 'ko';
-    tellFrame();
   }
   button.addEventListener('click', function() {
     lang = lang === 'ko' ? 'en' : 'ko';

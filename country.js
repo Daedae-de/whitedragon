@@ -23,18 +23,20 @@
   // Read now, while the page is still English: lang.js translates later.
   load();
   function find(text) {
-    var wanted = plain(text), first = [], second = [];
+    var wanted = plain(text), named = [], first = [], second = [];
     if (!wanted) return [];
     COUNTRIES.forEach(function (item) {
-      if (item.words.some(function (word) { return word.indexOf(wanted) === 0; })) first.push(item);
+      // English names first: "pol" means Poland before Polynesia in other languages.
+      if (plain(item.label).indexOf(wanted) === 0 || item.words.indexOf(wanted) >= 0) named.push(item);
+      else if (item.words.some(function (word) { return word.indexOf(wanted) === 0; })) first.push(item);
       else if (wanted.length > 1 && item.words.some(function (word) { return word.indexOf(' ' + wanted) > 0; })) second.push(item);
     });
     // The exact name first, then by alphabet.
-    first.sort(function (a, b) { return (b.words.indexOf(wanted) >= 0) - (a.words.indexOf(wanted) >= 0) || a.label.localeCompare(b.label); });
-    return first.concat(second).slice(0, 6);
+    [named, first].forEach(function (group) { group.sort(function (a, b) { return (b.words.indexOf(wanted) >= 0) - (a.words.indexOf(wanted) >= 0) || a.label.localeCompare(b.label); }); });
+    return named.concat(first, second).slice(0, 6);
   }
 
-  ['application-country', 'new-mem-country'].forEach(function (id) {
+  ['application-country', 'new-mem-country', 'wdsl-country'].forEach(function (id) {
     var input = document.getElementById(id);
     if (!input) return;
     var box = wdNode('div', 'country-box'), list = wdNode('ul', 'country-list'), shown = [], at = -1, own = false;
