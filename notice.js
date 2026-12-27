@@ -74,7 +74,7 @@
   window.wdConfirm = function(text) { return show(String(text), true); };
   window.alert = function(text) {
     text = String(text);
-    if (/^(?!Not |No |This |Only |You )[^\n]{1,90}(?:saved|added|removed|published|added to WD-[ABC]|in this browser only)\.$/i.test(text)) toast(text);
+    if (/^(?!Not |No |This |Only |You )[^\n]{1,90}(?:saved|added|removed|published|added to WD-[ABC]|in this browser only)\.$/i.test(text) || text === 'Score sent. An admin confirms it.') toast(text);
     else show(text, false);
   };
 })();

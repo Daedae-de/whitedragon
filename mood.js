@@ -103,18 +103,4 @@
         : 'Not saved. Check your connection and try again.');
     });
   }
-
-  // The tournament frame is a separate document, so it gets the colours by message.
-  var frame = document.querySelector('.wd-wdsl-demo');
-  function tint() {
-    var css = getComputedStyle(document.body), c = {};
-    ['card', 'solid', 'ink', 'snow', 'muted', 'line', 'dash', 'blue', 'focus'].forEach(function (k) { c[k] = css.getPropertyValue('--' + k).trim(); });
-    if (frame.contentWindow) frame.contentWindow.postMessage({ wdColours: c, night: document.documentElement.hasAttribute('data-night') }, '*');
-  }
-  if (frame) {
-    frame.addEventListener('load', tint);
-    new MutationObserver(tint).observe(document.body, { attributes: true, attributeFilter: ['data-mood'] });
-    new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-night'] });
-    tint();
-  }
 })();
