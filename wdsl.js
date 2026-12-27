@@ -248,13 +248,20 @@ function wdslSignupList(season) {
   });
   return box;
 }
-// First, second and third place.
+// The podium: the winner with a crown in the middle, silver left, bronze right.
+var WDSL_CROWN = '<svg viewBox="0 0 120 84" aria-hidden="true"><defs><linearGradient id="crown-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0AE"/><stop offset="1" stop-color="#E09F1F"/></linearGradient></defs><g stroke="#5A3A00" stroke-width="4" stroke-linejoin="round"><path d="M14 66L6 22l27 19L60 8l27 33 27-19-8 44z" fill="url(#crown-a)"/><path d="M14 64h92v13H14z" fill="#F4C04A"/><circle cx="6" cy="19" r="6" fill="#FFE48F"/><circle cx="60" cy="8" r="6" fill="#FFE48F"/><circle cx="114" cy="19" r="6" fill="#FFE48F"/></g><path d="M60 40l9 11-9 11-9-11z" fill="#C4202F" stroke="#5A3A00" stroke-width="3"/><circle cx="32" cy="54" r="5" fill="#2C66C9" stroke="#5A3A00" stroke-width="2.500"/><circle cx="88" cy="54" r="5" fill="#2C66C9" stroke="#5A3A00" stroke-width="2.500"/></svg>';
+function wdslMedal(place) {
+  var tone = place === 2 ? ['#F7FAFD', '#9EADC0', '#38465A'] : ['#F6C59B', '#B8703A', '#4A2408'];
+  return '<svg viewBox="0 0 72 88" aria-hidden="true"><g stroke="' + tone[2] + '" stroke-width="3" stroke-linejoin="round"><path d="M14 4h18l8 30-14 8z" fill="#2C66C9"/><path d="M58 4H40l-8 30 14 8z" fill="#C4202F"/><circle cx="36" cy="58" r="26" fill="' + tone[1] + '"/><circle cx="36" cy="58" r="19" fill="' + tone[0] + '" stroke-width="2"/></g><text x="36" y="68" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="27" fill="' + tone[2] + '">' + place + '</text></svg>';
+}
 function wdslPodium(season) {
   var last = season.rounds[season.rounds.length - 1], final = last.matches[0], third = last.matches[1], box = wdNode('div', 'wdsl-podium');
-  [[final.w, '1st place'], [wdslLoser(final), '2nd place'], [third && third.w, '3rd place']].forEach(function(entry, index) {
-    if (!entry[0]) return;
-    var player = wdslPlayer(season, entry[0]), cell = wdNode('div', 'podium-cell podium-' + (index + 1));
-    cell.append(wdNode('strong', 'podium-place', entry[1]), wdslPlayerCard(player));
+  [final.w, wdslLoser(final), third && third.w].forEach(function(id, index) {
+    if (!id) return;
+    var place = index + 1, cell = wdNode('div', 'podium-cell podium-' + place), sign = wdNode('span', 'podium-sign'), step = wdNode('div', 'podium-step');
+    sign.innerHTML = place === 1 ? WDSL_CROWN : wdslMedal(place);
+    step.append(wdNode('strong', '', ['1st place', '2nd place', '3rd place'][index]));
+    cell.append(sign, wdslPlayerCard(wdslPlayer(season, id)), step);
     box.appendChild(cell);
   });
   return box;
