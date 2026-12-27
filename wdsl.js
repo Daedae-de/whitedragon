@@ -91,11 +91,12 @@ function wdslTierMark(player) {
   return mark;
 }
 function wdslMember(player) { return player.memberId ? getFullClanMembersList().find(function(member) { return member.id === player.memberId; }) : null; }
+// The tier says it all. Only admins see the number, while they check the tiers.
 function wdslRating(player) { return player.mmr + ' MMR' + (player.source === 'sb' ? ' (SB)' : player.source === 'unknown' ? ' (?)' : ''); }
 function wdslPlayerCard(player, options) {
   var member = wdslMember(player), data = Object.assign({ id: '', rank: 'Privates', avatar: '' }, member || {}, { name: player.name, race: player.race, country: player.country || member && member.country || '' });
   if (member && !player.country) data.flagKey = member.flagKey; else delete data.flagKey;
-  var card = wdCard(data, Object.assign({ line: wdslRating(player), still: !member }, options || {}));
+  var card = wdCard(data, Object.assign({ line: '', still: !member }, options || {}));
   card.querySelectorAll('.pcard-zoom').forEach(function(node) { node.remove(); });
   card.querySelector('.pcard-rank').replaceWith(wdslTierMark(player));
   return card;
@@ -107,7 +108,7 @@ function wdslSide(season, match, key) {
   if (avatar) { var photo = document.createElement('img'); photo.className = 'pcard-photo'; photo.src = avatar; photo.alt = ''; art.classList.add('has-photo'); art.appendChild(photo); }
   else art.appendChild(wdNode('span', 'pcard-race'));
   var line = wdNode('span', 'duel-line');
-  line.append(wdslTierMark(player), wdNode('span', '', String(player.mmr)));
+  line.append(wdslTierMark(player));
   side.append(art, wdNode('strong', 'duel-name', player.name), line);
   return side;
 }
@@ -201,10 +202,11 @@ function wdslPlayersByTier(season) {
     var players = season.players.filter(function(player) { return wdslTier(player) === tier[0]; }).sort(function(a, b) { return b.mmr - a.mmr; });
     if (!players.length) return;
     var row = wdNode('section', 'wdsl-tier'), head = wdNode('div', 'wdsl-tier-head'), deck = wdNode('div', 'deck');
-    head.append(wdNode('b', 'tier-mark tier-' + tier[0].toLowerCase(), tier[0]), wdNode('span', '', index === 0 ? tier[1] + ' MMR and more' : index === 6 ? 'below ' + WDSL_TIERS[5][1] + ' MMR' : tier[1] + ' to ' + (WDSL_TIERS[index - 1][1] - 1) + ' MMR'));
+    head.append(wdNode('b', 'tier-mark tier-' + tier[0].toLowerCase(), tier[0]));
+    if (season.status === 'signup') head.append(wdNode('span', '', index === 0 ? tier[1] + ' MMR and more' : index === 6 ? 'below ' + WDSL_TIERS[5][1] + ' MMR' : tier[1] + ' to ' + (WDSL_TIERS[index - 1][1] - 1) + ' MMR'));
     row.setAttribute('aria-label', 'Tier ' + tier[0]);
     players.forEach(function(player) {
-      var card = wdslPlayerCard(player, staff ? { removeFrom: 'WD Star League', onRemove: async function() {
+      var card = wdslPlayerCard(player, staff ? { line: wdslRating(player), removeFrom: 'WD Star League', onRemove: async function() {
         if (await wdConfirm('Remove ' + player.name + ' from this season?')) wdslSave(season, { players: season.players.filter(function(entry) { return entry.id !== player.id; }) });
       } } : null);
       if (!staff) { deck.appendChild(card); return; }
@@ -322,8 +324,8 @@ function wdslFormData() {
 function wdslFormPreview() {
   var data = wdslFormData();
   var known = getFullClanMembersList().find(function(member) { return data.name && wdslPlain(member.name) === wdslPlain(data.name); });
-  var card = wdslPlayerCard({ name: data.name || 'Your name', race: data.race || 'Random', mmr: data.mmr || 0, source: data.source, country: data.country, memberId: known ? known.id : '' });
-  if (data.mmr === null) { card.querySelector('small').textContent = 'Tier by MMR'; card.querySelector('.tier-mark').textContent = '?'; card.querySelector('.tier-mark').className = 'tier-mark'; }
+  var card = wdslPlayerCard({ name: data.name || 'Your name', race: data.race || 'Random', mmr: data.mmr || 0, source: data.source, country: data.country, memberId: known ? known.id : '' }, data.mmr === null ? { line: 'Tier by MMR', still: true } : null);
+  if (data.mmr === null) { card.querySelector('.tier-mark').textContent = '?'; card.querySelector('.tier-mark').className = 'tier-mark'; }
   document.getElementById('wdsl-preview').replaceChildren(card);
 }
 function wdslSent(season) { try { return localStorage.getItem('wdsl_sent') === season.id; } catch (e) { return false; } }

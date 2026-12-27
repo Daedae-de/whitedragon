@@ -673,8 +673,8 @@ window.WD_KO = {
  "I am not sure": "잘 모르겠습니다",
  "not sure": "불확실",
  "Discord name": "디스코드 이름",
- "I agree that my name, race, rating and country are shown on this page.": "이름, 종족, 레이팅, 국가가 이 페이지에 표시되는 것에 동의합니다.",
- "Only admins see your Discord name.": "디스코드 이름은 관리자만 볼 수 있습니다.",
+ "I agree that my name, race, tier and country are shown on this page.": "이름, 종족, 티어, 국가가 이 페이지에 표시되는 것에 동의합니다.",
+ "The page shows your tier, not your MMR. Only admins see your Discord name.": "페이지에는 MMR이 아니라 티어만 표시됩니다. 디스코드 이름은 관리자만 볼 수 있습니다.",
  "Tier by MMR": "MMR로 티어 결정",
  "Add a player": "선수 추가",
  "Add player": "선수 추가",
@@ -709,5 +709,5 @@ window.WD_KO = {
  "Send report": "보고 보내기",
  "Clear score": "스코어 삭제",
  "Score sent. An admin confirms it.": "스코어를 보냈습니다. 관리자가 승인합니다.",
- "When you register, your name, race, rating, country and your results are public on this website. Your Discord name can only be read by admins. It is deleted when an admin confirms or declines your registration. You can ask us to remove you at any time.": "신청하면 이름, 종족, 레이팅, 국가와 경기 결과가 이 사이트에 공개됩니다. 디스코드 이름은 관리자만 볼 수 있으며, 관리자가 신청을 승인하거나 거절하면 삭제됩니다. 언제든지 삭제를 요청할 수 있습니다."
+ "When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Your Discord name can only be read by admins. It is deleted when an admin confirms or declines your registration. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅은 티어 계산을 위해 함께 저장되지만 페이지에는 표시되지 않습니다. 디스코드 이름은 관리자만 볼 수 있으며, 관리자가 신청을 승인하거나 거절하면 삭제됩니다. 언제든지 삭제를 요청할 수 있습니다."
 };
