@@ -665,7 +665,7 @@ window.WD_KO = {
  "Random draw": "무작위 추첨",
  "Every round is drawn at random among players of the same tier. The winner moves on.": "매 라운드 같은 티어 선수끼리 무작위로 추첨합니다. 승자가 다음 라운드로 올라갑니다.",
  "Best of 3, then 5": "3판 2선승, 이후 5판 3선승",
- "Semifinals and final are best of 5, all other matches best of 3.": "준결승과 결승은 5판 3선승제, 나머지 경기는 3판 2선승제입니다.",
+ "Semifinals and final are best of 5, all other matches best of 3. The semifinal losers play for third place.": "준결승과 결승은 5판 3선승제, 나머지 경기는 3판 2선승제입니다. 준결승 패자끼리 3위 결정전을 치릅니다.",
  "Your registration has been sent. An admin confirms it, then your card appears below.": "신청을 보냈습니다. 관리자가 승인하면 아래에 카드가 표시됩니다.",
  "Register another player": "다른 선수 신청",
  "MMR or rating": "MMR 또는 레이팅",
@@ -709,5 +709,7 @@ window.WD_KO = {
  "Send report": "보고 보내기",
  "Clear score": "스코어 삭제",
  "Score sent. An admin confirms it.": "스코어를 보냈습니다. 관리자가 승인합니다.",
- "When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Your Discord name can only be read by admins. It is deleted when an admin confirms or declines your registration. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅은 티어 계산을 위해 함께 저장되지만 페이지에는 표시되지 않습니다. 디스코드 이름은 관리자만 볼 수 있으며, 관리자가 신청을 승인하거나 거절하면 삭제됩니다. 언제든지 삭제를 요청할 수 있습니다."
+ "When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Your Discord name can only be read by admins. It is deleted when an admin confirms or declines your registration. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅은 티어 계산을 위해 함께 저장되지만 페이지에는 표시되지 않습니다. 디스코드 이름은 관리자만 볼 수 있으며, 관리자가 신청을 승인하거나 거절하면 삭제됩니다. 언제든지 삭제를 요청할 수 있습니다.",
+ "Match for third place": "3위 결정전",
+ "finished": "종료"
 };

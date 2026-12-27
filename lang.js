@@ -32,7 +32,7 @@
   var RULES = [
     [/^Tier ([SABCDEF])$/, '$1 티어'], [/^Tier of (.+)$/, '$1 님의 티어'], [/^(\d+) MMR and more$/, '$1 MMR 이상'], [/^below (\d+) MMR$/, '$1 MMR 미만'], [/^(\d+) to (\d+) MMR$/, '$1~$2 MMR'],
     [/^WD Star League season (\d+)$/, 'WD 스타 리그 시즌 $1'], [/^Register for season (\d+)$/, '시즌 $1 참가 신청'], [/^Open registration for season (\d+)$/, '시즌 $1 참가 신청 열기'], [/^Champion of season (\d+)$/, '시즌 $1 우승'], [/^Final score (.+)$/, '결승 스코어 $1'],
-    [/^Best of (\d)$/, function(m) { return m[1] + '판 ' + (Number(m[1]) + 1) / 2 + '선승제'; }], [/^Best of (\d), finished$/, function(m) { return m[1] + '판 ' + (Number(m[1]) + 1) / 2 + '선승제, 종료'; }], [/^Best of (\d), (\d+) match(?:es)? open$/, function(m) { return m[1] + '판 ' + (Number(m[1]) + 1) / 2 + '선승제, 남은 경기 ' + m[2] + '개'; }],
+    [/^(\d+) match(?:es)? open$/, '남은 경기 $1개'], [/^([123])(?:st|nd|rd) place$/, '$1위'],
     [/^(\d+) players?$/, '선수 $1명'], [/^(\d+) matches in (\d+) rounds$/, '$2라운드, 총 $1경기'], [/^Round of (\d+)$/, '$1강'], [/^Draw: (.+)$/, function(m) { return '추첨: ' + t(m[1]); }],
     [/^Waiting for confirmation \((\d+)\)$/, '승인 대기 ($1)'], [/^(.+) did not show up$/, '$1 님 불참'], [/^(\d+) MMR, (.+)$/, function(m) { return m[1] + ' MMR, ' + t(m[2]); }], [/^(\d+) MMR \((.+)\)$/, function(m) { return m[1] + ' MMR (' + t(m[2]) + ')'; }],
     [/^Close the registration and draw the first matches\? (\d+) players take part\.$/, '참가 신청을 마감하고 첫 경기를 추첨할까요? 선수 $1명이 참가합니다.'], [/^The draw needs at least (\d+) confirmed players\.$/, '추첨하려면 승인된 선수가 최소 $1명 필요합니다.'],
