@@ -6,7 +6,7 @@
   try { lang = localStorage.getItem(STORE) || (/^ko\b/i.test(navigator.language) ? 'ko' : 'en'); } catch (e) {}
   if (lang !== 'ko') lang = 'en';
 
-  var OWN_TEXT = '.dcard-line,.dcard-title,.rank-name,.pcard-text>strong,.set-side,.match-note,#art-modal-body,#art-modal-title,#m-bio-text,#m-name,#m-name-back,textarea,script,style,iframe,.league-row input,#pick';
+  var OWN_TEXT = '.dcard-line,.dcard-title,.rank-name,.pcard-text>strong,.set-side,.match-note,#art-modal-body,#art-modal-title,#m-bio-text,#m-name,#m-name-back,.live-name,textarea,script,style,iframe,.league-row input,#pick';
   var MONTHS = {}, DAYS = { Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토', Sun: '일' };
   ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].forEach(function(name, i) { MONTHS[name] = MONTHS[name.slice(0, 3)] = i + 1; });
   MONTHS.Sept = 9;
@@ -36,7 +36,7 @@
     [/^([A-Z][a-z]{2}), ([A-Z][a-z]{2,8}) (\d{1,2})$/, function(m) { return DAYS[m[1]] && MONTHS[m[2]] && MONTHS[m[2]] + '월 ' + m[3] + '일 (' + DAYS[m[1]] + ')'; }],
     [/^([A-Z][a-z]{2,8}) (\d{4})$/, function(m) { return MONTHS[m[1]] && m[2] + '년 ' + MONTHS[m[1]] + '월'; }],
     [/^(\d+) points?$/, '$1점'], [/^(\d+) W (\d+) L$/, '$1승 $2패'], [/^(\d+)(?:st|nd|rd|th)$/, '$1위'],
-    [/^Welcome (.+)$/, '$1님 환영합니다'], [/^by (.+)$/, '작성자 $1'],
+    [/^Hello, (.+)$/, '안녕하세요, $1님'], [/^by (.+)$/, '작성자 $1'],
     [/^(?:BWCL )?[Ss]eason (\d+)$/, function(m) { return (/^BWCL/.test(m[0]) ? 'BWCL ' : '') + '시즌 ' + m[1]; }],
     [/^Division ([A-Z])$/, '디비전 $1'], [/^Promoted to Division ([A-Z])$/, '디비전 $1 승격'],
     [/^White Dragon plays in (.+)\.$/, function(m) { return '화이트 드래곤은 ' + m[1].replace(/Division ([A-Z])/g, '디비전 $1').replace(' and ', '와 ') + '에서 뜁니다.'; }],
@@ -51,6 +51,8 @@
     [/^Edit match: (.+)$/, '경기 수정: $1'], [/^Remove set (\d+)$/, '세트 $1 삭제'], [/^Go to page (\d+)$/, '$1페이지로 이동'], [/^Page (\d+) of (\d+)$/, '$2페이지 중 $1페이지'],
     [/^Remove (.+) from the squad$/, '$1 선수를 스쿼드에서 제거'], [/^Remove (.+) from the clan$/, '$1 님을 클랜에서 제거'],
     [/^Remove (.+) from the clan permanently\?$/, '$1 님을 클랜에서 완전히 제거할까요?'],
+    [/^Write to (.+) on Discord$/, '$1 님에게 디스코드로 연락'],
+    [/^Watch (.+) live on (.+)$/, '$2에서 $1 님의 방송 보기'],
     [/^Please fill in “(.+)”\.$/, function(m) { return '“' + t(m[1]) + '” 항목을 입력해 주세요.'; }], [/^Please check “(.+)”\.$/, function(m) { return '“' + t(m[1]) + '” 항목을 확인해 주세요.'; }],
     [/^(\d+) image\(s\) pasted and attached successfully!$/, '이미지 $1장을 붙여 넣었습니다.'], [/^Open the (.+) channel of (.+)$/, '$2의 $1 채널 열기'], [/^Enlarge the picture of (.+)$/, '$1 사진 크게 보기'], [/^Member for (.+)$/, '$1의 멤버'], [/^Role for (.+)$/, '$1의 권한'], [/^Application status for (.+)$/, '$1 신청 상태'],
     [/^(.+) was added\.$/, '$1 님을 추가했습니다.'], [/^(.+) was removed\.$/, '$1 님을 제거했습니다.'], [/^Player added to (WD-[ABC])\.$/, '$1에 선수를 추가했습니다.'],

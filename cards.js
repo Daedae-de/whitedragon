@@ -14,7 +14,7 @@ function wdNode(tag, className, text) {
 }
 // Stream link of a member. Only known platforms are accepted and shown.
 // Platform symbols: Simple Icons (simpleicons.org, CC0). SOOP and CHZZK are not
-// part of it and use the general stream symbol.
+// part of it and use the usual link symbol.
 var WD_STREAMS = [
   { name: 'Twitch', host: /^(?:www\.|m\.)?twitch\.tv$/, color: '#9146FF', icon: 'M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z' },
   { name: 'YouTube', host: /^(?:(?:www\.|m\.)?youtube\.com|youtu\.be)$/, color: '#FF0000', icon: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z' },
@@ -34,7 +34,7 @@ function wdStream(value) {
   if (!platform || url.port || url.username || url.pathname.length < 2) return null;
   return { name: platform.name, color: platform.color, ink: platform.ink || '#FFFFFF', icon: platform.icon, url: 'https://' + url.hostname + url.pathname + (platform.name === 'YouTube' ? url.search : '') };
 }
-function wdStreamLink(member, className, text) {
+function wdStreamLink(member, className) {
   var stream = wdStream(member.stream);
   if (!stream) return null;
   var link = wdNode('a', className);
@@ -43,8 +43,7 @@ function wdStreamLink(member, className, text) {
   link.title = stream.name;
   link.setAttribute('aria-label', 'Open the ' + stream.name + ' channel of ' + wdCardName(member));
   link.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true">' + (stream.icon ? '<path d="' + stream.icon + '"/>'
-    : '<path d="M9.5 8v8l6.5-4z"/><path class="wave" d="M6 5a9.6 9.6 0 0 0 0 14M18 5a9.6 9.6 0 0 1 0 14"/>') + '</svg></i>';
-  if (text) link.appendChild(wdNode('span', '', stream.name));
+    : '<path class="chain" d="M10 13.500a4.500 4.500 0 0 0 6.700.500l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.600 1.600M14 10.500a4.500 4.500 0 0 0-6.700-.500l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.600-1.600"/>') + '</svg></i>';
   return link;
 }
 function wdCard(member, options) {
@@ -88,6 +87,9 @@ function wdCard(member, options) {
   open.append(art, text); card.appendChild(open);
   var stream = wdStreamLink(member, 'pcard-stream');
   if (stream) { card.classList.add('has-stream'); card.appendChild(stream); }
+  if (member.id) card.dataset.member = member.id;
+  var live = window.wdLiveMark && wdLiveMark(member);
+  if (live) card.appendChild(live);
   if (options.onRemove) {
     var remove = wdNode('button', 'pcard-remove', '✕');
     remove.type = 'button'; remove.setAttribute('aria-label', 'Remove ' + name + ' from the ' + (options.removeFrom || 'squad'));
@@ -102,7 +104,10 @@ var wdFan = { cards: [], at: 0, goal: 0, raf: 0, last: 0, drag: null };
 function wdRenderFan(ranking) {
   var fan = document.getElementById('hero-fan');
   if (!fan) return;
-  var key = ranking.map(function(entry) { return [entry.member.id, entry.points, entry.member.avatar, entry.member.race, entry.member.name, entry.member.stream].join('|'); }).join(';');
+  // Whoever is live comes first, next to the clan card.
+  var isLive = window.wdIsLive || function() { return false; };
+  ranking = ranking.filter(function(entry) { return isLive(entry.member); }).concat(ranking.filter(function(entry) { return !isLive(entry.member); }));
+  var key = ranking.map(function(entry) { return [entry.member.id, entry.points, entry.member.avatar, entry.member.race, entry.member.name, entry.member.stream, isLive(entry.member)].join('|'); }).join(';');
   if (fan.dataset.key === key) return;
   fan.dataset.key = key;
   // Best players sit next to the clan card: 2nd, 4th, ... to the right, 1st, 3rd, ... to the left.
@@ -142,6 +147,8 @@ function wdFanDraw() {
     card.style.opacity = far > 2 ? 3 - far : 1;
     card.style.zIndex = 50 - Math.round(far * 10);
     card.style.transform = 'translate(' + (side * v[0] / 100 * width).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (side * v[3]).toFixed(2) + 'deg) scale(' + v[2].toFixed(3) + ')';
+    card.classList.toggle('is-right', off >= .5);
+    card.classList.toggle('is-left', off <= -.5);
     var middle = far < .5, face = card.querySelector('button');
     card.setAttribute('aria-hidden', String(!middle));
     if (face) face.tabIndex = middle ? 0 : -1;
@@ -284,9 +291,13 @@ function wdRenderProfile(member) {
 
   var art = wdCard(member, { line: '', still: true }).querySelector('.pcard-art');
   document.getElementById('m-art').replaceChildren(art);
+  var live = window.wdLiveMark && wdLiveMark(member), old = card.querySelector(':scope>.pcard-live');
+  card.dataset.member = member.id;
+  if (old) old.remove();
+  if (live) card.appendChild(live);
   document.getElementById('m-name').textContent = document.getElementById('m-name-back').textContent = wdCardName(member);
   document.getElementById('m-rank').innerHTML = getWDRankMarkHtml(member.rank) + '<span>' + rank + '</span>';
-  var stream = wdStreamLink(member, 'stream-link', true);
+  var stream = wdStreamLink(member, 'stream-link');
   if (stream) document.getElementById('m-rank').appendChild(stream);
 
   var facts = document.getElementById('m-facts');

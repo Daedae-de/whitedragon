@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter19">
+<link rel="stylesheet" href="styles.css?v=winter20">
   <script>try{if(localStorage.getItem("wd_night")==="1")document.documentElement.setAttribute("data-night","")}catch(e){}</script>
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
@@ -73,13 +73,15 @@
     <div class="hero-copy">
       <h1>White<br>Dragon</h1>
       <p class="hero-lead">Three races, three squads, one clan. We play StarCraft: Remastered on US West, in the channel Op White-Dragon.</p>
-      <button type="button" class="wd-cta" id="clan-apply-open">Apply to join</button>
+      <button type="button" class="wd-cta" id="clan-apply-open">How to join us?</button>
+      <div class="live-now" role="region" aria-label="Live now" hidden></div>
     </div>
     <div class="fan-box" role="group" aria-label="Clan members">
       <div class="fan" id="hero-fan"></div>
       <div class="fan-nav"><button type="button" id="fan-prev" aria-label="Previous member"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span>Drag to see all members</span><button type="button" id="fan-next" aria-label="Next member"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     </div>
   </section>
+  <div class="live-now live-band" role="region" aria-label="Live now" hidden></div>
   </div>
 
   <!-- ==================== 1. OVERVIEW TAB ==================== -->
@@ -104,9 +106,9 @@
       </section>
       <section aria-labelledby="ov-cal-h">
         <div class="ov-head"><h2 id="ov-cal-h">Calendar</h2><p class="hero-clocks" aria-label="Current time in Germany and US Eastern"><span><span id="banner-zone-cet">CET</span> <strong id="clock-berlin">--:--:--</strong></span><span><span id="banner-zone-est">EST</span> <strong id="clock-et">--:--:--</strong></span></p></div>
-        <div class="wd-calendar" id="wd-calendar"><div class="wd-cal-board"><div class="wd-cal-nav"><button type="button" onclick="shiftClanCalendar(-1)" aria-label="Previous month">‹</button><strong id="wd-cal-title">Calendar</strong><button type="button" onclick="shiftClanCalendar(1)" aria-label="Next month">›</button></div>
+        <div class="wd-calendar" id="wd-calendar"><div class="wd-cal-board"><div class="wd-cal-nav"><button type="button" onclick="shiftClanCalendar(-1)" aria-label="Previous month">‹</button><strong id="wd-cal-title">Calendar</strong><button type="button" onclick="shiftClanCalendar(1)" aria-label="Next month">›</button><button type="button" id="wd-cal-today" onclick="shiftClanCalendar(0)" hidden>Today</button></div>
           <div class="wd-cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-          <div class="wd-cal-grid" id="wd-cal-grid"></div><div id="wd-mobile-agenda" hidden></div>
+          <div class="wd-cal-grid" id="wd-cal-grid"></div><p class="cal-key"><span class="is-win">Win</span><span class="is-loss">Loss</span><span class="is-open">Match</span><span class="is-clan">Event</span></p>
         </div></div>
         <div class="winter-agenda"><h3 id="winter-agenda-title">Upcoming events</h3><div id="winter-agenda-list"></div></div>
       </section>
@@ -125,7 +127,7 @@
     <!-- Squad Selection Tabs -->
     <div class="squad-filter-bar">
       <button onclick="filterSquadView('WD-A')" id="btn-squad-WDA" class="nav-tab-btn active"><img class="squad-mark" src="squad-wd-a.png" alt="">WD-A</button>
-      <button onclick="filterSquadView('WD-B')" id="btn-squad-WDB" class="nav-tab-btn"><img class="squad-mark" src="squad-wd-b.png" alt="">WD-B Babydragons</button>
+      <button onclick="filterSquadView('WD-B')" id="btn-squad-WDB" class="nav-tab-btn"><img class="squad-mark" src="squad-wd-b.png" alt="">WD-B</button>
       <button onclick="filterSquadView('WD-C')" id="btn-squad-WDC" class="nav-tab-btn"><img class="squad-mark" src="squad-wd-c.png" alt="">WD-C</button>
       <button onclick="filterSquadView('ALL')" id="btn-squad-ALL" class="nav-tab-btn">All squads</button>
     </div>
@@ -1136,7 +1138,7 @@
             <textarea id="edit-bio-text" rows="2" placeholder="Favourite matchups, hotkeys, anything you like" style="width:100%; background:var(--card); border:1px solid var(--border-color); color:var(--ink); padding:8px 10px; border-radius:4px; font-size:0.85rem; resize:vertical;"></textarea>
           </div>
 
-          <div class="edit-stream"><label for="edit-stream">Stream link</label><input type="text" inputmode="url" id="edit-stream" maxlength="200" autocomplete="off" placeholder="https://www.twitch.tv/" aria-describedby="edit-stream-hint"><p id="edit-stream-hint">Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel.</p></div>
+          <div class="edit-stream"><label for="edit-stream">Stream link</label><input type="text" inputmode="url" id="edit-stream" maxlength="200" autocomplete="off" placeholder="https://www.twitch.tv/" aria-describedby="edit-stream-hint"><p id="edit-stream-hint">Twitch, YouTube, SOOP, CHZZK, Kick or TikTok. Your card then shows a symbol that opens your channel. On Twitch and Kick it also shows when you are live.</p></div>
 
           <!-- ADMIN-ONLY HIERARCHY & STATUS FIELDS -->
           <div id="admin-hierarchy-fields" style="display:none; background:rgba(245,158,11,0.08); border:1px dashed #8c620a; border-radius:6px; padding:10px; margin-bottom:12px;">
@@ -1333,7 +1335,7 @@
             <p>The White Dragon clan runs this website as a hobby. We show no ads and sell nothing. For all privacy questions write to Death~Orb or RobFATKraft on Discord.</p>
 
             <h3>When you open the website</h3>
-            <p>The pages come from GitHub Pages. The clan data and the login come from Google Firebase. Both services receive technical data such as your IP address, your browser and the time, because a website cannot be delivered without it. Some pictures, for example league logos in the footer or pictures in posts, are loaded from other websites, which then receive the same technical data.</p>
+            <p>The pages come from GitHub Pages. The clan data and the login come from Google Firebase. Both services receive technical data such as your IP address, your browser and the time, because a website cannot be delivered without it. Some pictures, for example league logos in the footer or pictures in posts, are loaded from other websites, which then receive the same technical data. To show who is live, your browser also asks Twitch and Kick about the channels of our members.</p>
 
             <h3>Visitor counter</h3>
             <p>To count visitors, Firebase gives your browser a random ID. We store this ID with the date of your visit. It contains no name and no e-mail address, and we do not follow which pages you open.</p>
@@ -1439,18 +1441,21 @@
       </div>
       <div id="wd-cal-modal-list"></div>
       <div class="wd-cal-staff">
+        <button type="button" class="winter-primary" id="wd-event-add" onclick="resetClanEventForm(); wdShowEventForm(true)" hidden>Add match or event</button>
         <form id="wd-cal-event-form" class="wd-form admin-fields" onsubmit="saveClanEvent(event)">
-          <h4 id="wd-event-kicker">New event</h4>
+          <h4 id="wd-event-kicker">Add to the calendar</h4>
           <div class="wd-fields">
-            <div class="is-full"><label for="wd-event-title">Title</label><input id="wd-event-title" required autocomplete="off" placeholder="e.g. In-house night"></div>
-            <div class="is-wide"><label for="wd-event-kind">Type</label><select id="wd-event-kind"><option value="League">League</option><option value="Practice">Clan war or practice</option><option value="Event">Event</option></select></div>
+            <div class="is-wide"><label for="wd-event-kind">Type</label><select id="wd-event-kind" onchange="wdEventTypeChanged()"><option value="Clan League">Clan League match</option><option value="Clan Match">Clan match</option><option value="Practice">Practice</option><option value="Event">Event</option><option value="League">League</option></select></div>
+            <div class="is-wide" data-for="match"><label for="wd-event-squad">Our squad</label><select id="wd-event-squad"><option value="">No squad</option><option value="WD-A">WD-A</option><option value="WD-B">WD-B</option><option value="WD-C">WD-C</option></select></div>
+            <div class="is-full" data-for="match"><label for="wd-event-opponent">Opponent</label><input id="wd-event-opponent" list="wd-event-opponents" autocomplete="off" placeholder="e.g. dB)-3"><datalist id="wd-event-opponents"></datalist></div>
+            <div class="is-full" data-for="event"><label for="wd-event-title">Title</label><input id="wd-event-title" autocomplete="off" placeholder="e.g. In-house night"></div>
             <div class="is-wide"><label for="wd-event-date">Date</label><input id="wd-event-date" type="date" required onchange="updateDualTimePreview()"></div>
-            <div class="is-wide"><label for="wd-event-time">Time (optional)</label><input id="wd-event-time" type="time" oninput="updateDualTimePreview()"></div>
-            <div class="is-wide"><label for="wd-event-tz">Time zone</label><select id="wd-event-tz" onchange="updateDualTimePreview()"><option value="CET">CET</option><option value="EST">EST</option></select></div>
-            <div class="is-full" id="wd-time-preview" style="display:none"><p class="wd-form-hint">Converted: <span id="wd-time-preview-text"></span></p></div>
+            <div><label for="wd-event-time">Time (optional)</label><input id="wd-event-time" type="time" oninput="updateDualTimePreview()"></div>
+            <div><label for="wd-event-tz">Time zone</label><select id="wd-event-tz" onchange="updateDualTimePreview()"><option value="CET">CET</option><option value="EST">EST</option></select></div>
+            <div class="is-full" id="wd-time-preview" hidden><p class="wd-form-hint" id="wd-time-preview-text" role="status"></p></div>
             <div class="is-full"><label for="wd-event-note">Note (optional)</label><textarea id="wd-event-note" rows="2"></textarea></div>
           </div>
-          <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wd-event-save">Add event</button><button type="button" class="league-button" id="wd-event-cancel" style="display:none" onclick="resetClanEventForm()">Cancel</button><button type="button" class="league-button is-danger" id="wd-event-delete" style="display:none" onclick="deleteClanEvent(editingEventId)">Remove</button></div>
+          <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wd-event-save">Add match</button><button type="button" class="league-button" onclick="wdCancelEventForm()">Cancel</button></div>
         </form>
       </div>
     </div>
@@ -1458,21 +1463,40 @@
 
 <section id="tab-apply" class="section-wrap">
   <div class="section-head"><div><h2>Join White Dragon</h2><div class="section-subtitle">Tell us about your StarCraft experience. Clan admins will review your application.</div></div></div>
-  <div class="wd-application-layout">
-    <form id="wd-application-form" class="wd-application-card">
-      <label for="application-name">Player name <span aria-hidden="true">*</span></label><input id="application-name" name="playerName" required maxlength="80" autocomplete="nickname">
-      <label for="application-country">Country of residence <span aria-hidden="true">*</span></label><input id="application-country" name="country" required maxlength="80" autocomplete="country-name" placeholder="e.g. Germany" aria-describedby="application-country-help"><p id="application-country-help" class="application-help">Which country do you live in? Country only — no city or address needed.</p><label for="application-race">Preferred race <span aria-hidden="true">*</span></label><select id="application-race" name="race" required><option value="">Choose your race</option><option>Terran</option><option>Zerg</option><option>Protoss</option><option>Random</option></select>
-      <label for="application-mmr">Current MMR <span aria-hidden="true">*</span></label><input id="application-mmr" name="mmr" type="number" required min="0" max="10000" step="1" inputmode="numeric" aria-describedby="application-mmr-help"><p id="application-mmr-help" class="application-help">Enter your current StarCraft ladder MMR.</p><label for="application-discord">Discord username or ID <span aria-hidden="true">*</span></label><input id="application-discord" name="discord" required maxlength="100" placeholder="Your Discord username or numeric user ID" autocomplete="off">
-      <label for="application-bnet">Battle.net ID <span class="application-optional">optional</span></label><input id="application-bnet" name="battleNet" maxlength="100" placeholder="Your player name or BattleTag" autocomplete="off">
-      <label for="application-shieldbattery">ShieldBattery ID <span class="application-optional">optional</span></label><input id="application-shieldbattery" name="shieldBattery" maxlength="100" placeholder="Your ShieldBattery player name or ID" autocomplete="off">
-      <label for="application-comment">Comment <span class="application-optional">optional</span></label><textarea id="application-comment" name="comment" maxlength="2000" rows="5" placeholder="Your experience, availability, or a short introduction"></textarea>
-      <div class="application-honeypot" aria-hidden="true"><label for="application-website">Leave this field empty</label><input id="application-website" name="website" tabindex="-1" autocomplete="off"></div>
-      <label class="application-consent"><input id="application-consent" type="checkbox" required> <span>I agree that White Dragon admins may use these details to review my application and contact me about joining.</span></label>
-      <p class="application-help">Only clan admins and the webmaster can read your application. Please use gaming IDs; do not include passwords, your address, or other sensitive information.</p>
-      <p id="application-message" role="status" aria-live="polite"></p><button type="submit" class="winter-primary" id="application-submit">Send application</button><p class="apply-privacy">How we use your data: <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p>
-    </form>
-    <aside class="wd-application-card application-aside"><div id="apply-card"></div><h3>White Dragon Clan</h3><p>StarCraft: Remastered · US West</p><p>Battle.net channel<br><strong>Op White-Dragon</strong></p><a class="wd-contact-action" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel</a><button type="button" class="wd-contact-action" onclick="document.getElementById('clan-apply-dialog').showModal()">View clan contacts</button><p>After submitting, an admin can contact you on Discord. This form does not register a website account.</p><button type="button" class="last-match-details" onclick="switchTab('overview')">← Back to overview</button></aside>
+  <form id="wd-application-form" class="admin-card wd-form">
+    <div class="admin-card-in">
+      <div class="admin-preview"><div id="apply-card" aria-hidden="true"></div></div>
+      <div>
+        <h3>Your player card</h3>
+        <div class="wd-fields">
+          <div class="is-wide"><label for="application-name">Player name <span aria-hidden="true">*</span></label><input id="application-name" name="playerName" required maxlength="80" autocomplete="nickname" placeholder="e.g. ShadowDragon"></div>
+          <div><label for="application-race">Preferred race <span aria-hidden="true">*</span></label><select id="application-race" name="race" required><option value="">Choose your race</option><option>Terran</option><option>Zerg</option><option>Protoss</option><option>Random</option></select></div>
+          <div><label for="application-mmr">Current MMR <span aria-hidden="true">*</span></label><input id="application-mmr" name="mmr" type="number" required min="0" max="10000" step="1" inputmode="numeric" placeholder="e.g. 1850" aria-describedby="application-mmr-help"><p class="wd-form-hint" id="application-mmr-help">Your ladder MMR.</p></div>
+          <div class="is-wide"><label for="application-country">Country of residence <span aria-hidden="true">*</span></label><input id="application-country" name="country" required maxlength="80" autocomplete="country-name" placeholder="e.g. Germany" aria-describedby="application-country-help"><p id="application-country-help" class="wd-form-hint">Country only, no city or address.</p></div>
+          <div class="is-wide"><label for="application-discord">Discord username or ID <span aria-hidden="true">*</span></label><input id="application-discord" name="discord" required maxlength="100" placeholder="Your Discord username or numeric user ID" autocomplete="off"></div>
+        </div>
+        <h4>More about you</h4>
+        <div class="wd-fields">
+          <div class="is-wide"><label for="application-bnet">Battle.net ID <span class="application-optional">optional</span></label><input id="application-bnet" name="battleNet" maxlength="100" placeholder="Your player name or BattleTag" autocomplete="off"></div>
+          <div class="is-wide"><label for="application-shieldbattery">ShieldBattery ID <span class="application-optional">optional</span></label><input id="application-shieldbattery" name="shieldBattery" maxlength="100" placeholder="Your ShieldBattery player name or ID" autocomplete="off"></div>
+          <div class="is-full"><label for="application-comment">Comment <span class="application-optional">optional</span></label><textarea id="application-comment" name="comment" maxlength="2000" rows="4" placeholder="Your experience, availability, or a short introduction"></textarea></div>
+        </div>
+        <div class="application-honeypot" aria-hidden="true"><label for="application-website">Leave this field empty</label><input id="application-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="application-consent"><input id="application-consent" type="checkbox" required> <span>I agree that White Dragon admins may use these details to review my application and contact me about joining.</span></label>
+        <p class="wd-form-hint">Only clan admins and the webmaster can read your application. Please use gaming IDs; do not include passwords, your address, or other sensitive information.</p>
+        <p id="application-message" role="status" aria-live="polite"></p>
+        <div class="wd-form-actions"><button type="submit" class="winter-primary" id="application-submit">Send application</button></div>
+        <p class="apply-privacy">How we use your data: <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p>
+      </div>
+    </div>
+  </form>
+  <h3 class="apply-meet">Meet the clan</h3>
+  <div class="deck about-deck apply-deck">
+    <div class="pcard dcard is-open"><div class="pcard-face"><span class="match-art"><svg class="is-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.94 8.296C15.9 6.892 11.534 6 7.426 6.332c.206-1.36.714-2.308 1.548-2.508 1.148-.275 2.4.48 3.594 1.854.782.102 1.71.28 2.355.429C12.747 2.013 9.828-.282 7.607.565c-1.688.644-2.553 2.97-2.448 6.094-2.2.468-3.915 1.3-5.013 2.495-.056.065-.181.227-.137.305.034.058.146-.008.194-.04 1.274-.89 2.904-1.373 5.027-1.676.303 3.333 1.713 7.56 4.055 10.952-1.28.502-2.356.536-2.946-.087-.812-.856-.784-2.318-.19-4.04a26.764 26.764 0 0 1-.807-2.254c-2.459 3.934-2.986 7.61-1.143 9.11 1.402 1.14 3.847.725 6.502-.926 1.505 1.672 3.083 2.74 4.667 3.094.084.015.287.043.332-.034.034-.06-.08-.124-.131-.149-1.408-.657-2.64-1.828-3.964-3.515 2.735-1.929 5.691-5.263 7.457-8.988 1.076.86 1.64 1.773 1.398 2.595-.336 1.131-1.615 1.84-3.403 2.185a27.697 27.697 0 0 1-1.548 1.826c4.634.16 8.08-1.22 8.458-3.565.286-1.786-1.295-3.696-4.053-5.17.696-2.139.832-4.04.346-5.588-.029-.08-.106-.27-.196-.27-.068 0-.067.13-.063.187.135 1.547-.263 3.2-1.062 5.19zm-8.533 9.869c-1.96-3.145-3.09-6.849-3.082-10.594 3.702-.124 7.474.748 10.714 2.627-1.743 3.269-4.385 6.1-7.633 7.966h.001z"/></svg></span><span class="mcard-text"><strong class="dcard-title">Battle.net channel</strong><span class="dcard-line is-full"><b>Op White-Dragon</b></span><span class="dcard-line is-full">StarCraft: Remastered · US West</span></span></div></div>
+    <div class="pcard dcard is-blue"><div class="pcard-face"><span class="match-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.5 3v5.6c0 4.7-3.1 8-7.5 9.8-4.4-1.800-7.500-5.100-7.500-9.800V5.800z"/><path d="M12.800 7.500l-3.300 5h4.500l-2.300 4"/></svg></span><span class="mcard-text"><strong class="dcard-title">ShieldBattery</strong><span class="dcard-line is-full">Chat with us in the White-Dragon channel.</span></span><span class="dcard-actions"><a class="wd-contact-action" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel<svg class="link-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></span></div></div>
+    <div class="pcard dcard is-violet"><div class="pcard-face"><span class="match-art"><svg class="is-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></span><span class="mcard-text"><strong class="dcard-title">Discord</strong><span class="dcard-line is-full">After you apply, an admin can contact you there. You can also write to us first.</span></span><span class="dcard-actions"><button type="button" class="wd-contact-action" onclick="wdShowContacts()">View clan contacts</button></span></div></div>
   </div>
+  <p class="wd-form-hint">This form does not register a website account.</p>
 </section>
 
   <footer>
@@ -5858,8 +5882,7 @@ function renderLatestTransmission(articles) {
 
     function calendarCategoryLabel(item) {
       var type = calendarEntryType(item);
-      return type === 'league' ? 'CLAN LEAGUE' : type === 'practice' ? 'CW' :
-             type === 'pending' ? 'PENDING' : type === 'event' ? 'EVENT' : 'MATCH';
+      return type === 'league' ? 'Clan League' : type === 'practice' ? (item.kind === 'match' ? 'Clan match' : 'Practice') : item.kind === 'match' ? 'Match' : 'Event';
     }
 
     function calendarItems() {
@@ -5875,19 +5898,14 @@ function renderLatestTransmission(articles) {
           matchCategory: match.category || '',
           league: matchType === 'league',
           result: match.resultType || 'UPCOMING',
+          squad: wdMatchSquad(match),
           title: calendarMatchTitle(match.title, matchType, wdMatchSquad(match)),
-          detail: (match.category || 'Match') + ' · ' + (match.score || match.resultType || '') + (wdMatchTimeText(match) ? ' · ' + wdMatchTimeText(match) : ''),
           matchId: match.id
         });
       });
       clanEvents.forEach(function(eventItem) {
         var date = parseClanDate(eventItem.date);
         if (!date) return;
-        var timeDisplay = '';
-        if (eventItem.time) {
-          var dual = getDualTimeStrings(eventItem.date, eventItem.time, eventItem.tz || 'CET');
-          timeDisplay = dual ? ' · ' + dual.combined : ' · ' + eventItem.time;
-        }
         var title = String(eventItem.title || 'Event').trim();
         var eventType = calendarMatchType(eventItem.kind);
         if (String(eventItem.kind).toLowerCase() === 'league') eventType = 'league';
@@ -5898,9 +5916,8 @@ function renderLatestTransmission(articles) {
           return item.kind === 'match' && item.key === calendarDateKey(date) &&
             calendarEntryType(item) === eventType;
         });
-        if (/^(?:CW|Clan Match)$/i.test(title) && eventType === 'practice' && sameDayMatches.length === 1) {
+        if (sameDayMatches.length === 1 && (/^(?:CW|Clan Match)$/i.test(title) && eventType === 'practice' || calendarMatchTitle(title, eventType, sameDayMatches[0].squad) === sameDayMatches[0].title)) {
           sameDayMatches[0].eventId = eventItem.id;
-          sameDayMatches[0].detail += timeDisplay + (eventItem.note ? ' · ' + eventItem.note : '');
           return;
         }
         items.push({
@@ -5911,129 +5928,10 @@ function renderLatestTransmission(articles) {
           status: eventItem.status || eventItem.resultType || '',
           league: eventType === 'league',
           title: calendarMatchTitle(title, eventType),
-          detail: (eventItem.kind || 'Event') + timeDisplay + (eventItem.note ? ' · ' + eventItem.note : ''),
           eventId: eventItem.id
         });
       });
       return items;
-    }
-
-    function shiftClanCalendar(step) {
-      clanCalendarCursor = new Date(clanCalendarCursor.getFullYear(), clanCalendarCursor.getMonth() + step, 1);
-      selectedCalendarKey = calendarDateKey(clanCalendarCursor);
-      renderClanCalendar();
-    }
-
-    function getDualTimeStrings(dateStr, timeStr, tzPref) {
-      if (!timeStr) return null;
-      var parts = timeStr.split(':');
-      var h = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
-      if (isNaN(h) || isNaN(m)) return null;
-
-      var dParts = (dateStr && dateStr.split('-').length === 3) ? dateStr.split('-') : ['2026', '11', '08'];
-      var y = parseInt(dParts[0], 10);
-      var mo = parseInt(dParts[1], 10) - 1;
-      var d = parseInt(dParts[2], 10);
-
-      var sourceTz = (tzPref === 'EST' || tzPref === 'ET') ? 'America/New_York' : 'Europe/Berlin';
-      var targetTz = (tzPref === 'EST' || tzPref === 'ET') ? 'Europe/Berlin' : 'America/New_York';
-      // Labels are derived after conversion so DST changes show EDT/CEST correctly.
-      var sourceLabel = '';
-      var targetLabel = '';
-
-      var guess = Date.UTC(y, mo, d, h, m, 0);
-      for (var i = 0; i < 3; i++) {
-        var invDate = new Date(guess);
-        var sHour = parseInt(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: sourceTz }).format(invDate), 10);
-        var sMin = parseInt(new Intl.DateTimeFormat('en-US', { minute: 'numeric', timeZone: sourceTz }).format(invDate), 10);
-        if (sHour === 24) sHour = 0;
-        var diff = (h * 60 + m) - (sHour * 60 + sMin);
-        if (diff > 720) diff -= 1440;
-        if (diff < -720) diff += 1440;
-        if (diff === 0) break;
-        guess += diff * 60000;
-      }
-
-      function wdTimeZoneAbbr(zone, instant) {
-        // Explicit numeric UTC offset avoids browser-specific 'GMT+1' timezone labels.
-        var parts = new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(instant);
-        var raw = (parts.find(function(p) { return p.type === 'timeZoneName'; }) || {}).value || '';
-        var number = /GMT([+-]\d{1,2})/.exec(raw);
-        var offset = number ? Number(number[1]) : 0;
-        return zone === 'Europe/Berlin' ? (offset === 2 ? 'CEST' : 'CET') : (offset === -4 ? 'EDT' : 'EST');
-      }
-      var convertedInstant = new Date(guess);
-      sourceLabel = wdTimeZoneAbbr(sourceTz, convertedInstant);
-      targetLabel = wdTimeZoneAbbr(targetTz, convertedInstant);
-      var targetFormatted = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: targetTz }).format(convertedInstant);
-      var sourceFormatted = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
-      var convertedDateParts = new Intl.DateTimeFormat('en-CA', { timeZone: targetTz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(convertedInstant);
-      var convertedY = convertedDateParts.find(function(p) { return p.type === 'year'; }).value;
-      var convertedM = convertedDateParts.find(function(p) { return p.type === 'month'; }).value;
-      var convertedD = convertedDateParts.find(function(p) { return p.type === 'day'; }).value;
-      var sourceDayKey = new Date(Date.UTC(y, mo, d)).getTime();
-      var targetDayKey = new Date(Date.UTC(Number(convertedY), Number(convertedM) - 1, Number(convertedD))).getTime();
-      var dayShift = Math.round((targetDayKey - sourceDayKey) / 86400000);
-      var dayLabel = dayShift === 0 ? '' : (dayShift > 0 ? ' (+' + dayShift + ' day)' : ' (' + dayShift + ' day)');
-
-      return {
-        source: sourceFormatted + ' ' + sourceLabel,
-        target: targetFormatted + ' ' + targetLabel + dayLabel,
-        combined: sourceFormatted + ' ' + sourceLabel + ' / ' + targetFormatted + ' ' + targetLabel + dayLabel
-      };
-    }
-
-    function updateDualTimePreview() {
-      var dateStr = document.getElementById('wd-event-date').value;
-      var timeStr = document.getElementById('wd-event-time').value;
-      var tzPref = document.getElementById('wd-event-tz') ? document.getElementById('wd-event-tz').value : 'CET';
-      var previewBox = document.getElementById('wd-time-preview');
-      var previewText = document.getElementById('wd-time-preview-text');
-
-      if (!timeStr) {
-        if (previewBox) previewBox.style.display = 'none';
-        return;
-      }
-      var res = getDualTimeStrings(dateStr, timeStr, tzPref);
-      if (res && previewBox && previewText) {
-        previewText.textContent = res.target + ' (' + res.source + ' selected)';
-        previewBox.style.display = 'block';
-      }
-    }
-
-    function selectClanCalendarDay(key) {
-      selectedCalendarKey = key;
-      resetClanEventForm();
-      var dateInput = document.getElementById('wd-event-date');
-      if (dateInput) dateInput.value = key;
-      var modal = document.getElementById('wd-cal-modal');
-      if (modal) modal.style.display = 'flex';
-      renderClanCalendar();
-      renderCalendarModal();
-    }
-
-    function closeCalendarModal() {
-      var modal = document.getElementById('wd-cal-modal');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function openCalendarMatch(matchId) {
-      closeCalendarModal();
-      var match = getMatchesList().find(function(record) { return String(record.id) === String(matchId); });
-      var key = match && isWdStarLeagueMatch(match) ? 'wdsl' : 'matches';
-      if (key === 'matches') filterMatchCategory('All');
-      var index = wdVisibleMatchRecords(key).findIndex(function(record) { return String(record.id) === String(matchId); });
-      if (index >= 0) {
-        wdListPage[key] = Math.floor(index / wdPageSize(key)) + 1;
-        renderMatches();
-      }
-      switchTab(key);
-      setTimeout(function() {
-        var card = document.getElementById('match-card-' + matchId);
-        if (card) card.scrollIntoView({ block: 'center' });
-        wdOpenMatch(matchId);
-      }, 80);
     }
 
     var wdRsvpLabels = { going: 'Going', maybe: 'Maybe', declined: 'Decline' };
@@ -6252,100 +6150,6 @@ function renderLatestTransmission(articles) {
       });
     }
 
-    function renderCalendarModal() {
-      var list = document.getElementById('wd-cal-modal-list');
-      var heading = document.getElementById('wd-cal-modal-title');
-      if (!list || !heading || !selectedCalendarKey) return;
-      var parts = selectedCalendarKey.split('-');
-      var shown = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      heading.textContent = shown.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-      var dayItems = calendarItems().filter(function(item) { return item.key === selectedCalendarKey; });
-      list.innerHTML = dayItems.length ? '' : '<p style="color:var(--text-muted); font-size:0.85rem;">Nothing scheduled.</p>';
-      var viewer = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) || currentUser;
-
-      dayItems.forEach(function(item) {
-        var wrap = document.createElement('div');
-        wrap.className = 'wd-cal-entry';
-        var row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'wd-cal-row';
-        row.innerHTML = '<span><em class="wd-cal-modal-category">' + escapeMatchHtml(calendarCategoryLabel(item)) + '</em><strong>' + escapeMatchHtml(item.title) + '</strong><small>' + escapeMatchHtml(item.detail) + '</small></span>';
-        if (item.matchId) {
-          row.onclick = function() { openCalendarMatch(item.matchId); };
-        } else if (item.eventId && isStaffUser(viewer)) {
-          row.onclick = function() { fillClanEventForm(item.eventId); };
-        }
-        row.prepend(wdItemThumb(item));
-        wrap.appendChild(row);
-
-        if (item.eventId && isStaffUser(viewer)) {
-          var btnGroup = document.createElement('div');
-          btnGroup.style.display = 'flex';
-          btnGroup.style.gap = '4px';
-
-          var editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'wd-cal-textbtn';
-          editBtn.textContent = 'Edit';
-          editBtn.onclick = function() { fillClanEventForm(item.eventId); };
-          btnGroup.appendChild(editBtn);
-
-          var remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 'wd-cal-textbtn';
-          remove.style.color = 'var(--loss)';
-          remove.style.borderColor = 'var(--loss)';
-          remove.textContent = 'Delete';
-          remove.onclick = function() { deleteClanEvent(item.eventId); };
-          btnGroup.appendChild(remove);
-
-          wrap.appendChild(btnGroup);
-        }
-        var entry = document.createElement('div');
-        entry.className = 'wd-calendar-attendance-entry';
-        entry.appendChild(wrap);
-        list.appendChild(entry);
-        renderCalendarRsvp(item, entry);
-      });
-    }
-
-    function renderClanCalendar() {
-      var grid = document.getElementById('wd-cal-grid');
-      var title = document.getElementById('wd-cal-title');
-      if (!grid || !title || typeof getMatchesList !== 'function') return;
-      if (!selectedCalendarKey) selectedCalendarKey = calendarDateKey(new Date());
-      var year = clanCalendarCursor.getFullYear();
-      var month = clanCalendarCursor.getMonth();
-      title.innerHTML = clanCalendarCursor.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-      var items = calendarItems();
-      var firstWeekday = new Date(year, month, 1).getDay();
-      var lead = (firstWeekday + 6) % 7;
-      var daysInMonth = new Date(year, month + 1, 0).getDate();
-      grid.innerHTML = '';
-      var cells = lead + daysInMonth > 35 ? 42 : lead + daysInMonth > 28 ? 35 : 28;
-      for (var cell = 0; cell < cells; cell++) {
-        var dayNumber = cell - lead + 1;
-        var cellDate = new Date(year, month, dayNumber);
-        var key = calendarDateKey(cellDate);
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'wd-cal-day';
-        if (dayNumber < 1 || dayNumber > daysInMonth) button.classList.add('is-out');
-        if (key === calendarDateKey(new Date())) button.classList.add('is-today');
-        if (key === selectedCalendarKey) button.classList.add('is-selected');
-        var dayEntries = items.filter(function(item) { return item.key === key; });
-        if (dayEntries.length) button.classList.add('has-mark');
-        wdDayCard(button, cellDate, dayEntries);
-        if (dayEntries.length) button.setAttribute('aria-label', key + ': ' + dayEntries.map(function(item) { return item.title; }).join(', '));
-        button.onclick = (function(dateKey) { return function() { selectClanCalendarDay(dateKey); }; })(key);
-        grid.appendChild(button);
-      }
-      renderWDCalendarAgenda(items);
-      if (document.getElementById('wd-cal-modal') && document.getElementById('wd-cal-modal').style.display === 'flex') {
-        renderCalendarModal();
-      }
-    }
-
     // Smartphone-only agenda: clear titles and touch-sized controls, no time until detail opened.
     var wdClanEventsUnsubscribe = null;
     function initClanEventsListener() {
@@ -6362,90 +6166,6 @@ function renderLatestTransmission(articles) {
       }, function(err) {
         wdHealthSet('Events', 'error', err && (err.code || err.message) || 'Listener failed');
         console.warn('Events listener unavailable:', err);
-      });
-    }
-
-    function fillClanEventForm(eventId) {
-      var item = clanEvents.find(function(entry) { return entry.id === eventId; });
-      if (!item) return;
-      editingEventId = eventId;
-      document.getElementById('wd-event-title').value = item.title || '';
-      document.getElementById('wd-event-date').value = item.date || selectedCalendarKey;
-      document.getElementById('wd-event-time').value = item.time || '';
-      if (document.getElementById('wd-event-tz')) {
-        document.getElementById('wd-event-tz').value = item.tz || 'CET';
-      }
-      document.getElementById('wd-event-kind').value = item.kind || 'Event';
-      document.getElementById('wd-event-note').value = item.note || '';
-
-      var kicker = document.getElementById('wd-event-kicker');
-      if (kicker) kicker.textContent = 'Edit event';
-      var saveButton = document.getElementById('wd-event-save');
-      if (saveButton) saveButton.textContent = 'Save changes';
-      var cancelButton = document.getElementById('wd-event-cancel');
-      if (cancelButton) cancelButton.style.display = 'inline-block';
-      var removeButton = document.getElementById('wd-event-delete');
-      if (removeButton) removeButton.style.display = 'inline-block';
-
-      updateDualTimePreview();
-      var form = document.getElementById('wd-cal-event-form');
-      if (form) form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function resetClanEventForm() {
-      editingEventId = '';
-      var form = document.getElementById('wd-cal-event-form');
-      if (form) form.reset();
-      var dateInput = document.getElementById('wd-event-date');
-      if (dateInput && selectedCalendarKey) dateInput.value = selectedCalendarKey;
-      var kicker = document.getElementById('wd-event-kicker');
-      if (kicker) kicker.textContent = 'New event';
-      var saveButton = document.getElementById('wd-event-save');
-      if (saveButton) saveButton.textContent = 'Add event';
-      var cancelButton = document.getElementById('wd-event-cancel');
-      if (cancelButton) cancelButton.style.display = 'none';
-      var removeButton = document.getElementById('wd-event-delete');
-      if (removeButton) removeButton.style.display = 'none';
-      var previewBox = document.getElementById('wd-time-preview');
-      if (previewBox) previewBox.style.display = 'none';
-    }
-
-    function saveClanEvent(submitEvent) {
-      if (submitEvent) submitEvent.preventDefault();
-      var user = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) || currentUser;
-      if (!isStaffUser(user)) {
-        alert('Only the Webmaster or an Admin can add or edit events.');
-        return;
-      }
-      var title = document.getElementById('wd-event-title').value.trim();
-      var date = document.getElementById('wd-event-date').value;
-      var time = document.getElementById('wd-event-time').value;
-      var tz = document.getElementById('wd-event-tz') ? document.getElementById('wd-event-tz').value : 'CET';
-      var kind = document.getElementById('wd-event-kind').value;
-      var note = document.getElementById('wd-event-note').value.trim();
-      if (!title || !date) {
-        alert('Enter a title and a date.');
-        return;
-      }
-      var payload = {
-        title: title,
-        date: date,
-        time: time,
-        tz: tz,
-        kind: kind,
-        note: note,
-        updatedBy: user.email || ''
-      };
-      var collection = firebase.firestore().collection('clan_events');
-      var ref = editingEventId ? collection.doc(editingEventId) : collection.doc();
-      var write = wdCommitAdminChange(ref, editingEventId ? 'update' : 'create', title, function(batch) {
-        batch.set(ref, payload, { merge: true });
-      });
-      write.then(function() {
-        resetClanEventForm();
-        selectClanCalendarDay(date);
-      }).catch(function(err) {
-        alert('Event save failed. Add the clan_events rule in Firestore, then try again. ' + (err && err.message ? err.message : ''));
       });
     }
 
@@ -7119,7 +6839,7 @@ function updateMatchTimePreview(){
 
     // Display alias only. Keep historical Firestore IDs and match references unchanged.
     function wdNormalizePlayerName(value) {
-      return String(value == null ? '' : value).replace(/cheesycake/gi, 'Cheesecake');
+      return String(value == null ? '' : value).replace(/chees[ey]\s?cake/gi, 'Cheesecake');
     }
 
     function getFullClanMembersList() {
@@ -7446,6 +7166,7 @@ function updateMatchTimePreview(){
 
       // 4. MEMBERS TAB
       renderMembersDeck();
+      if (window.wdLiveMembersChanged) wdLiveMembersChanged();
       if (window.wdDrawLeague && !wdBwclEditing) wdDrawLeague();
 
       renderOverviewPointsRanking();
@@ -7676,18 +7397,21 @@ function updateMatchTimePreview(){
 
 <script src="night.js?v=1"></script>
 <script src="mood.js?v=4"></script>
-<script src="cards.js?v=12"></script>
+<script src="cards.js?v=13"></script>
 <script src="notice.js?v=1"></script>
-<script src="account.js?v=1"></script>
-<script src="matches.js?v=2"></script>
-<script src="decks.js?v=7"></script>
-<script src="overview.js?v=5"></script>
-<dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Join White Dragon Clan</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close joining information" autofocus>×</button></div><div class="clan-apply-body"><p>Meet us on Battle.net, join our ShieldBattery channel, or contact a clan representative on Discord.</p><dl class="clan-channel"><dt>Gateway</dt><dd>US West</dd><dt>Channel</dt><dd>Op White-Dragon</dd></dl><a class="wd-contact-action clan-shieldbattery-link" href="https://shieldbattery.net/chat/224/White-Dragon" target="_blank" rel="noopener noreferrer">Open ShieldBattery channel</a><button type="button" class="wd-contact-action" onclick="copyJoinInfo()">Copy joining details</button><div class="clan-discord-contacts" aria-label="Discord recruitment contacts"><span class="clan-contact-label">Contact us on Discord</span><a class="wd-contact-action clan-contact" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer"><span>LunarPop[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer"><span>z'DAwgZ[WD]</span><span aria-hidden="true">↗</span></a><a class="wd-contact-action clan-contact" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer"><span>Cheesecake[WD]</span><span aria-hidden="true">↗</span></a></div></div></dialog>
+<script src="account.js?v=2"></script>
+<script src="live.js?v=1"></script>
+<script src="country.js?v=1"></script>
+<script src="calendar.js?v=1"></script>
+<script src="matches.js?v=3"></script>
+<script src="decks.js?v=8"></script>
+<script src="overview.js?v=6"></script>
+<dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Clan contacts</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close" autofocus>✕</button></div><div class="clan-apply-body"><p>Click a card to write to us on Discord.</p><div class="contact-deck"><a class="contact-card" data-contact="LunarPop" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer">LunarPop</a><a class="contact-card" data-contact="zDAwgZ" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer">z'DAwgZ</a><a class="contact-card" data-contact="Cheesecake" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer">Cheesecake</a></div><p>In the game you find us on US West, in the channel <b>Op White-Dragon</b>.</p><button type="button" class="league-button" onclick="copyJoinInfo()">Copy joining details</button></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
-<script src="lang-ko.js?v=4"></script>
-<script src="lang.js?v=3"></script>
+<script src="lang-ko.js?v=5"></script>
+<script src="lang.js?v=4"></script>
 </body>
 </html>
 

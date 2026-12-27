@@ -258,7 +258,7 @@ function wdItemMatch(item) {
 }
 function wdItemLook(item) {
   var match = wdItemMatch(item);
-  if (!match) return { kind: item.league ? 'gold' : 'clan', logo: wdTeamLogo({ name: 'White Dragon', logo: 'images/crest.png' }) };
+  if (!match) return { kind: 'clan', logo: wdTeamLogo({ name: 'White Dragon', logo: 'images/crest.png' }) };
   var view = wdMatchView(match);
   return { kind: view.kind, view: view, logo: wdTeamLogo(view.teams[1]) };
 }
@@ -283,6 +283,9 @@ function wdAgendaCard(item) {
   if (look.view) made.art = wdMatchArt(look.view); else made.art.appendChild(look.logo);
   made.text.append(wdNode('strong', 'dcard-title', item.title || 'Event'),
     wdNode('small', '', date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })));
+  var when = wdItemWhen(item), local = wdLocalTime(when.instant);
+  if (when.dual) made.text.appendChild(wdNode('small', '', when.dual.combined));
+  if (local) { var own = wdNode('small'); own.append(wdNode('span', '', 'Your time:'), ' ', wdNode('span', '', local)); made.text.appendChild(own); }
   face.append(made.art, made.text); made.card.appendChild(face);
   return made.card;
 }
@@ -303,9 +306,24 @@ function renderWDCalendarAgenda(items) {
   var form = document.getElementById('wd-application-form'), box = document.getElementById('apply-card');
   if (!form || !box) return;
   function draw() {
-    var name = form.elements.playerName.value.trim(), race = form.elements.race ? form.elements.race.value : '';
-    box.replaceChildren(wdCard({ id: '', name: name || 'Your name', race: race || 'Random', rank: 'Privates', country: '' }, { line: '', still: true }));
+    var value = function(name) { return form.elements[name].value.trim(); }, mmr = value('mmr');
+    box.replaceChildren(wdCard({ id: '', name: value('playerName') || 'Your name', race: value('race') || 'Random', rank: 'Privates', country: value('country') },
+      { line: /^\d{1,5}$/.test(mmr) ? mmr + ' MMR' : '', still: true }));
   }
   form.addEventListener('input', draw); form.addEventListener('change', draw); form.addEventListener('reset', function() { setTimeout(draw); });
   draw();
 })();
+
+// Clan contacts: the member cards, each one opens a Discord chat.
+function wdShowContacts() {
+  var plain = function(text) { return String(text || '').replace(/\[WD\]$/i, '').replace(/[^a-z0-9]/gi, '').toLowerCase(); };
+  document.querySelectorAll('.contact-card').forEach(function(link) {
+    var name = link.dataset.contact, member = getFullClanMembersList().find(function(item) { return plain(item.id) === plain(name) || plain(item.name) === plain(name); });
+    var card = wdCard(member || { id: '', name: name, race: 'Random', rank: 'Privates', country: '' }, { line: '', still: true });
+    // The whole card is one link, so nothing inside may be a link or a button.
+    card.querySelectorAll('.pcard-zoom,.pcard-stream,.pcard-live').forEach(function(node) { node.remove(); });
+    link.setAttribute('aria-label', 'Write to ' + (member ? wdCardName(member) : name) + ' on Discord');
+    link.replaceChildren(card);
+  });
+  document.getElementById('clan-apply-dialog').showModal();
+}
