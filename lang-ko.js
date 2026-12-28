@@ -774,5 +774,6 @@ window.WD_KO = {
  "Golden Dragon": "황룡",
  "Red Dragon": "적룡",
  "Blue Dragon": "청룡",
- "Black Dragon": "흑룡"
+ "Black Dragon": "흑룡",
+ "penalty": "벌점"
 };

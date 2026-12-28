@@ -5,10 +5,10 @@
 // key (saved in Firestore), lowest rating on Battle.net and on ShieldBattery, name, picture.
 // The two ladders use different scales.
 var WDSL_TIERS = [
-  ['S', 2244, 2100, 'White Dragon', 'images/dragon-white.webp'],
-  ['A', 2028, 1650, 'Golden Dragon', 'images/dragon-golden.webp'],
-  ['B', 1742, 1400, 'Red Dragon', 'images/dragon-red.webp'],
-  ['C', 1397, 1050, 'Blue Dragon', 'images/dragon-blue.webp'],
+  ['S', 2100, 1700, 'White Dragon', 'images/dragon-white.webp'],
+  ['A', 1900, 1500, 'Golden Dragon', 'images/dragon-golden.webp'],
+  ['B', 1700, 1300, 'Red Dragon', 'images/dragon-red.webp'],
+  ['C', 1500, 1100, 'Blue Dragon', 'images/dragon-blue.webp'],
   ['D', 0, 0, 'Black Dragon', 'images/dragon-black.webp']
 ];
 var WDSL_SOURCES = { bnet: 'Battle.net', sb: 'ShieldBattery', unknown: 'not sure' };

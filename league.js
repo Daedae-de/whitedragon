@@ -4,7 +4,7 @@
 
 // ---- League points ----
 // One place for the numbers: the rules window and the table both read them.
-var WDSL_POINTS = { win: 3, loss: 1, upset: 1, upsetMax: 3, places: [10, 6, 3] };
+var WDSL_POINTS = { win: 3, loss: 1, noShow: -3, upset: 1, upsetMax: 3, places: [10, 6, 3] };
 var WDSL_MOVES = 2;
 function wdslPersonKey(player) { return player.memberId ? 'm:' + player.memberId : 'n:' + wdslPlain(player.name); }
 function wdslSeasonPoints(season) {
@@ -16,7 +16,7 @@ function wdslSeasonPoints(season) {
       if (!winner || !loser) return;
       winner.wins++; winner.points += WDSL_POINTS.win;
       loser.losses++;
-      if (match.noShow) return;
+      if (match.noShow) { loser.points += WDSL_POINTS.noShow; return; }
       loser.points += WDSL_POINTS.loss;
       if (wdslTierIndex(winner.player) > wdslTierIndex(loser.player) && winner.upsets < WDSL_POINTS.upsetMax) { winner.upsets++; winner.points += WDSL_POINTS.upset; }
     });
@@ -59,7 +59,7 @@ function wdslPointsTable(season) {
   box.appendChild(wdTable(['Place', 'Player', 'Won', 'Lost', 'Points'], rows.map(function(row, index) {
     var name = wdNode('span', 'table-name');
     name.append(wdslTierMark(row.player), wdNode('strong', 'live-name', row.player.name));
-    return { cells: [String(index + 1), name, String(row.wins), String(row.losses), wdNode('strong', '', String(row.points))] };
+    return { cells: [String(index + 1), name, String(row.wins), String(row.losses), wdNode('strong', '', String(row.points).replace('-', '−'))] };
   }), 'points-table'));
   return box;
 }
@@ -132,9 +132,9 @@ function wdslRules(part) {
   var points = wdNode('section', 'rule-panel'), list = wdNode('ul', 'point-list');
   points.id = 'rule-points';
   points.append(wdNode('h3', '', 'League points'), wdNode('p', '', 'Every season counts. If two players have the same points, the better place is ahead.'));
-  [['Match won', WDSL_POINTS.win], ['Match lost', WDSL_POINTS.loss], ['Did not show up', 0], ['Win against a higher tier', WDSL_POINTS.upset, 'up to 3 times a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
+  [['Match won', WDSL_POINTS.win], ['Match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, 'penalty'], ['Win against a higher tier', WDSL_POINTS.upset, 'up to 3 times a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
     var item = wdNode('li');
-    item.append(wdNode('b', '', entry[1] ? '+' + entry[1] : '0'), wdNode('strong', '', entry[0]));
+    item.append(wdNode('b', entry[1] < 0 ? 'is-minus' : '', entry[1] < 0 ? '−' + -entry[1] : '+' + entry[1]), wdNode('strong', '', entry[0]));
     if (entry[2]) item.appendChild(wdNode('span', '', entry[2]));
     list.appendChild(item);
   });
