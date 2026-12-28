@@ -94,8 +94,12 @@ function wdslRuleCard(tone, icon, title, text) {
   face.append(art, copy); card.appendChild(face);
   return card;
 }
-function wdslTierRange(index) {
-  return index === 0 ? WDSL_TIERS[0][1] + ' and more' : index === 6 ? 'below ' + WDSL_TIERS[5][1] : WDSL_TIERS[index][1] + ' to ' + (WDSL_TIERS[index - 1][1] - 1);
+function wdslTierLimits(index) {
+  var list = wdNode('dl', 'tier-limits');
+  [['Battle.net', 1], ['ShieldBattery', 2]].forEach(function(entry) {
+    var row = wdNode('div'); row.append(wdNode('dt', '', entry[0]), wdNode('dd', '', wdslTierRange(index, entry[1]))); list.appendChild(row);
+  });
+  return list;
 }
 function wdslRules(part) {
   var dialog = wdNode('dialog', 'wd-notice rule-window'), sheet = wdNode('div', 'notice-card rule-sheet'), head = wdNode('div', 'rule-head'), icon = document.createElement('img');
@@ -106,10 +110,10 @@ function wdslRules(part) {
   head.append(icon, words);
 
   var tiers = wdNode('section', 'rule-panel'), ladder = wdNode('ol', 'tier-ladder');
-  tiers.append(wdNode('h3', '', 'Tiers S to F'), wdNode('p', '', 'Your MMR decides your tier. An admin checks it before the draw and can correct it.'));
+  tiers.append(wdNode('h3', '', 'Seven dragon tiers'), wdNode('p', '', 'Your MMR decides your tier. Battle.net and ShieldBattery count differently, so each has its own limits. An admin checks the tier before the draw and can correct it.'));
   WDSL_TIERS.forEach(function(tier, index) {
     var step = wdNode('li');
-    step.append(wdNode('b', 'tier-mark tier-' + tier[0].toLowerCase(), tier[0]), wdNode('strong', '', wdslTierRange(index)), wdNode('span', '', 'MMR'));
+    step.append(wdslTierSign(tier[0]), wdNode('strong', '', tier[3]), wdslTierLimits(index));
     ladder.appendChild(step);
   });
   tiers.appendChild(ladder);

@@ -767,5 +767,14 @@ window.WD_KO = {
  "I accept the league rules and agree that my name, race, tier and country are shown on this page.": "리그 규칙에 동의하며, 이름, 종족, 티어, 국가가 이 페이지에 표시되는 것에 동의합니다.",
  "Your own match card has buttons for the match day, the score and the replays.": "본인의 경기 카드에서 날짜, 스코어, 리플레이를 입력할 수 있습니다.",
  "Players: log in to enter your match day and your score, or tell an admin on Discord.": "선수는 로그인해서 경기 날짜와 스코어를 입력하거나 디스코드에서 관리자에게 알려 주세요.",
- "The match days of the league are public. When you send a score, your replays go to the admins. After they confirm the score, the replays are in our replay archive.": "리그의 경기 날짜는 공개됩니다. 스코어를 보내면 리플레이가 관리자에게 전달되고, 승인 후에는 리플레이 자료실에 올라갑니다."
+ "The match days of the league are public. When you send a score, your replays go to the admins. After they confirm the score, the replays are in our replay archive.": "리그의 경기 날짜는 공개됩니다. 스코어를 보내면 리플레이가 관리자에게 전달되고, 승인 후에는 리플레이 자료실에 올라갑니다.",
+ "Seven dragon tiers": "일곱 가지 드래곤 티어",
+ "Your MMR decides your tier. Battle.net and ShieldBattery count differently, so each has its own limits. An admin checks the tier before the draw and can correct it.": "MMR로 티어가 정해집니다. 배틀넷과 ShieldBattery는 기준이 달라서 각각 다른 구간을 사용합니다. 추첨 전에 관리자가 확인하고 수정할 수 있습니다.",
+ "Elder Dragon": "엘더 드래곤",
+ "Storm Dragon": "스톰 드래곤",
+ "Fire Drake": "파이어 드레이크",
+ "Wyvern": "와이번",
+ "Whelp": "새끼 드래곤",
+ "Hatchling": "해츨링",
+ "Dragon Egg": "드래곤 알"
 };
