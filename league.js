@@ -18,7 +18,9 @@ function wdslSeasonPoints(season) {
       loser.losses++;
       if (match.noShow) { loser.points += WDSL_POINTS.noShow; return; }
       loser.points += WDSL_POINTS.loss;
-      if (wdslTierIndex(winner.player) > wdslTierIndex(loser.player) && winner.upsets < WDSL_POINTS.upsetMax) { winner.upsets++; winner.points += WDSL_POINTS.upset; }
+      // One point for each tier between the players, with a limit per season so that the champion stays first.
+      var bonus = Math.min((wdslTierIndex(winner.player) - wdslTierIndex(loser.player)) * WDSL_POINTS.upset, WDSL_POINTS.upsetMax - winner.upsets);
+      if (bonus > 0) { winner.upsets += bonus; winner.points += bonus; }
     });
   });
   if (season.status === 'finished') {
@@ -132,7 +134,7 @@ function wdslRules(part) {
   var points = wdNode('section', 'rule-panel'), list = wdNode('ul', 'point-list');
   points.id = 'rule-points';
   points.append(wdNode('h3', '', 'League points'), wdNode('p', '', 'Every season counts. If two players have the same points, the better place is ahead.'));
-  [['Match won', WDSL_POINTS.win], ['Match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, 'penalty'], ['Win against a higher tier', WDSL_POINTS.upset, 'up to 3 times a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
+  [['Match won', WDSL_POINTS.win], ['Match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, 'penalty'], ['Win against a higher tier', WDSL_POINTS.upset, 'for each tier, up to 3 points a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
     var item = wdNode('li');
     item.append(wdNode('b', entry[1] < 0 ? 'is-minus' : '', entry[1] < 0 ? '−' + -entry[1] : '+' + entry[1]), wdNode('strong', '', entry[0]));
     if (entry[2]) item.appendChild(wdNode('span', '', entry[2]));

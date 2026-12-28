@@ -775,5 +775,6 @@ window.WD_KO = {
  "Red Dragon": "적룡",
  "Blue Dragon": "청룡",
  "Black Dragon": "흑룡",
- "penalty": "벌점"
+ "penalty": "벌점",
+ "for each tier, up to 3 points a season": "티어 차이 1단계마다, 시즌당 최대 3점"
 };
