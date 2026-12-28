@@ -32,6 +32,8 @@
   var RULES = [
     [/^Tier ([SABCDEF])$/, '$1 티어'], [/^Tier of (.+)$/, '$1 님의 티어'], [/^(\d+) MMR and more$/, '$1 MMR 이상'], [/^below (\d+) MMR$/, '$1 MMR 미만'], [/^(\d+) to (\d+) MMR$/, '$1~$2 MMR'],
     [/^WD Star League season (\d+)$/, 'WD 스타 리그 시즌 $1'], [/^Register for season (\d+)$/, '시즌 $1 참가 신청'], [/^Open registration for season (\d+)$/, '시즌 $1 참가 신청 열기'], [/^Champion of season (\d+)$/, '시즌 $1 우승'], [/^Final score (.+)$/, '결승 스코어 $1'],
+    [/^(\d+) and more$/, '$1 이상'], [/^below (\d+)$/, '$1 미만'], [/^(\d+) to (\d+)$/, '$1~$2'], [/^Moved (\d) of (\d) times$/, '$2번 중 $1번 변경'], [/^(\d+) replays?$/, '리플레이 $1개'],
+    [/^Next: season (\d+) in (.+)\.$/, function(m) { return '다음: 시즌 ' + m[1] + ', ' + m[2].replace(/Division\s([A-Z])/g, '디비전 $1').replace(' and ', '와 '); }],
     [/^(\d+) match(?:es)? open$/, '남은 경기 $1개'], [/^([123])(?:st|nd|rd) place$/, '$1위'],
     [/^(\d+) players?$/, '선수 $1명'], [/^(\d+) matches in (\d+) rounds$/, '$2라운드, 총 $1경기'], [/^Round of (\d+)$/, '$1강'], [/^Draw: (.+)$/, function(m) { return '추첨: ' + t(m[1]); }],
     [/^Waiting for confirmation \((\d+)\)$/, '승인 대기 ($1)'], [/^(.+) did not show up$/, '$1 님 불참'], [/^(\d+) MMR, (.+)$/, function(m) { return m[1] + ' MMR, ' + t(m[2]); }], [/^(\d+) MMR \((.+)\)$/, function(m) { return m[1] + ' MMR (' + t(m[2]) + ')'; }],
@@ -103,7 +105,7 @@
   }
 
   var ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'data-label'], originals = new WeakMap(), touched = [];
-  function isContent(node) { return node.closest(OWN_TEXT) && !node.closest('#tab-about,.admin-preview,#apply-card'); }
+  function isContent(node) { return node.closest(OWN_TEXT) && !node.closest('#tab-about,.admin-preview,#apply-card,.rule-sheet'); }
   function text(node) {
     var old = originals.get(node);
     if (old && node.data === old.ko) return;

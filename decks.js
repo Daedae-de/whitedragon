@@ -208,6 +208,7 @@ async function wdBwclRemoveSeason(season) {
   }).catch(function(error) { alert('Season not removed: ' + (error && error.message || error)); });
 }
 function wdDrawLeague() {
+  if (window.wdOverviewLeague) wdOverviewLeague();
   var box = document.getElementById('bwcl-standings');
   if (!box) return;
   var seasons = wdBwclSeasons(), season = seasons.find(function(entry) { return entry.season === wdBwclSeason; }) || seasons[0], current = season === seasons[0];

@@ -86,6 +86,7 @@
 
   <!-- ==================== 1. OVERVIEW TAB ==================== -->
   <section id="tab-overview" class="section-wrap active-tab">
+    <section class="ov-inner ov-wdsl" id="ov-wdsl" aria-label="WD Star League" hidden></section>
     <section class="ov-inner ov-news" aria-labelledby="ov-news-h">
       <div class="ov-head"><h2 id="ov-news-h">Latest from the clan</h2><button type="button" class="ov-link" onclick="switchTab('community')">All news</button></div>
       <div id="latest-transmission-card"><p class="winter-empty">Loading clan news…</p></div>
@@ -93,8 +94,10 @@
 
     <div class="ov-band">
       <div class="ov-inner ov-matches">
-        <section aria-labelledby="ov-last-h"><div class="ov-head"><h2 id="ov-last-h">Last match</h2><button type="button" class="ov-link" onclick="switchTab('matches')">All matches</button></div><div id="overview-last-match"></div></section>
-        <section aria-labelledby="ov-next-h"><div class="ov-head"><h2 id="ov-next-h">Next match</h2></div><div id="winter-next-content"></div></section>
+        <section aria-labelledby="ov-bwcl-h"><div class="ov-head"><h2 id="ov-bwcl-h">BWCL</h2><button type="button" class="ov-link" onclick="switchTab('bwcl')">Clan League</button></div><div id="overview-bwcl"></div></section>
+        <section aria-labelledby="ov-match-h"><div class="ov-head"><h2 id="ov-match-h">Our matches</h2><button type="button" class="ov-link" onclick="switchTab('matches')">All matches</button></div>
+          <h3>Next match</h3><div id="winter-next-content"></div>
+          <h3>Last match</h3><div id="overview-last-match"></div></section>
       </div>
     </div>
 
@@ -187,13 +190,8 @@
       <button type="button" aria-pressed="false" onclick="switchTab('bwcl')">BWCL</button>
       <button type="button" aria-pressed="true" onclick="switchTab('wdsl')"><img src="images/wdsl.webp" alt="" width="28" height="28">WD Star League</button>
     </nav>
-    <div class="wdsl-top"><img src="images/wdsl.webp" alt="WDSL" width="150" height="150"><div><h2 id="wdsl-title">WD Star League</h2><div class="section-subtitle" id="wdsl-lead"></div></div></div>
+    <div class="wdsl-top"><img src="images/wdsl.webp" alt="WDSL" width="150" height="150"><div><h2 id="wdsl-title">WD Star League</h2><div class="section-subtitle" id="wdsl-lead"></div><button type="button" class="league-button wdsl-rule-button" onclick="wdslRules()">League rules</button></div></div>
     <div class="race-filter" id="wdsl-seasons" role="group" aria-label="Season"></div>
-    <div class="deck about-deck wdsl-rules" id="wdsl-rules">
-      <div class="pcard dcard is-gold"><div class="pcard-face"><span class="match-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M9.500 20V4M15 20v-7M20.500 20V8"/></svg></span><span class="mcard-text"><strong class="dcard-title">Tiers S to F</strong><span class="dcard-line is-full">Your MMR decides your tier. An admin can correct it.</span></span></div></div>
-      <div class="pcard dcard is-violet"><div class="pcard-face"><span class="match-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.500l10 10H21M3 17h3.500l3-3M13.500 10l3-3H21M18.500 4.500L21 7l-2.500 2.500M18.500 14.500L21 17l-2.500 2.500"/></svg></span><span class="mcard-text"><strong class="dcard-title">Random draw</strong><span class="dcard-line is-full">Every round is drawn at random among players of the same tier. The winner moves on.</span></span></div></div>
-      <div class="pcard dcard is-blue"><div class="pcard-face"><span class="match-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.500 20h7M9.500 20a2.500 2.500 0 0 1 5 0"/></svg></span><span class="mcard-text"><strong class="dcard-title">Best of 3, then 5</strong><span class="dcard-line is-full">Semifinals and final are best of 5, all other matches best of 3. The semifinal losers play for third place.</span></span></div></div>
-    </div>
     <form id="wdsl-signup" class="admin-card wd-form" hidden>
       <div class="admin-card-in">
         <div class="admin-preview" id="wdsl-preview" aria-hidden="true"></div>
@@ -210,8 +208,8 @@
               <div class="is-wide"><label for="wdsl-discord">Discord name</label><input id="wdsl-discord" name="discord" required maxlength="100" autocomplete="off"></div>
             </div>
             <div class="application-honeypot" aria-hidden="true"><label for="wdsl-website">Leave this field empty</label><input id="wdsl-website" name="website" tabindex="-1" autocomplete="off"></div>
-            <div id="wdsl-private"><label class="application-consent"><input type="checkbox" name="consent" required> <span>I agree that my name, race, tier and country are shown on this page.</span></label>
-            <p class="wd-form-hint">The page shows your tier, not your MMR. Only admins see your Discord name. <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p></div>
+            <div id="wdsl-private"><label class="application-consent"><input type="checkbox" name="consent" required> <span>I accept the league rules and agree that my name, race, tier and country are shown on this page.</span></label>
+            <p class="wd-form-hint">The page shows your tier, not your MMR. Only admins see your Discord name. <button type="button" class="sheet-link" onclick="wdslRules()">League rules</button> <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p></div>
             <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wdsl-send">Register</button></div>
           </div>
         </div>
@@ -1136,6 +1134,7 @@
 
             <h3>WD Star League</h3>
             <p>When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Your Discord name can only be read by admins. It is deleted when an admin confirms or declines your registration. You can ask us to remove you at any time.</p>
+            <p>The match days of the league are public. When you send a score, your replays go to the admins. After they confirm the score, the replays are in our replay archive.</p>
 
             <h3>Calendar answers and admin log</h3>
             <p>If you answer an event with going, maybe or decline, only you and the admins can see it. Changes that admins make to matches, events and accounts are logged with their e-mail address. Only admins can read this log.</p>
@@ -7194,16 +7193,17 @@ function updateMatchTimePreview(){
 <script src="live.js?v=1"></script>
 <script src="country.js?v=2"></script>
 <script src="calendar.js?v=1"></script>
-<script src="wdsl.js?v=1"></script>
+<script src="league.js?v=1"></script>
+<script src="wdsl.js?v=2"></script>
 <script src="matches.js?v=3"></script>
-<script src="decks.js?v=8"></script>
-<script src="overview.js?v=6"></script>
+<script src="decks.js?v=9"></script>
+<script src="overview.js?v=7"></script>
 <dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Clan contacts</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close" autofocus>✕</button></div><div class="clan-apply-body"><p>Click a card to write to us on Discord.</p><div class="contact-deck"><a class="contact-card" data-contact="LunarPop" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer">LunarPop</a><a class="contact-card" data-contact="zDAwgZ" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer">z'DAwgZ</a><a class="contact-card" data-contact="Cheesecake" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer">Cheesecake</a></div><p>In the game you find us on US West, in the channel <b>Op White-Dragon</b>.</p><button type="button" class="league-button" onclick="copyJoinInfo()">Copy joining details</button></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
 <script src="lang-ko.js?v=6"></script>
-<script src="lang.js?v=4"></script>
+<script src="lang.js?v=5"></script>
 </body>
 </html>
 
