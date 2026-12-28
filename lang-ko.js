@@ -837,5 +837,7 @@ window.WD_KO = {
  "If you do not show up, your opponent wins. You lose 1 point for each qualifying game, or 3 points in the knockout rounds.": "나타나지 않으면 상대가 승리합니다. 예선은 경기당 1점, 토너먼트는 3점을 잃습니다.",
  "Same points": "동점",
  "More wins are ahead, then the better game score, then the stronger opponents.": "승수, 세트 득실, 상대 선수들의 포인트 순으로 순위를 정합니다.",
- "You collect points in every round. After the qualifying round they decide who goes on. With an odd number of players one player has a free game and gets 3 points.": "모든 라운드에서 포인트를 얻습니다. 예선이 끝나면 포인트로 진출자가 정해집니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다."
+ "You collect points in every round. After the qualifying round they decide who goes on. With an odd number of players one player has a free game and gets 3 points.": "모든 라운드에서 포인트를 얻습니다. 예선이 끝나면 포인트로 진출자가 정해집니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
+ "Report sent": "보고 완료",
+ "Admins: choose a game to enter or change its score.": "관리자: 경기를 선택하면 결과를 입력하거나 수정할 수 있습니다."
 };

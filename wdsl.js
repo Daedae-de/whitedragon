@@ -237,7 +237,7 @@ function wdslScoreDialog(season, roundIndex, matchIndex, report) {
     if (!report) { wdslFinish(season, roundIndex, matchIndex, chosen, files).then(function() { dialog.close(); }); return; }
     wdslPackReplays(files).then(function(replays) {
       return wdslDb('wdsl_reports').add({ season: season.id, match: wdslMatchKey(season, roundIndex, matchIndex), a: chosen[0], b: chosen[1], replays: replays, by: wdAccountName(currentUser).slice(0, 80), uid: firebase.auth().currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-    }).then(function() { dialog.close(); alert('Score sent. An admin confirms it.'); }, function(error) { save.disabled = false; wdslError(error); });
+    }).then(function() { wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex), true); dialog.close(); wdslShow(); alert('Score sent. An admin confirms it.'); }, function(error) { save.disabled = false; wdslError(error); });
   });
   title.id = 'score-title';
   names.append(wdNode('strong', 'live-name', a.name), ' ', wdNode('span', '', 'vs'), ' ', wdNode('strong', 'live-name', b.name));

@@ -257,7 +257,13 @@ function wdslDayDialog(season, match, key) {
 // One date for the whole day (saved like a match day with the number 99), a list for
 // each game, and for a logged-in player their own games on top.
 function wdslQualiKey(season, roundIndex) { return wdslMatchKey(season, roundIndex, 99); }
-function wdslGameRow(season, roundIndex, matchIndex) {
+// Reports can only be read by admins, so the browser remembers what was sent from here.
+function wdslSentReport(key, save) {
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem('wdsl_reported') || '[]'); if (save) localStorage.setItem('wdsl_reported', JSON.stringify(list.concat(key).slice(-60))); } catch (e) {}
+  return list.indexOf(key) >= 0;
+}
+function wdslGameRow(season, roundIndex, matchIndex, own) {
   var match = season.rounds[roundIndex].matches[matchIndex], a = wdslPlayer(season, match.a), b = wdslPlayer(season, match.b), staff = wdslStaff(), current = roundIndex === season.rounds.length - 1;
   var active = current && (staff || !match.w && wdslMine(season, match)), cell = wdNode('li'), row = wdNode(active ? 'button' : 'div', 'game-row'), score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
   [[a, 'a'], [b, 'b']].forEach(function(entry) {
@@ -265,14 +271,18 @@ function wdslGameRow(season, roundIndex, matchIndex) {
     side.append(wdslTierMark(entry[0]), wdNode('strong', 'live-name', entry[0].name)); row.appendChild(side);
     if (entry[1] === 'a') row.appendChild(wdNode('b', 'game-score', score));
   });
+  if (own && active && !match.w) {
+    var sent = !staff && wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex));
+    row.classList.add('has-action'); row.appendChild(wdNode('span', 'game-action' + (sent ? ' is-sent' : ''), sent ? 'Report sent' : staff ? 'Enter score' : 'Report score'));
+  }
   if (active) { row.type = 'button'; row.onclick = function() { wdslScoreDialog(season, roundIndex, matchIndex, !staff); }; }
   cell.appendChild(row);
   if (staff && current) wdslReportLines(season, roundIndex, matchIndex).forEach(function(line) { cell.appendChild(line); });
   return cell;
 }
-function wdslGameList(season, roundIndex, title, numbers) {
+function wdslGameList(season, roundIndex, title, numbers, own) {
   var card = wdNode('section', 'game-card'), list = wdNode('ol');
-  numbers.forEach(function(index) { list.appendChild(wdslGameRow(season, roundIndex, index)); });
+  numbers.forEach(function(index) { list.appendChild(wdslGameRow(season, roundIndex, index, own)); });
   card.append(wdNode('h4', '', title), list);
   return card;
 }
@@ -297,8 +307,9 @@ function wdslQualifying(season, index) {
       section.appendChild(confirm);
     }
     var member = currentUser && wdAccountMember(currentUser), own = member ? all.filter(function(number) { return [round.matches[number].a, round.matches[number].b].some(function(id) { return wdslPlayer(season, id).memberId === member.id; }); }) : [];
-    if (own.length) { var mine = wdslGameList(season, index, 'Your games', own); mine.classList.add('is-own'); section.appendChild(mine); }
+    if (own.length) { var mine = wdslGameList(season, index, 'Your games', own, true); mine.classList.add('is-own'); section.appendChild(mine); }
   }
+  if (current && staff) section.appendChild(wdNode('p', 'wdsl-tip', 'Admins: choose a game to enter or change its score.'));
   var deck = wdNode('div', 'game-deck'), games = round.matches.reduce(function(top, match) { return Math.max(top, match.game); }, 0);
   for (var game = 1; game <= games; game++) {
     var card = wdslGameList(season, index, 'Game ' + game, all.filter(function(number) { return round.matches[number].game === game; })), free = (round.free || [])[game - 1];

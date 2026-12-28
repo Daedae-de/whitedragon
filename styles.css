@@ -1886,6 +1886,10 @@ details.wdsl-quali summary{display:flex;align-items:baseline;gap:14px;padding:14
 .course strong{font-size:18px;line-height:1.25;color:var(--ink)}.course b{color:var(--ink)}
 .go-table{margin-top:14px}.go-table th{color:var(--muted)}.go-table th:first-child,.go-table td:first-child{width:auto;text-align:left}.go-table th:last-child,.go-table td:last-child{width:auto;text-align:left}
 @media(max-width:1000px){.course{grid-template-columns:minmax(0,1fr)}.course li{grid-template-columns:34px minmax(0,1fr);gap:4px 14px;padding:12px}.course li::before{grid-row:span 4}}
+.game-row.has-action{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr) 130px}.game-action{justify-self:end;padding:7px 14px;border-radius:999px;background:var(--solid);color:var(--card);font:700 15px/1.3 Archivo,sans-serif;white-space:nowrap}.game-action.is-sent{padding:5px 12px;border:2px solid var(--line);background:none;color:var(--muted)}
+@media(max-width:700px){.game-row.has-action{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);row-gap:6px;padding:10px 4px}.has-action .game-action{grid-column:1/-1;justify-self:center}.has-action .game-side:nth-child(3){flex-direction:row-reverse;text-align:right}}
+.has-action .game-side:nth-child(3){flex-direction:row-reverse;text-align:right}
+html[data-night] .game-action:not(.is-sent){color:#fff}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:var(--card);color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}
