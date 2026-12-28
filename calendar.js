@@ -9,7 +9,7 @@ function wdIsStaffNow() {
 // The stored date, time and zone of an entry, and the exact moment if a time is set.
 function wdItemWhen(item) {
   var match = wdItemMatch(item), event = item.eventId && clanEvents.find(function(entry) { return entry.id === item.eventId; });
-  var source = item.wdsl || (match && match.time ? match : event || match || {});
+  var source = match && match.time ? match : event || match || {};
   var time = /^\d{2}:\d{2}$/.test(source.time || '') ? source.time : '';
   var dual = time ? wdMatchDualTime(item.key, time, String(source.tz || 'CET').toUpperCase()) : null;
   return { dual: dual, instant: dual ? dual.instant : null, note: String(source.note || '') };
@@ -102,15 +102,15 @@ function renderCalendarModal() {
   if (!items.length) list.appendChild(wdNode('p', '', 'Nothing scheduled.'));
   items.forEach(function(item) {
     var when = wdItemWhen(item), match = wdItemMatch(item), coming = wdItemOpen(item) && item.key >= today, local = coming ? wdLocalTime(when.instant) : '';
-    var entry = wdNode('div', 'day-entry'), row = wdNode(item.matchId || item.wdsl ? 'button' : 'div', 'day-row'), text = wdNode('span', 'day-text'), actions = wdNode('div', 'day-actions');
+    var entry = wdNode('div', 'day-entry'), row = wdNode(item.matchId ? 'button' : 'div', 'day-row'), text = wdNode('span', 'day-text'), actions = wdNode('div', 'day-actions');
     text.append(wdNode('em', '', calendarCategoryLabel(item)), wdNode('strong', '', item.title));
     if (match && !wdItemOpen(item)) { var view = wdMatchView(match); text.appendChild(wdNode('b', 'day-score is-' + view.kind, view.label + ' ' + view.big)); }
     if (when.dual) text.appendChild(wdNode('span', '', when.dual.combined));
     if (local) { var own = wdNode('span', 'day-local'); own.append(wdNode('span', '', 'Your time:'), ' ', wdNode('b', '', local)); text.appendChild(own); }
     if (when.note) text.appendChild(wdNode('span', 'day-note', when.note));
     row.append(wdItemThumb(item), text);
-    if (item.matchId || item.wdsl) {
-      row.type = 'button'; row.onclick = function() { if (item.wdsl) { closeCalendarModal(); switchTab('wdsl'); } else wdOpenMatch(item.matchId); };
+    if (item.matchId) {
+      row.type = 'button'; row.onclick = function() { wdOpenMatch(item.matchId); };
       row.appendChild(wdNode('span', 'day-open', '›')); row.lastChild.setAttribute('aria-hidden', 'true');
     }
     if (coming) actions.appendChild(wdDayButton('Add to my calendar', '', function() { wdSaveIcs(item); }));
@@ -124,7 +124,7 @@ function renderCalendarModal() {
     entry.appendChild(row);
     if (actions.childNodes.length) entry.appendChild(actions);
     list.appendChild(entry);
-    if (!item.wdsl) renderCalendarRsvp(item, entry);
+    renderCalendarRsvp(item, entry);
   });
 }
 
@@ -221,7 +221,7 @@ function wdIcsText(item) {
   var clean = function(text) { return String(text).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'); };
   var parts = item.key.split('-').map(Number), day = item.key.replace(/-/g, ''), after = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + 1)).toISOString().slice(0, 10).replace(/-/g, '');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//White Dragon//Clan calendar//EN', 'BEGIN:VEVENT',
-    'UID:' + (item.matchId || item.eventId || 'wdsl-' + item.wdslKey) + '@whitedragonclan.com', 'DTSTAMP:' + stamp(Date.now()),
+    'UID:' + (item.matchId || item.eventId) + '@whitedragonclan.com', 'DTSTAMP:' + stamp(Date.now()),
     when.instant ? 'DTSTART:' + stamp(when.instant) : 'DTSTART;VALUE=DATE:' + day,
     when.instant ? 'DTEND:' + stamp(when.instant + 2 * 3600000) : 'DTEND;VALUE=DATE:' + after,
     'SUMMARY:' + clean(item.title), 'LOCATION:' + clean('Op White-Dragon, US West'),

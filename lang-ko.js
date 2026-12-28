@@ -839,21 +839,5 @@ window.WD_KO = {
  "More wins are ahead, then the better game score, then the stronger opponents.": "승수, 세트 득실, 상대 선수들의 포인트 순으로 순위를 정합니다.",
  "You collect points in every round. After the qualifying round they decide who goes on. With an odd number of players one player has a free game and gets 3 points.": "모든 라운드에서 포인트를 얻습니다. 예선이 끝나면 포인트로 진출자가 정해집니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
  "Report sent": "보고 완료",
- "Admins: choose a game to enter or change its score.": "관리자: 경기를 선택하면 결과를 입력하거나 수정할 수 있습니다.",
- "Qualifying round: the admins set a day for everybody. Knockout rounds: you agree on a day with your opponent. You can move it two times.": "예선: 관리자가 모두를 위한 날짜를 정합니다. 토너먼트: 상대와 날짜를 정합니다. 날짜는 두 번까지 바꿀 수 있습니다.",
- "Deadline": "마감일",
- "Every round has a deadline. If you cannot play on a qualifying day, agree on another day with your opponent before the deadline.": "모든 라운드에는 마감일이 있습니다. 예선 날짜에 참가할 수 없으면 마감일 전에 상대와 다른 날짜를 정해 주세요.",
- "Maps": "맵",
- "Qualifying round: the admins choose the maps of each day. Knockout rounds: you agree on the first map, then the loser chooses the next one.": "예선: 관리자가 날마다 맵을 정합니다. 토너먼트: 첫 맵은 상대와 함께 정하고, 다음 맵은 패자가 고릅니다.",
- "Your race": "종족",
- "You play the whole season with the race of your registration.": "신청한 종족으로 시즌 끝까지 플레이합니다.",
- "Late or not there": "지각 또는 불참",
- "After 15 minutes your opponent wins. You lose 1 point for each qualifying game, or 3 points in the knockout rounds.": "15분이 지나면 상대가 승리합니다. 예선은 경기당 1점, 토너먼트는 3점을 잃습니다.",
- "Connection lost": "연결 끊김",
- "In the first 2 minutes you start the game again. After that, the player who disconnected loses.": "시작 후 2분 안에는 다시 시작합니다. 그 후에는 연결이 끊긴 선수가 패배합니다.",
- "No hacks and no programs that help you in the game. Cheaters are out at once and banned from the next season.": "핵이나 게임을 돕는 프로그램은 금지입니다. 적발되면 즉시 탈락하고 다음 시즌에 참가할 수 없습니다.",
- "Deadline and maps": "마감일과 맵",
- "Play until": "마감일",
- "Agree on another day": "다른 날짜 정하기",
- "This day is after the deadline.": "마감일 이후의 날짜입니다."
+ "Admins: choose a game to enter or change its score.": "관리자: 경기를 선택하면 결과를 입력하거나 수정할 수 있습니다."
 };

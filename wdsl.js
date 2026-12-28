@@ -287,13 +287,6 @@ function wdslSteps(season) {
   });
   return list;
 }
-// Deadline of a knockout round, with the button for admins.
-function wdslRoundLine(season, index) {
-  var until = wdslUntil(season.rounds[index]), staff = wdslStaff() && index === season.rounds.length - 1, line = wdNode('p', 'quali-day');
-  if (until) line.appendChild(until);
-  if (staff) line.appendChild(wdslButton('Deadline', 'league-button', function() { wdslRoundDialog(season, index); }));
-  return until || staff ? line : null;
-}
 function wdslPlayersByTier(season) {
   var box = wdNode('div', 'wdsl-tiers'), staff = wdslStaff() && season.status === 'signup';
   WDSL_TIERS.forEach(function(tier, index) {
@@ -416,10 +409,9 @@ function wdslShow() {
           cell.append(wdslHead(match.third ? 'Match for third place' : 'Final'), wdslMatchCard(season, index, matchIndex));
           deck.appendChild(cell);
         });
-        section.classList.add('is-last'); var limit = open && wdslRoundLine(season, index); if (limit) section.appendChild(limit); section.appendChild(deck); nodes.push(section); return;
+        section.classList.add('is-last'); section.appendChild(deck); nodes.push(section); return;
       }
       section.appendChild(wdslHead(wdslRoundName(entry), open ? open + (open === 1 ? ' match open' : ' matches open') : 'finished'));
-      var limit = open && wdslRoundLine(season, index); if (limit) section.appendChild(limit);
       entry.matches.forEach(function(match, matchIndex) { deck.appendChild(wdslMatchCard(season, index, matchIndex)); });
       section.appendChild(deck);
       nodes.push(section);
@@ -526,11 +518,11 @@ function wdslAdminListeners() {
   wdslDb('wdsl_seasons').onSnapshot(function(snapshot) {
     wdsl.seasons = snapshot.docs.map(function(doc) { var data = doc.data(); return Object.assign({}, data, { id: doc.id, players: data.players || [], rounds: data.rounds || [] }); }).sort(function(a, b) { return b.number - a.number; });
     wdsl.ready = true; wdsl.failed = false;
-    wdslShow(); renderClanCalendar(); renderOverviewPointsRanking(); refreshOpenDossierStats();
+    wdslShow(); renderOverviewPointsRanking(); refreshOpenDossierStats();
   }, function() { wdsl.failed = true; wdslShow(); });
   wdslDb('wdsl_dates').onSnapshot(function(snapshot) {
     wdsl.dates = {}; snapshot.docs.forEach(function(doc) { wdsl.dates[doc.id] = doc.data(); });
-    wdslShow(); renderClanCalendar();
+    wdslShow();
   }, function() {});
   wdslShow();
 })();
