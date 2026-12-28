@@ -4,33 +4,39 @@
 
 // ---- League points ----
 // One place for the numbers: the rules window and the table both read them.
-var WDSL_POINTS = { win: 3, loss: 1, noShow: -3, upset: 1, upsetMax: 3, places: [10, 6, 3] };
+var WDSL_POINTS = { win: 3, loss: 1, noShow: -3, free: 3, upset: 1, upsetMax: 3, slipMax: 2, places: [20, 10, 5] };
 var WDSL_MOVES = 2;
 function wdslPersonKey(player) { return player.memberId ? 'm:' + player.memberId : 'n:' + wdslPlain(player.name); }
 function wdslSeasonPoints(season) {
-  var rows = season.players.map(function(player) { return { player: player, key: wdslPersonKey(player), wins: 0, losses: 0, upsets: 0, place: 0, points: 0 }; });
+  var rows = season.players.map(function(player) { return { player: player, key: wdslPersonKey(player), wins: 0, losses: 0, upsets: 0, slips: 0, games: 0, rivals: [], strength: 0, place: 0, points: 0 }; });
   var row = function(id) { return rows.find(function(entry) { return entry.player.id === id; }); };
   season.rounds.forEach(function(round) {
+    if (round.free && row(round.free)) row(round.free).points += WDSL_POINTS.free;
     round.matches.forEach(function(match) {
       var winner = match.w && row(match.w), loser = match.w && row(wdslLoser(match));
       if (!winner || !loser) return;
-      winner.wins++; winner.points += WDSL_POINTS.win;
-      loser.losses++;
+      winner.wins++; winner.points += WDSL_POINTS.win; loser.losses++;
+      winner.rivals.push(loser); loser.rivals.push(winner);
       if (match.noShow) { loser.points += WDSL_POINTS.noShow; return; }
       loser.points += WDSL_POINTS.loss;
-      // One point for each tier between the players, with a limit per season so that the champion stays first.
-      var bonus = Math.min((wdslTierIndex(winner.player) - wdslTierIndex(loser.player)) * WDSL_POINTS.upset, WDSL_POINTS.upsetMax - winner.upsets);
-      if (bonus > 0) { winner.upsets += bonus; winner.points += bonus; }
+      winner.games += Math.abs(match.sa - match.sb); loser.games -= Math.abs(match.sa - match.sb);
+      // The lower tier wins: one point for each tier between the players, up for the winner,
+      // down for the loser. Both have a limit per season: two
+      // wins stay ahead of one win without a bonus.
+      var tiers = Math.max(0, wdslTierIndex(winner.player) - wdslTierIndex(loser.player)) * WDSL_POINTS.upset;
+      var up = Math.min(tiers, WDSL_POINTS.upsetMax - winner.upsets), down = Math.min(tiers, WDSL_POINTS.slipMax - loser.slips);
+      winner.upsets += up; winner.points += up; loser.slips += down; loser.points -= down;
     });
   });
   if (season.status === 'finished') {
     var last = season.rounds[season.rounds.length - 1], final = last.matches[0], third = last.matches[1];
     [final.w, wdslLoser(final), third && third.w].forEach(function(id, index) { var entry = id && row(id); if (entry) { entry.place = index + 1; entry.points += WDSL_POINTS.places[index]; } });
   }
+  rows.forEach(function(entry) { entry.strength = entry.rivals.reduce(function(sum, rival) { return sum + rival.points; }, 0); });
   return wdslSortPoints(rows);
 }
 function wdslSortPoints(rows) {
-  return rows.sort(function(a, b) { return b.points - a.points || (a.place || 9) - (b.place || 9) || b.wins - a.wins || a.losses - b.losses || a.player.name.localeCompare(b.player.name); });
+  return rows.sort(function(a, b) { return b.points - a.points || (a.place || 9) - (b.place || 9) || b.wins - a.wins || (b.games || 0) - (a.games || 0) || (b.strength || 0) - (a.strength || 0) || a.losses - b.losses || a.player.name.localeCompare(b.player.name); });
 }
 function wdslAllPoints() {
   var people = {};
@@ -58,10 +64,13 @@ function wdslPointsTable(season) {
     });
     box.appendChild(pills);
   }
+  // During the points phase the table shows who goes on.
+  var last = season.rounds[season.rounds.length - 1], limit = last && last.league && !wdslAllTime ? wdslGoOn(season.players.length) : 0;
+  if (limit) box.appendChild(wdNode('p', 'points-limit', 'The best ' + limit + ' reach the ' + (limit === 8 ? 'quarterfinals.' : 'semifinals.')));
   box.appendChild(wdTable(['Place', 'Player', 'Won', 'Lost', 'Points'], rows.map(function(row, index) {
     var name = wdNode('span', 'table-name');
     name.append(wdslTierMark(row.player), wdNode('strong', 'live-name', row.player.name));
-    return { cells: [String(index + 1), name, String(row.wins), String(row.losses), wdNode('strong', '', String(row.points).replace('-', '−'))] };
+    return { own: false, goes: index < limit && rows[0].wins > 0, cells: [String(index + 1), name, String(row.wins), String(row.losses), wdNode('strong', '', String(row.points).replace('-', '−'))] };
   }), 'points-table'));
   return box;
 }
@@ -69,7 +78,7 @@ function wdTable(titles, rows, className) {
   var table = wdNode('table', 'wd-table ' + className), head = wdNode('tr'), body = wdNode('tbody'), top = wdNode('thead');
   titles.forEach(function(title) { var cell = wdNode('th', '', title); cell.scope = 'col'; head.appendChild(cell); });
   rows.forEach(function(row) {
-    var line = wdNode('tr', row.own ? 'is-own' : '');
+    var line = wdNode('tr', row.own ? 'is-own' : row.goes ? 'goes-on' : '');
     row.cells.forEach(function(value) { var cell = wdNode('td'); cell.append(value); line.appendChild(cell); });
     body.appendChild(line);
   });
@@ -122,19 +131,19 @@ function wdslRules(part) {
 
   var deck = wdNode('div', 'deck rule-deck');
   deck.append(
-    wdslRuleCard('violet', 'draw', 'Random draw', 'From the first draw to the Round of 16 you meet players of your own tier, as far as possible. From the quarterfinals on, all tiers are mixed.'),
-    wdslRuleCard('gold', 'cup', 'Best of 3, then 5', 'Semifinals and final are best of 5, all other matches best of 3. The semifinal losers play for third place.'),
-    wdslRuleCard('blue', 'day', 'Match day', 'Agree on a day with your opponent. Then enter it on the match card, or write it on our Discord.'),
-    wdslRuleCard('violet', 'move', 'Two changes at most', 'You can move a match two times. After that, only an admin can change the day.'),
-    wdslRuleCard('blue', 'place', 'Battle.net or ShieldBattery', 'The two players decide together where they play.'),
+    wdslRuleCard('violet', 'draw', 'Points phase', 'Everybody plays 3 matches, or 2 with fewer than 8 players. Your first opponent has your tier. After that you meet players with similar points.'),
+    wdslRuleCard('gold', 'cup', 'The best go on', 'The best 8 reach the quarterfinals. With fewer than 12 players, the best 4 reach the semifinals. The upper half of the table is drawn against the lower half.'),
+    wdslRuleCard('loss', 'move', 'Best of 3, then 5', 'Semifinals and final are best of 5, all other matches best of 3. The semifinal losers play for third place.'),
+    wdslRuleCard('blue', 'day', 'Match day', 'Agree on a day with your opponent. Enter it on the match card, or write it on our Discord. You can move it two times.'),
+    wdslRuleCard('violet', 'place', 'Battle.net or ShieldBattery', 'The two players decide together where they play.'),
     wdslRuleCard('gold', 'manners', 'Good manners', 'Be friendly and fair, win or lose. No insults.'),
     wdslRuleCard('loss', 'fair', 'No cheating', 'No hacks and no programs that help you in the game.'),
     wdslRuleCard('win', 'replay', 'Score with replays', 'After the match, enter the score on the match card and add the replays. An admin confirms it.'));
 
   var points = wdNode('section', 'rule-panel'), list = wdNode('ul', 'point-list');
   points.id = 'rule-points';
-  points.append(wdNode('h3', '', 'League points'), wdNode('p', '', 'Every season counts. If two players have the same points, the better place is ahead.'));
-  [['Match won', WDSL_POINTS.win], ['Match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, 'penalty'], ['Win against a higher tier', WDSL_POINTS.upset, 'for each tier, up to 3 points a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
+  points.append(wdNode('h3', '', 'League points'), wdNode('p', '', 'With the same points, more wins are ahead, then the better game score, then the stronger opponents. With an odd number of players, one player has a free round and gets 3 points.'));
+  [['Match won', WDSL_POINTS.win], ['Match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, 'penalty'], ['Win against a higher tier', WDSL_POINTS.upset, 'for each tier, up to 3 points a season'], ['Loss against a lower tier', -WDSL_POINTS.upset, 'for each tier, up to 2 points a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
     var item = wdNode('li');
     item.append(wdNode('b', entry[1] < 0 ? 'is-minus' : '', entry[1] < 0 ? '−' + -entry[1] : '+' + entry[1]), wdNode('strong', '', entry[0]));
     if (entry[2]) item.appendChild(wdNode('span', '', entry[2]));

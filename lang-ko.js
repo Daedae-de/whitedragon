@@ -776,5 +776,16 @@ window.WD_KO = {
  "Blue Dragon": "청룡",
  "Black Dragon": "흑룡",
  "penalty": "벌점",
- "for each tier, up to 3 points a season": "티어 차이 1단계마다, 시즌당 최대 3점"
+ "for each tier, up to 3 points a season": "티어 차이 1단계마다, 시즌당 최대 3점",
+ "Points phase": "포인트 단계",
+ "Everybody plays 3 matches, or 2 with fewer than 8 players. Your first opponent has your tier. After that you meet players with similar points.": "모두 3경기를 치릅니다. 선수가 8명보다 적으면 2경기입니다. 첫 상대는 같은 티어이고, 그다음부터는 포인트가 비슷한 선수와 만납니다.",
+ "The best go on": "상위 선수 진출",
+ "The best 8 reach the quarterfinals. With fewer than 12 players, the best 4 reach the semifinals. The upper half of the table is drawn against the lower half.": "상위 8명이 8강에 진출합니다. 선수가 12명보다 적으면 상위 4명이 준결승에 진출합니다. 순위표 위쪽 절반과 아래쪽 절반이 추첨으로 만납니다.",
+ "Agree on a day with your opponent. Enter it on the match card, or write it on our Discord. You can move it two times.": "상대와 날짜를 정한 뒤 경기 카드에 입력하거나 디스코드에 남겨 주세요. 날짜는 두 번까지 바꿀 수 있습니다.",
+ "With the same points, more wins are ahead, then the better game score, then the stronger opponents. With an odd number of players, one player has a free round and gets 3 points.": "포인트가 같으면 승수, 세트 득실, 상대 선수들의 포인트 순으로 순위를 정합니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
+ "Loss against a lower tier": "더 낮은 티어에게 패배",
+ "Free round, 3 points:": "부전승, 3점:",
+ "The best 8 reach the quarterfinals.": "상위 8명이 8강에 진출합니다.",
+ "The best 4 reach the semifinals.": "상위 4명이 준결승에 진출합니다.",
+ "for each tier, up to 2 points a season": "티어 차이 1단계마다, 시즌당 최대 2점"
 };

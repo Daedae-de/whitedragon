@@ -35,7 +35,7 @@
     [/^(\d+) and more$/, '$1 이상'], [/^below (\d+)$/, '$1 미만'], [/^(\d+) to (\d+)$/, '$1~$2'], [/^Moved (\d) of (\d) times$/, '$2번 중 $1번 변경'], [/^(\d+) replays?$/, '리플레이 $1개'],
     [/^Next: season (\d+) in (.+)\.$/, function(m) { return '다음: 시즌 ' + m[1] + ', ' + m[2].replace(/Division\s([A-Z])/g, '디비전 $1').replace(' and ', '와 '); }],
     [/^(\d+) match(?:es)? open$/, '남은 경기 $1개'], [/^([123])(?:st|nd|rd) place$/, '$1위'],
-    [/^(\d+) players?$/, '선수 $1명'], [/^(\d+) matches in (\d+) rounds$/, '$2라운드, 총 $1경기'], [/^Round of (\d+)$/, '$1강'], [/^Draw: (.+)$/, function(m) { return '추첨: ' + t(m[1]); }],
+    [/^(\d+) players?$/, '선수 $1명'], [/^(\d+) matches in (\d+) rounds$/, '$2라운드, 총 $1경기'], [/^Round of (\d+)$/, '$1강'], [/^Round (\d+)$/, '$1라운드'], [/^Everybody plays (\d) matches\. Then the best (\d) go on\.$/, '모두 $1경기를 치르고 상위 $2명이 진출합니다.'], [/^Draw: (.+)$/, function(m) { return '추첨: ' + t(m[1]); }],
     [/^Waiting for confirmation \((\d+)\)$/, '승인 대기 ($1)'], [/^(.+) did not show up$/, '$1 님 불참'], [/^(\d+) MMR, (.+)$/, function(m) { return m[1] + ' MMR, ' + t(m[2]); }], [/^(\d+) MMR \((.+)\)$/, function(m) { return m[1] + ' MMR (' + t(m[2]) + ')'; }],
     [/^Close the registration and draw the first matches\? (\d+) players take part\.$/, '참가 신청을 마감하고 첫 경기를 추첨할까요? 선수 $1명이 참가합니다.'], [/^The draw needs at least (\d+) confirmed players\.$/, '추첨하려면 승인된 선수가 최소 $1명 필요합니다.'],
     [/^Remove (.+) from this season\?$/, '$1 님을 이번 시즌에서 제거할까요?'], [/^Remove (.+) from the WD Star League$/, '$1 님을 WD 스타 리그에서 제거'], [/^Delete the registration of (.+)\?$/, '$1 님의 신청을 삭제할까요?'],
