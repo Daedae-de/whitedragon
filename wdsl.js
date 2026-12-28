@@ -2,14 +2,14 @@
 // Firestore: wdsl_seasons (public, written by admins), wdsl_signups and
 // wdsl_reports (anyone can send one, only admins can read them).
 // Five dragon tiers, strongest first, after the five coloured dragons of Korean legend:
-// key (saved in Firestore), lowest rating on Battle.net and on ShieldBattery, name, icon.
+// key (saved in Firestore), lowest rating on Battle.net and on ShieldBattery, name, picture.
 // The two ladders use different scales.
 var WDSL_TIERS = [
-  ['S', 2244, 2100, 'White Dragon', 'M4 18.500h16V21H4zM4 16.500L2.300 7l5.500 4L12 3.500l4.200 7.500 5.500-4L20 16.500z'],
-  ['A', 2028, 1650, 'Golden Dragon', 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM10.05 5.69L12.00 0.70L13.95 5.69zM15.08 6.16L19.99 4.01L17.84 8.92zM18.31 10.05L23.30 12.00L18.31 13.95zM17.84 15.08L19.99 19.99L15.08 17.84zM13.95 18.31L12.00 23.30L10.05 18.31zM8.92 17.84L4.01 19.99L6.16 15.08zM5.69 13.95L0.70 12.00L5.69 10.05zM6.16 8.92L4.01 4.01L8.92 6.16z'],
-  ['B', 1742, 1400, 'Red Dragon', 'M12.500 1.500c.800 4 6 6.500 6 12.700a6.500 6.500 0 0 1-13 0c0-3 1.500-4.700 2.700-6.700.400 1.700 1 2.600 2.100 3.100-.300-3.200.300-6.200 2.200-9.100zM12 21c1.900 0 3-1.300 3-3 0-1.900-1.700-2.700-2.600-4.600C11 15 9 16 9 18c0 1.700 1.200 3 3 3z'],
-  ['C', 1397, 1050, 'Blue Dragon', 'M14 1.500L4.500 13.500h6L8.500 22.500l11-13h-6.500z'],
-  ['D', 0, 0, 'Black Dragon', 'M5.500 2.500C8 9 7.800 15.500 4 21.500c5.700-5 6.200-13 1.500-19zM12 2.500c2.500 6.500 2.300 13-1.500 19 5.700-5 6.200-13 1.500-19zM18.500 2.500c2.500 6.500 2.300 13-1.500 19 5.700-5 6.200-13 1.500-19z']
+  ['S', 2244, 2100, 'White Dragon', 'images/dragon-white.webp'],
+  ['A', 2028, 1650, 'Golden Dragon', 'images/dragon-golden.webp'],
+  ['B', 1742, 1400, 'Red Dragon', 'images/dragon-red.webp'],
+  ['C', 1397, 1050, 'Blue Dragon', 'images/dragon-blue.webp'],
+  ['D', 0, 0, 'Black Dragon', 'images/dragon-black.webp']
 ];
 var WDSL_SOURCES = { bnet: 'Battle.net', sb: 'ShieldBattery', unknown: 'not sure' };
 var WDSL_MIN = 4, WDSL_MAX = 64;
@@ -111,7 +111,7 @@ function wdslTierMark(player) {
 }
 function wdslTierSign(key) {
   var tier = WDSL_TIERS.find(function(entry) { return entry[0] === key; }), mark = wdNode('b', 'tier-mark tier-' + key.toLowerCase());
-  mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + tier[4] + '"/></svg>';
+  var picture = document.createElement('img'); picture.src = tier[4]; picture.alt = ''; mark.appendChild(picture);
   mark.title = tier[3]; mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', tier[3]);
   return mark;
 }
