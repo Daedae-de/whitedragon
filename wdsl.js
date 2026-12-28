@@ -1,16 +1,15 @@
 // WD Star League: registration, tiers by MMR, random draw, scores.
 // Firestore: wdsl_seasons (public, written by admins), wdsl_signups and
 // wdsl_reports (anyone can send one, only admins can read them).
-// Seven dragon tiers, strongest first: key (saved in Firestore), lowest rating on
-// Battle.net and on ShieldBattery, name, icon. The two ladders use different scales.
+// Five dragon tiers, strongest first, after the five coloured dragons of Korean legend:
+// key (saved in Firestore), lowest rating on Battle.net and on ShieldBattery, name, icon.
+// The two ladders use different scales.
 var WDSL_TIERS = [
-  ['S', 2244, 2100, 'Elder Dragon', 'M4 18.500h16V21H4zM4 16.500L2.300 7l5.500 4L12 3.500l4.200 7.500 5.500-4L20 16.500z'],
-  ['A', 2028, 1650, 'Storm Dragon', 'M14 1.500L4.500 13.500h6L8.500 22.500l11-13h-6.500z'],
-  ['B', 1742, 1400, 'Fire Drake', 'M12.500 1.500c.800 4 6 6.500 6 12.700a6.500 6.500 0 0 1-13 0c0-3 1.500-4.700 2.700-6.700.400 1.700 1 2.600 2.100 3.100-.300-3.200.300-6.200 2.200-9.100zM12 21c1.900 0 3-1.300 3-3 0-1.900-1.700-2.700-2.600-4.600C11 15 9 16 9 18c0 1.700 1.200 3 3 3z'],
-  ['C', 1561, 1200, 'Wyvern', 'M1.500 4.500c6.500-1 11.500 1 14 5 2-2.200 4.200-3.200 7-3.200-2.300 3-3 7-2.700 12.700-1.500-2.700-3.500-3.500-5.300-2.300-.400-2.500-2.500-3.700-4.700-2.500C9.500 11 7.500 9.500 4.700 9.800 4.200 7.700 3.200 6 1.500 4.500z'],
-  ['D', 1397, 1050, 'Whelp', 'M5.500 2.500C8 9 7.800 15.500 4 21.500c5.700-5 6.200-13 1.500-19zM12 2.500c2.500 6.500 2.300 13-1.500 19 5.700-5 6.200-13 1.500-19zM18.500 2.500c2.500 6.500 2.300 13-1.500 19 5.700-5 6.200-13 1.500-19z'],
-  ['E', 1163, 850, 'Hatchling', 'M4.500 12.500l2.700 2 2.400-2 2.400 2 2.400-2 2.400 2 2.700-2c.700 5.700-2.700 9.500-7.500 9.500s-8.200-3.800-7.500-9.500zM12 1.800c3.600 0 5.700 2.800 5.700 6.200 0 .900-.100 1.600-.300 2.300l-.700.600-2.300-2-2.400 2-2.400-2-2.300 2-.700-.600c-.200-.700-.300-1.400-.300-2.300 0-3.400 2.100-6.200 5.700-6.200zM9.700 5.300a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400zM14.300 5.300a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z'],
-  ['F', 0, 0, 'Dragon Egg', 'M12 1.500c4.500 0 7.800 6.700 7.800 12a7.800 7.800 0 0 1-15.600 0c0-5.300 3.300-12 7.800-12zM10 6a1.900 1.900 0 1 0 0 3.800A1.900 1.900 0 0 0 10 6zM15 10.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9.500 14a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600z']
+  ['S', 2244, 2100, 'White Dragon', 'M4 18.500h16V21H4zM4 16.500L2.300 7l5.500 4L12 3.500l4.200 7.500 5.500-4L20 16.500z'],
+  ['A', 2028, 1650, 'Golden Dragon', 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM10.05 5.69L12.00 0.70L13.95 5.69zM15.08 6.16L19.99 4.01L17.84 8.92zM18.31 10.05L23.30 12.00L18.31 13.95zM17.84 15.08L19.99 19.99L15.08 17.84zM13.95 18.31L12.00 23.30L10.05 18.31zM8.92 17.84L4.01 19.99L6.16 15.08zM5.69 13.95L0.70 12.00L5.69 10.05zM6.16 8.92L4.01 4.01L8.92 6.16z'],
+  ['B', 1742, 1400, 'Red Dragon', 'M12.500 1.500c.800 4 6 6.500 6 12.700a6.500 6.500 0 0 1-13 0c0-3 1.500-4.700 2.700-6.700.400 1.700 1 2.600 2.100 3.100-.300-3.200.300-6.200 2.200-9.100zM12 21c1.900 0 3-1.300 3-3 0-1.900-1.700-2.700-2.600-4.600C11 15 9 16 9 18c0 1.700 1.200 3 3 3z'],
+  ['C', 1397, 1050, 'Blue Dragon', 'M14 1.500L4.500 13.500h6L8.500 22.500l11-13h-6.500z'],
+  ['D', 0, 0, 'Black Dragon', 'M5.500 2.500C8 9 7.800 15.500 4 21.500c5.700-5 6.200-13 1.500-19zM12 2.500c2.500 6.500 2.300 13-1.500 19 5.700-5 6.200-13 1.500-19zM18.500 2.500c2.500 6.500 2.300 13-1.500 19 5.700-5 6.200-13 1.500-19z']
 ];
 var WDSL_SOURCES = { bnet: 'Battle.net', sb: 'ShieldBattery', unknown: 'not sure' };
 var WDSL_MIN = 4, WDSL_MAX = 64;
@@ -21,7 +20,7 @@ function wdslTierRange(index, column) {
   return index === 0 ? WDSL_TIERS[0][column] + ' and more' : index === WDSL_TIERS.length - 1 ? 'below ' + WDSL_TIERS[index - 1][column] : WDSL_TIERS[index][column] + ' to ' + (WDSL_TIERS[index - 1][column] - 1);
 }
 function wdslTierName(key) { return WDSL_TIERS.find(function(tier) { return tier[0] === key; })[3]; }
-function wdslTier(player) { return player.tier || wdslAutoTier(player.mmr, player.source); }
+function wdslTier(player) { return WDSL_TIERS.some(function(tier) { return tier[0] === player.tier; }) ? player.tier : wdslAutoTier(player.mmr, player.source); }
 function wdslTierIndex(player) { return 'SABCDEF'.indexOf(wdslTier(player)); }
 function wdslPlain(text) { return String(text || '').replace(/[\[(]wd[\])]/i, '').toLowerCase().replace(/[^a-z0-9\u3131-\ud7a3]/g, ''); }
 function wdslStaff() { return wdIsStaffNow(); }
