@@ -865,5 +865,20 @@ window.WD_KO = {
  "Clan members: log in to enter your match days and scores. Guests: your opponent or an admin enters them for you.": "클랜 멤버: 로그인하여 경기 날짜와 결과를 입력하세요. 게스트: 상대나 관리자가 대신 입력합니다.",
  "Discord:": "디스코드:",
  "Members and guests can play. Guests need no account. An admin checks the Discord name and the rating of every player.": "멤버와 게스트 모두 참가할 수 있습니다. 게스트는 가입이 필요 없습니다. 관리자가 모든 선수의 디스코드 이름과 레이팅을 확인합니다.",
- "Clan members enter the score and add the replay of every game. An admin confirms it. If two guests play, they send both to an admin on Discord.": "클랜 멤버가 결과를 입력하고 모든 경기의 리플레이를 추가합니다. 관리자가 확인합니다. 게스트끼리 경기하면 디스코드로 관리자에게 보내 주세요."
+ "Clan members enter the score and add the replay of every game. An admin confirms it. If two guests play, they send both to an admin on Discord.": "클랜 멤버가 결과를 입력하고 모든 경기의 리플레이를 추가합니다. 관리자가 확인합니다. 게스트끼리 경기하면 디스코드로 관리자에게 보내 주세요.",
+ "3 weeks with 5 games each. Everybody plays, nobody is out. The points decide who goes on.": "3주 동안 매주 5경기를 치릅니다. 모두 끝까지 참가하며 탈락은 없습니다. 포인트로 진출자가 정해집니다.",
+ "With fewer than 9 players there are 2 to 4 games a week.": "선수가 9명보다 적으면 매주 2~4경기를 치릅니다.",
+ "Week 1: your own tier first. Week 2 and 3: players with similar points, then your own tier. First knockout round: the upper half of the table against the lower half. After that the draw is random.": "1주차: 같은 티어부터 만납니다. 2~3주차: 포인트가 비슷한 선수, 그다음 같은 티어 순으로 만납니다. 토너먼트 첫 라운드: 순위표 위쪽 절반과 아래쪽 절반이 만납니다. 그 후에는 무작위 추첨입니다.",
+ "You agree on a day with your opponent and enter it on this website. You can move it two times.": "상대와 날짜를 정하고 이 웹사이트에 입력합니다. 날짜는 두 번까지 바꿀 수 있습니다.",
+ "The admins set the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.": "관리자가 예선 3주와 토너먼트 각 라운드의 마감일을 정합니다. 기한 내에 치르지 않은 경기는 관리자가 결정합니다.",
+ "Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.": "예선: 관리자가 매주 맵을 정합니다. 토너먼트: 첫 맵은 상대와 함께 정하고, 다음 맵은 패자가 고릅니다.",
+ "This round has not started on that day.": "그날은 이 라운드가 아직 시작되지 않았습니다.",
+ "Week and maps": "주간 일정과 맵",
+ "First day": "첫날",
+ "Last day": "마지막 날",
+ "The last day is before the first day.": "마지막 날이 첫날보다 빠릅니다.",
+ "The week is not fixed yet.": "기간이 아직 정해지지 않았습니다.",
+ "Set week and maps": "기간과 맵 정하기",
+ "Change week and maps": "기간과 맵 변경",
+ "to": "~"
 };

@@ -27,15 +27,15 @@ function wdslStaff() { return wdIsStaffNow(); }
 function wdslRandom() { var box = new Uint32Array(1); crypto.getRandomValues(box); return box[0]; }
 
 // ---- The draw ----
-// First the qualifying round: 3 days, every day 5 games (best of 1) for everybody.
+// First the qualifying round: 3 weeks, every week 5 games (best of 1) for everybody.
 // With fewer than 9 players there are fewer games, so that nobody meets the same
-// opponent all the time. Day 1: opponents of the same tier first, then the next
-// tiers. Day 2 and 3: opponents with similar points, whatever their tier.
+// opponent all the time. Week 1: opponents of the same tier first, then the next
+// tiers. Week 2 and 3: opponents with similar points; with the same points, the same tier first.
 // With an odd number one player has a free game each time.
 // Then the best 16 (8 with fewer than 24 players, 4 with fewer than 12) play the
 // knockout rounds. The upper half of the table is drawn against the lower half.
-var WDSL_DAYS = 3;
-function wdslGames(count) { return Math.min(5, Math.floor(2 * (count - 1) / WDSL_DAYS)); }
+var WDSL_WEEKS = 3;
+function wdslGames(count) { return Math.min(5, Math.floor(2 * (count - 1) / WDSL_WEEKS)); }
 function wdslGoOn(count) { return count < 12 ? 4 : count < 24 ? 8 : 16; }
 // Neighbours in the list play each other. "met" counts their earlier games: as few as possible.
 function wdslPairs(order, met) {
@@ -57,14 +57,14 @@ function wdslSorted(ids, value) {
 }
 function wdslDrawRound(season) {
   var ids = season.players.map(function(player) { return player.id; }), done = season.rounds.length, last = season.rounds[done - 1];
-  if (done < WDSL_DAYS) {
+  if (done < WDSL_WEEKS) {
     var points = {}, met = {}, frees = {}, matches = [], free = [], pair = function(a, b) { return a < b ? a + ' ' + b : b + ' ' + a; };
     wdslSeasonPoints(season).forEach(function(row) { points[row.player.id] = row.points; });
     season.rounds.forEach(function(round) {
       round.matches.forEach(function(match) { met[pair(match.a, match.b)] = (met[pair(match.a, match.b)] || 0) + 1; });
       (round.free || []).forEach(function(id) { frees[id] = (frees[id] || 0) + 1; });
     });
-    var order = wdslSorted(ids, function(id) { return done ? -points[id] : wdslTierIndex(wdslPlayer(season, id)); });
+    var order = wdslSorted(ids, function(id) { return (done ? -points[id] * 10 : 0) + wdslTierIndex(wdslPlayer(season, id)); });
     for (var game = 1; game <= wdslGames(ids.length); game++) {
       var out = ids.length % 2 ? wdslSorted(ids, function(id) { return frees[id] || 0; })[0] : '';
       if (out) { free.push(out); frees[out] = (frees[out] || 0) + 1; }
@@ -89,15 +89,15 @@ function wdslDrawRound(season) {
   return { size: best.length, matches: matches };
 }
 function wdslRoundName(round) {
-  return round.league ? 'Qualifying day ' + round.league : { 2: 'Final', 4: 'Semifinals', 8: 'Quarterfinals', 16: 'Round of 16' }[round.size];
+  return round.league ? 'Qualifying week ' + round.league : { 2: 'Final', 4: 'Semifinals', 8: 'Quarterfinals', 16: 'Round of 16' }[round.size];
 }
 // Qualifying round: best of 1. Semifinals and final: best of 5. The rest, also the match for third place: best of 3.
 function wdslBestOf(round, match) { return round.league ? 1 : round.size <= 4 && !(match && match.third) ? 5 : 3; }
 function wdslLoser(match) { return match.w === match.a ? match.b : match.a; }
-// All rounds for a number of players: 12 -> Qualifying day 1, 2, 3, Quarterfinals, Semifinals, Final
+// All rounds for a number of players: 12 -> Qualifying week 1, 2, 3, Quarterfinals, Semifinals, Final
 function wdslPlan(count) {
   var plan = [];
-  for (var day = 1; day <= WDSL_DAYS; day++) plan.push({ size: count, league: day });
+  for (var week = 1; week <= WDSL_WEEKS; week++) plan.push({ size: count, league: week });
   for (var size = wdslGoOn(count); size > 1; size /= 2) plan.push({ size: size });
   return plan;
 }
@@ -290,7 +290,7 @@ function wdslHead(title, note) {
 function wdslSteps(season) {
   var count = season.players.length;
   if (!season.rounds.length && count < WDSL_MIN) return null;
-  var list = wdNode('ol', 'wdsl-steps'), days = season.rounds.filter(function(round) { return round.league; });
+  var list = wdNode('ol', 'wdsl-steps'), weeks = season.rounds.filter(function(round) { return round.league; });
   function add(name, note, done, now) {
     var step = wdNode('li', done ? 'is-done' : now ? 'is-now' : '');
     step.appendChild(wdNode('strong', '', name));
@@ -298,9 +298,9 @@ function wdslSteps(season) {
     if (now && !done) step.setAttribute('aria-current', 'step');
     list.appendChild(step);
   }
-  add('Qualifying round', days.length ? 'Day ' + days.length + ' of ' + WDSL_DAYS : WDSL_DAYS + ' days', days.length === WDSL_DAYS && days.every(wdslDone), days.length > 0);
-  wdslPlan(count).slice(WDSL_DAYS).forEach(function(round, index) {
-    var played = season.rounds[WDSL_DAYS + index];
+  add('Qualifying round', weeks.length ? 'Week ' + weeks.length + ' of ' + WDSL_WEEKS : WDSL_WEEKS + ' weeks', weeks.length === WDSL_WEEKS && weeks.every(wdslDone), weeks.length > 0);
+  wdslPlan(count).slice(WDSL_WEEKS).forEach(function(round, index) {
+    var played = season.rounds[WDSL_WEEKS + index];
     add(wdslRoundName(round), '', played && wdslDone(played), Boolean(played));
   });
   return list;
@@ -445,7 +445,7 @@ function wdslShow() {
     });
   }
   if (season.status === 'finished') nodes.push(wdslPointsTable(season));
-  nodes.push(wdslHead(count === 1 ? '1 player' : count + ' players', season.status !== 'signup' ? '' : count >= WDSL_MIN ? WDSL_DAYS + ' days with ' + wdslGames(count) + ' games each. Then the best ' + wdslGoOn(count) + ' go on.' : 'The number of rounds depends on the number of players.'));
+  nodes.push(wdslHead(count === 1 ? '1 player' : count + ' players', season.status !== 'signup' ? '' : count >= WDSL_MIN ? WDSL_WEEKS + ' weeks with ' + wdslGames(count) + ' games each. Then the best ' + wdslGoOn(count) + ' go on.' : 'The number of rounds depends on the number of players.'));
   if (season.status === 'signup' && steps) nodes.push(steps);
   nodes.push(count ? wdslPlayersByTier(season) : wdNode('p', 'match-empty', 'No confirmed players yet. Be the first!'));
   root.replaceChildren.apply(root, nodes);
