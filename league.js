@@ -126,7 +126,7 @@ function wdslRules(part) {
   head.append(icon, words);
 
   var tiers = wdNode('section', 'rule-panel'), ladder = wdNode('ol', 'tier-ladder');
-  tiers.append(wdNode('h3', '', 'Five dragon tiers'), wdNode('p', '', 'Your MMR decides your tier. Battle.net and ShieldBattery count differently, so each has its own limits. An admin checks the tier before the draw and can correct it.'));
+  tiers.append(wdNode('h3', '', 'From egg to White Dragon'), wdNode('p', '', 'Your MMR decides your tier. Battle.net and ShieldBattery count differently, so each has its own limits. An admin checks the tier before the draw and can correct it.'));
   WDSL_TIERS.forEach(function(tier, index) {
     var step = wdNode('li');
     step.append(wdslTierSign(tier[0]), wdNode('strong', '', tier[3]), wdslTierLimits(index));

@@ -1781,7 +1781,7 @@ body.wd .wd-league-nav button img{width:28px;height:28px;margin:-4px 8px -4px -6
 #wdsl-sent p{margin:0 0 16px;font-size:18px;line-height:1.5}
 #wdsl-seasons:empty{display:none}#wdsl-root{display:grid;gap:26px}
 .tier-mark{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#4A5464;color:#fff;font:800 17px/1 Archivo,sans-serif}
-.tier-s{background:linear-gradient(#46506B,#161B2A)}.tier-a{background:linear-gradient(#6A4405,#2A1800)}.tier-b{background:linear-gradient(#5E1014,#220305)}.tier-c{background:linear-gradient(#143A80,#061230)}.tier-d{background:linear-gradient(#EEF1F7,#A9B2C6)}
+.tier-s{background:radial-gradient(circle at 50% 40%,#D9A53A,#5F3D05)}.tier-a{background:radial-gradient(circle at 50% 40%,#7C5CC9,#2A1760)}.tier-b{background:radial-gradient(circle at 50% 40%,#3F7FD6,#12306E)}.tier-c{background:radial-gradient(circle at 50% 40%,#2F9A72,#0C4030)}.tier-d{background:radial-gradient(circle at 50% 40%,#76819A,#2C3447)}
 .pcard-meta .tier-mark{width:17cqw;height:17cqw;border-radius:4.5cqw;font-size:9.6cqw}
 .wdsl-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}.wdsl-head h3{margin:0;font:800 26px/1.2 Archivo,sans-serif}.wdsl-head p{margin:0;font-size:17px;color:var(--muted)}
 .wdsl-admin{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}.wdsl-admin .wd-form-hint{margin:0}.wdsl-admin button{font-family:inherit}.wdsl-admin button:disabled,.score-card button:disabled{opacity:.45;cursor:default}
@@ -1895,6 +1895,8 @@ html[data-night] .game-action:not(.is-sent){color:#fff}
 .quali-until strong{color:var(--ink)}@media(max-width:700px){.game-day{justify-content:center}}
 .wdsl-contact{font-size:15px;color:var(--muted);overflow-wrap:anywhere}.wdsl-contact strong{color:var(--ink)}.wdsl-cell .wdsl-contact{display:block;margin-top:6px}.duel-side .wdsl-contact{display:block;margin-top:4px}
 #wdsl-guest-note{margin:0 0 16px}
+.tier-mark img{left:5%;top:5%;width:90%;height:90%}.tier-s img{left:-3%;top:2%;width:134%;height:134%}.tier-a img{left:1%;top:-6%;width:134%;height:134%}.tier-ladder .tier-mark img{inset:5% auto auto 5%;width:90%;height:90%}
+@media(min-width:1001px){.tier-ladder .tier-mark{width:132px;height:132px;border-radius:28px}}html[data-night] .course li::before{color:#fff}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:var(--card);color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}

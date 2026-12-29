@@ -880,5 +880,10 @@ window.WD_KO = {
  "The week is not fixed yet.": "기간이 아직 정해지지 않았습니다.",
  "Set week and maps": "기간과 맵 정하기",
  "Change week and maps": "기간과 맵 변경",
- "to": "~"
+ "to": "~",
+ "From egg to White Dragon": "알에서 백룡까지",
+ "Young Dragon": "어린 용",
+ "Hatchling": "새끼 용",
+ "Baby Dragon": "아기 용",
+ "Egg": "용의 알"
 };
