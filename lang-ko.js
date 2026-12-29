@@ -885,5 +885,11 @@ window.WD_KO = {
  "Young Dragon": "어린 용",
  "Hatchling": "새끼 용",
  "Baby Dragon": "아기 용",
- "Egg": "용의 알"
+ "Egg": "용의 알",
+ "Five tiers": "다섯 티어",
+ "Master": "마스터",
+ "Diamond": "다이아몬드",
+ "Gold": "골드",
+ "Silver": "실버",
+ "Bronze": "브론즈"
 };

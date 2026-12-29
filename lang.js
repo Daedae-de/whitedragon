@@ -106,15 +106,10 @@
 
   var ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'data-label'], originals = new WeakMap(), touched = [];
   function isContent(node) { return node.closest(OWN_TEXT) && !node.closest('#tab-about,.admin-preview,#apply-card,.rule-sheet'); }
-  // The top WDSL tier has the same name as the clan; only the tier is translated (words: "White Dragon tier").
-  function wordFor(element, value) {
-    var isTier = value.trim() === 'White Dragon' && element && element.closest('#tab-wdsl,.tier-ladder,.tier-mark');
-    return ko(isTier ? 'White Dragon tier' : value);
-  }
   function text(node) {
     var old = originals.get(node);
     if (old && node.data === old.ko) return;
-    var word = wordFor(node.parentElement, node.data);
+    var word = ko(node.data);
     if (!word || !node.parentNode || isContent(node.parentNode)) return;
     // An option without its own value would otherwise send the Korean text.
     if (node.parentNode.nodeName === 'OPTION' && !node.parentNode.hasAttribute('value')) node.parentNode.value = node.parentNode.value;
@@ -127,7 +122,7 @@
     ATTRIBUTES.forEach(function(name) {
       var value = node.getAttribute(name), store = originals.get(node) || {};
       if (!value || (store[name] && store[name].ko === value)) return;
-      var word = wordFor(node, value);
+      var word = ko(value);
       if (!word) return;
       if (!originals.has(node)) { originals.set(node, store); touched.push(new WeakRef(node)); }
       store[name] = { en: value, ko: word };

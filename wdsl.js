@@ -1,15 +1,15 @@
 // WD Star League: registration, tiers by MMR, random draw, scores.
 // Firestore: wdsl_seasons (public, written by admins), wdsl_signups and
 // wdsl_reports (anyone can send one, only admins can read them).
-// Five tiers, strongest first: the clan dragon grows up from the egg.
+// Five tiers, strongest first.
 // key (saved in Firestore), lowest rating on Battle.net and on ShieldBattery, name, picture.
 // The two ladders use different scales.
 var WDSL_TIERS = [
-  ['S', 2100, 1700, 'White Dragon', 'images/tier-white.webp'],
-  ['A', 1900, 1500, 'Young Dragon', 'images/tier-young.webp'],
-  ['B', 1700, 1300, 'Hatchling', 'images/tier-hatchling.webp'],
-  ['C', 1500, 1100, 'Baby Dragon', 'images/tier-baby.webp'],
-  ['D', 0, 0, 'Egg', 'images/tier-egg.webp']
+  ['S', 2100, 1700, 'Master', 'images/tier-master.webp'],
+  ['A', 1900, 1500, 'Diamond', 'images/tier-diamond.webp'],
+  ['B', 1700, 1300, 'Gold', 'images/tier-gold.webp'],
+  ['C', 1500, 1100, 'Silver', 'images/tier-silver.webp'],
+  ['D', 0, 0, 'Bronze', 'images/tier-bronze.webp']
 ];
 var WDSL_SOURCES = { bnet: 'Battle.net', sb: 'ShieldBattery', unknown: 'not sure' };
 var WDSL_MIN = 4, WDSL_MAX = 64;
