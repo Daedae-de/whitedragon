@@ -255,7 +255,7 @@ function wdslZones() {
 function wdslDayDialog(season, match, key) {
   var plan = wdslDay(key), staff = wdslStaff(), made = wdslDialog(plan ? 'Change match day' : 'Enter match day', season, match), form = wdNode('form', 'wd-form day-form'), fields = wdNode('div', 'wd-fields'), inputs = {};
   function field(name, label, input, value) {
-    var cell = wdNode('div', name === 'date' ? 'is-full' : ''), text = wdNode('label', '', label);
+    var cell = wdNode('div', name === 'tz' ? 'is-full' : ''), text = wdNode('label', '', label);
     input.id = 'wdsl-day-' + name; text.htmlFor = input.id; input.required = true; input.value = value; inputs[name] = input;
     cell.append(text, input); fields.appendChild(cell);
   }
