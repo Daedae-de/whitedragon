@@ -153,7 +153,7 @@ function wdslRules(part) {
   var deck = wdNode('div', 'deck rule-deck');
   deck.append(
     wdslRuleCard('violet', 'draw', 'Your opponents', 'Week 1: your own tier first. Week 2 and 3: players with similar points, then your own tier. First knockout round: the upper half of the table against the lower half. After that the draw is random.'),
-    wdslRuleCard('blue', 'day', 'Match day', 'You agree on a day with your opponent and enter it on this website. You can move it two times.'),
+    wdslRuleCard('blue', 'day', 'Match day', 'You agree on a day with your opponent and enter it on this website in your own time zone. You can move it two times.'),
     wdslRuleCard('gold', 'until', 'Deadline', 'The admins set the last day of the registration, the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.'),
     wdslRuleCard('win', 'map', 'Maps', 'Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.'),
     wdslRuleCard('violet', 'race', 'Your race', 'You play the whole season with the race of your registration.'),
@@ -199,9 +199,15 @@ function wdslMine(season, match) {
 
 // ---- Match days ----
 function wdslDay(key) { return wdsl.dates && wdsl.dates[key] || null; }
+// The day on a card is the German day. Everybody in another time zone also sees their own day and time.
+function wdslLocal(instant) {
+  var clock = wdslZoneClock(instant, wdslOwnZone()), german = wdslZoneClock(instant, 'Europe/Berlin');
+  if (clock.date === german.date && clock.time === german.time) return '';
+  return parseClanDate(clock.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + clock.time;
+}
 function wdslWhen(plan) {
   var date = parseClanDate(plan.date), dual = wdMatchDualTime(plan.date, plan.time, plan.tz);
-  return { day: date ? date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' }) : plan.date, time: dual ? dual.combined : plan.time + ' ' + plan.tz, local: dual ? wdLocalTime(dual.instant) : '', instant: dual ? dual.instant : 0 };
+  return { day: date ? date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' }) : plan.date, time: dual ? dual.combined : plan.time + ' ' + plan.tz, local: dual ? wdslLocal(dual.instant) : '', instant: dual ? dual.instant : 0 };
 }
 function wdslDayLine(season, match, key) {
   var plan = wdslDay(key), box = wdNode('div', 'duel-day'), staff = wdslStaff();
@@ -224,6 +230,28 @@ function wdslDialog(titleText, season, match) {
   dialog.addEventListener('close', function() { dialog.remove(); });
   return { dialog: dialog, card: card };
 }
+// Players enter the time in their own time zone. It is saved in German time, so everybody sees the same moment.
+var WDSL_ZONES = [['Europe/Berlin', 'CET (Germany)'], ['America/New_York', 'EST (US East)'], ['America/Los_Angeles', 'PST (US West)'], ['Asia/Seoul', 'KST (Korea)']];
+function wdslOwnZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin'; } catch (e) { return 'Europe/Berlin'; } }
+function wdslZoneClock(instant, zone) {
+  var parts = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(instant)).forEach(function(part) { parts[part.type] = part.value; });
+  return { date: parts.year + '-' + parts.month + '-' + parts.day, time: parts.hour + ':' + parts.minute };
+}
+function wdslZoneOffset(instant, zone) { var clock = wdslZoneClock(instant, zone); return Date.parse(clock.date + 'T' + clock.time + ':00Z') - Math.floor(instant / 60000) * 60000; }
+function wdslZoneInstant(date, time, zone) {
+  var wall = Date.parse(date + 'T' + time + ':00Z');
+  if (isNaN(wall)) return null;
+  // Two offsets are possible around a change of the clocks. One of them gives the same time back.
+  var found = [wall - 864e5, wall + 864e5].map(function(near) { return wall - wdslZoneOffset(near, zone); }).find(function(instant) { var clock = wdslZoneClock(instant, zone); return clock.date === date && clock.time === time; });
+  return found === undefined ? null : found;
+}
+function wdslZones() {
+  var own = wdslOwnZone(), known = WDSL_ZONES.some(function(zone) { return zone[0] === own; });
+  if (known) return WDSL_ZONES;
+  var minutes = Math.round(wdslZoneOffset(Date.now(), own) / 60000), size = Math.abs(minutes), text = 'UTC' + (minutes < 0 ? '−' : '+') + Math.floor(size / 60) + (size % 60 ? ':' + String(size % 60).padStart(2, '0') : '');
+  return [[own, 'Your time (' + own.split('/').pop().replace(/_/g, ' ') + ', ' + text + ')']].concat(WDSL_ZONES);
+}
 function wdslDayDialog(season, match, key) {
   var plan = wdslDay(key), staff = wdslStaff(), made = wdslDialog(plan ? 'Change match day' : 'Enter match day', season, match), form = wdNode('form', 'wd-form day-form'), fields = wdNode('div', 'wd-fields'), inputs = {};
   function field(name, label, input, value) {
@@ -233,16 +261,23 @@ function wdslDayDialog(season, match, key) {
   }
   var date = document.createElement('input'), time = document.createElement('input'), zone = document.createElement('select');
   date.type = 'date'; time.type = 'time';
-  zone.append(new Option('CET', 'CET'), new Option('EST', 'EST'));
-  field('date', 'Date', date, plan ? plan.date : ''); field('time', 'Time', time, plan ? plan.time : ''); field('tz', 'Time zone', zone, plan ? plan.tz : 'CET');
+  wdslZones().forEach(function(entry) { zone.append(new Option(entry[1], entry[0])); });
+  var home = wdslOwnZone(), saved = plan ? wdslWhen(plan).instant : 0, start = saved ? wdslZoneClock(saved, home) : plan;
+  if (plan && !saved) home = plan.tz === 'EST' ? 'America/New_York' : 'Europe/Berlin';
+  field('date', 'Date', date, start ? start.date : ''); field('time', 'Time', time, start ? start.time : ''); field('tz', 'Time zone', zone, home);
   var hint = wdNode('p', 'wd-form-hint'), actions = wdNode('div', 'notice-actions'), save = wdNode('button', 'winter-primary', 'Save match day');
   hint.setAttribute('role', 'status');
   function preview() {
-    var result = date.value && time.value ? wdResolveMatchTime(date.value, time.value, zone.value) : null;
+    var result = null;
+    if (date.value && time.value) {
+      var instant = wdslZoneInstant(date.value, time.value, zone.value), clock = instant === null ? null : wdslZoneClock(instant, 'Europe/Berlin');
+      result = clock ? wdResolveMatchTime(clock.date, clock.time, 'CET') : { error: 'This local time does not exist because the clocks move forward. Choose another time.' };
+      result.clock = clock;
+    }
     var round = season.rounds[key.split('-')[1]] || {};
-    if (result && !result.error && !staff && round.until && date.value > round.until) result = { error: 'This day is after the deadline.' };
-    if (result && !result.error && !staff && round.from && date.value < round.from) result = { error: 'This round has not started on that day.' };
-    hint.textContent = result ? result.error || result.combined : !plan ? 'Agree on the day with your opponent first.' : staff ? 'You are an admin: this does not count as a change.' : plan.moves ? 'This is the last change.' : 'You can change the day two times.';
+    if (result && !result.error && !staff && round.until && result.clock.date > round.until) result = { error: 'This day is after the deadline.' };
+    if (result && !result.error && !staff && round.from && result.clock.date < round.from) result = { error: 'This round has not started on that day.' };
+    hint.textContent = result ? result.error || wdslDayText(result.clock.date) + ', ' + result.combined : !plan ? 'Agree on the day with your opponent first.' : staff ? 'You are an admin: this does not count as a change.' : plan.moves ? 'This is the last change.' : 'You can change the day two times.';
     return result;
   }
   form.addEventListener('input', preview); preview();
@@ -254,9 +289,9 @@ function wdslDayDialog(season, match, key) {
     event.preventDefault();
     var result = preview();
     if (!result || result.error) return;
-    if (plan && plan.date === date.value && plan.time === time.value && plan.tz === zone.value) { made.dialog.close(); return; }
+    if (plan && saved === result.instant) { made.dialog.close(); return; }
     save.disabled = true;
-    wdslDb('wdsl_dates').doc(key).set({ season: season.id, date: date.value, time: time.value, tz: zone.value, moves: plan ? plan.moves + (staff ? 0 : 1) : 0, uid: firebase.auth().currentUser.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+    wdslDb('wdsl_dates').doc(key).set({ season: season.id, date: result.clock.date, time: result.clock.time, tz: 'CET', moves: plan ? plan.moves + (staff ? 0 : 1) : 0, uid: firebase.auth().currentUser.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
       .then(function() { made.dialog.close(); alert('Match day saved.'); }, function(error) { save.disabled = false; wdslError(error); });
   };
   made.dialog.showModal();
@@ -404,6 +439,7 @@ function wdslGameRow(season, roundIndex, matchIndex, own) {
     if (own) { line.appendChild(wdNode('span', '', 'Game ' + match.game)); if (map) line.appendChild(wdNode('span', 'live-name', map));
       var me = currentUser && wdAccountMember(currentUser), contact = !match.w && wdslContact(season, me && a.memberId === me.id ? b : a); if (contact) line.prepend(contact); }
     if (plan) line.append(wdNode('strong', '', when.day), wdNode('span', '', when.time));
+    if (plan && when.local) { var mine = wdNode('span'); mine.append(wdNode('span', '', 'Your time'), ' ', wdNode('span', '', when.local)); line.appendChild(mine); }
     if (may) line.appendChild(wdslButton(plan ? 'Change day' : 'Enter match day', 'ov-link', function() { wdslDayDialog(season, match, key); }));
     cell.appendChild(line);
   }

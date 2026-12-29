@@ -869,7 +869,7 @@ window.WD_KO = {
  "3 weeks with 5 games each. Everybody plays, nobody is out. The points decide who goes on.": "3주 동안 매주 5경기를 치릅니다. 모두 끝까지 참가하며 탈락은 없습니다. 포인트로 진출자가 정해집니다.",
  "With fewer than 9 players there are 2 to 4 games a week.": "선수가 9명보다 적으면 매주 2~4경기를 치릅니다.",
  "Week 1: your own tier first. Week 2 and 3: players with similar points, then your own tier. First knockout round: the upper half of the table against the lower half. After that the draw is random.": "1주차: 같은 티어부터 만납니다. 2~3주차: 포인트가 비슷한 선수, 그다음 같은 티어 순으로 만납니다. 토너먼트 첫 라운드: 순위표 위쪽 절반과 아래쪽 절반이 만납니다. 그 후에는 무작위 추첨입니다.",
- "You agree on a day with your opponent and enter it on this website. You can move it two times.": "상대와 날짜를 정하고 이 웹사이트에 입력합니다. 날짜는 두 번까지 바꿀 수 있습니다.",
+ "You agree on a day with your opponent and enter it on this website in your own time zone. You can move it two times.": "상대와 날짜를 정해 이 웹사이트에 본인 시간대로 입력합니다. 두 번까지 변경할 수 있습니다.",
  "The admins set the last day of the registration, the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.": "관리자가 참가 신청 마감일, 예선 3주의 일정과 각 토너먼트 라운드의 마감일을 정합니다. 기한 내에 치르지 못한 경기는 관리자가 결정합니다.",
  "Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.": "예선: 관리자가 매주 맵을 정합니다. 토너먼트: 첫 맵은 상대와 함께 정하고, 다음 맵은 패자가 고릅니다.",
  "This round has not started on that day.": "그날은 이 라운드가 아직 시작되지 않았습니다.",
@@ -905,5 +905,7 @@ window.WD_KO = {
  "Players can register until 23:59 CET on this day. Leave it empty if there is no deadline yet.": "이 날 23:59 CET까지 신청할 수 있습니다. 아직 마감일이 없으면 비워 두세요.",
  "This day is already over. Choose a later day.": "이미 지난 날짜입니다. 이후 날짜를 선택하세요.",
  "WDSL registration ends": "WDSL 참가 신청 마감",
- "No confirmed players yet.": "아직 승인된 선수가 없습니다."
+ "No confirmed players yet.": "아직 승인된 선수가 없습니다.",
+ "PST (US West)": "PST (미국 서부)",
+ "KST (Korea)": "KST (한국)"
 };
