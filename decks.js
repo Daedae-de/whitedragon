@@ -208,6 +208,7 @@ async function wdBwclRemoveSeason(season) {
   }).catch(function(error) { alert('Season not removed: ' + (error && error.message || error)); });
 }
 function wdDrawLeague() {
+  if (window.wdOverviewLeague) wdOverviewLeague();
   var box = document.getElementById('bwcl-standings');
   if (!box) return;
   var seasons = wdBwclSeasons(), season = seasons.find(function(entry) { return entry.season === wdBwclSeason; }) || seasons[0], current = season === seasons[0];
@@ -258,7 +259,7 @@ function wdItemMatch(item) {
 }
 function wdItemLook(item) {
   var match = wdItemMatch(item);
-  if (!match) return { kind: 'clan', logo: wdTeamLogo({ name: 'White Dragon', logo: 'images/crest.png' }) };
+  if (!match) return { kind: 'clan', logo: wdTeamLogo(item.wdsl ? { name: 'WD Star League', logo: 'images/wdsl.webp' } : { name: 'White Dragon', logo: 'images/crest.png' }) };
   var view = wdMatchView(match);
   return { kind: view.kind, view: view, logo: wdTeamLogo(view.teams[1]) };
 }
