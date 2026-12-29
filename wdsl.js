@@ -112,12 +112,12 @@ function wdslError(error) {
 function wdslSave(season, change) { return wdslDb('wdsl_seasons').doc(season.id).set(change, { merge: true }).catch(wdslError); }
 function wdslCopy(value) { return JSON.parse(JSON.stringify(value)); }
 
-function wdslStartSeason() {
+function wdslStartSeason(closing) {
   var number = wdsl.seasons.reduce(function(top, season) { return Math.max(top, season.number); }, 0) + 1;
   wdsl.shown = 's' + number;
   // The Discord names of the last season are not needed any more.
   Object.keys(wdsl.contacts).forEach(wdslDropContact);
-  wdslDb('wdsl_seasons').doc('s' + number).set({ number: number, status: 'signup', players: [], rounds: [], createdAt: Date.now() }).catch(wdslError);
+  wdslDb('wdsl_seasons').doc('s' + number).set(Object.assign({ number: number, status: 'signup', players: [], rounds: [], createdAt: Date.now() }, closing)).catch(wdslError);
 }
 function wdslAddPlayer(season, data) {
   if (season.players.some(function(player) { return wdslPlain(player.name) === wdslPlain(data.name); })) { alert('This player is already registered.'); return null; }
@@ -383,16 +383,19 @@ function wdslShow() {
   if (!root) return;
   wdslAdminListeners(); wdslContactListener(); wdslOverview();
   var staff = wdslStaff(), season = wdsl.seasons.find(function(entry) { return entry.id === wdsl.shown; }) || wdsl.seasons[0], newest = season === wdsl.seasons[0], nodes = [];
-  document.getElementById('wdsl-lead').textContent = !season ? 'Our own 1v1 tournament. Guests are welcome.' : season.status === 'signup' ? 'Registration is open. Members and guests can play.' : season.status === 'running' ? 'The tournament is running.' : 'Final results';
+  document.getElementById('wdsl-lead').textContent = !season ? 'Our own 1v1 tournament. Guests are welcome.' : wdslOpen(season) ? 'Registration is open. Members and guests can play.' : season.status === 'signup' ? 'Registration is closed. The draw follows soon.' : season.status === 'running' ? 'The tournament is running.' : 'Final results';
   document.getElementById('wdsl-title').textContent = season ? 'WD Star League season ' + season.number : 'WD Star League';
-  form.hidden = !(season && newest && season.status === 'signup');
+  // After the last day only admins can still add players.
+  form.hidden = !(season && newest && season.status === 'signup' && (staff || wdslOpen(season)));
+  document.getElementById('wdsl-lead').after(wdslClosingLine(season));
+  wdslClosingTimer(wdsl.seasons[0]);
   var pills = document.getElementById('wdsl-seasons');
   pills.replaceChildren.apply(pills, wdsl.seasons.length > 1 ? wdsl.seasons.map(function(entry) {
     var button = wdslButton('Season ' + entry.number, '', function() { wdsl.shown = entry.id; wdslShow(); });
     button.setAttribute('aria-pressed', String(entry === season)); return button;
   }) : []);
   var admin = wdNode('div', 'wdsl-admin');
-  if (staff && (!season || newest && season.status === 'finished')) admin.appendChild(wdslButton('Open registration for season ' + (season ? season.number + 1 : 1), 'winter-primary', wdslStartSeason));
+  if (staff && (!season || newest && season.status === 'finished')) admin.appendChild(wdslButton('Open registration for season ' + (season ? season.number + 1 : 1), 'winter-primary', function() { wdslClosingDialog(null); }));
   if (!season) {
     nodes.push(wdNode('p', 'match-empty', wdsl.failed && staff ? 'The Firestore rules for the WD Star League are missing.' : wdsl.ready || wdsl.failed ? 'The next season has not started yet. Registration opens here.' : 'Loading…'));
     if (admin.childNodes.length) nodes.push(admin);
@@ -401,11 +404,11 @@ function wdslShow() {
   var count = season.players.length, steps = wdslSteps(season), round = season.rounds[season.rounds.length - 1];
   if (season.status === 'finished') nodes.push(wdslPodium(season));
   if (staff && season.status === 'signup') {
-    var ready = count >= WDSL_MIN, draw = wdslButton('Close registration and draw', 'winter-primary', async function() {
-      if (await wdConfirm('Close the registration and draw the first matches? ' + count + ' players take part.')) wdslDraw(season);
+    var ready = count >= WDSL_MIN, open = wdslOpen(season), draw = wdslButton(open ? 'Close registration and draw' : 'Draw the first matches', 'winter-primary', async function() {
+      if (await wdConfirm((open ? 'Close the registration and draw the first matches? ' : 'Draw the first matches? ') + count + ' players take part.')) wdslDraw(season);
     });
     draw.disabled = !ready;
-    admin.append(draw, wdNode('p', 'wd-form-hint', ready ? 'You can change the tier under each card before the draw.' : 'The draw needs at least ' + WDSL_MIN + ' confirmed players.'));
+    admin.append(draw, wdslButton(season.closes ? 'Change registration deadline' : 'Set registration deadline', 'league-button', function() { wdslClosingDialog(season); }), wdNode('p', 'wd-form-hint', ready ? 'You can change the tier under each card before the draw.' : 'The draw needs at least ' + WDSL_MIN + ' confirmed players.'));
     nodes.push(wdslSignupList(season));
   }
   if (staff && season.status === 'running') {
@@ -447,7 +450,7 @@ function wdslShow() {
   if (season.status === 'finished') nodes.push(wdslPointsTable(season));
   nodes.push(wdslHead(count === 1 ? '1 player' : count + ' players', season.status !== 'signup' ? '' : count >= WDSL_MIN ? WDSL_WEEKS + ' weeks with ' + wdslGames(count) + ' games each. Then the best ' + wdslGoOn(count) + ' go on.' : 'The number of rounds depends on the number of players.'));
   if (season.status === 'signup' && steps) nodes.push(steps);
-  nodes.push(count ? wdslPlayersByTier(season) : wdNode('p', 'match-empty', 'No confirmed players yet. Be the first!'));
+  nodes.push(count ? wdslPlayersByTier(season) : wdNode('p', 'match-empty', wdslOpen(season) ? 'No confirmed players yet. Be the first!' : 'No confirmed players yet.'));
   root.replaceChildren.apply(root, nodes);
   wdslFormState(season);
 }
@@ -488,7 +491,7 @@ function wdslFormState(season) {
   form.addEventListener('submit', function(event) {
     event.preventDefault();
     var season = wdsl.seasons[0], data = wdslFormData(), button = document.getElementById('wdsl-send');
-    if (!season || season.status !== 'signup') { alert('The registration is closed.'); return; }
+    if (!season || season.status !== 'signup' || !wdslStaff() && !wdslOpen(season)) { wdslShow(); alert('The registration is closed.'); return; }
     if (form.elements.website.value) return;
     if (data.mmr === null) { alert('Enter your MMR as a number, for example 1850.'); return; }
     button.disabled = true;

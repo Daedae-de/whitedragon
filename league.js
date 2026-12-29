@@ -154,7 +154,7 @@ function wdslRules(part) {
   deck.append(
     wdslRuleCard('violet', 'draw', 'Your opponents', 'Week 1: your own tier first. Week 2 and 3: players with similar points, then your own tier. First knockout round: the upper half of the table against the lower half. After that the draw is random.'),
     wdslRuleCard('blue', 'day', 'Match day', 'You agree on a day with your opponent and enter it on this website. You can move it two times.'),
-    wdslRuleCard('gold', 'until', 'Deadline', 'The admins set the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.'),
+    wdslRuleCard('gold', 'until', 'Deadline', 'The admins set the last day of the registration, the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.'),
     wdslRuleCard('win', 'map', 'Maps', 'Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.'),
     wdslRuleCard('violet', 'race', 'Your race', 'You play the whole season with the race of your registration.'),
     wdslRuleCard('win', 'replay', 'Score and replays', 'Clan members enter the score and add the replay of every game. An admin confirms it. If two guests play, they send both to an admin on Discord.'),
@@ -306,6 +306,51 @@ function wdslRoundDialog(season, index) {
   };
   made.dialog.showModal();
 }
+// ---- Last day of the registration, set by the admins ----
+// closes is the day, closesAt the exact end of that day in Germany (0 = no deadline).
+function wdslOpen(season) { return season.status === 'signup' && !(season.closesAt && Date.now() >= season.closesAt); }
+function wdslClosing(day) { return { closes: day, closesAt: day ? wdResolveMatchTime(day, '23:59', 'CET').instant + 60000 : 0 }; }
+function wdslClosingText(season) {
+  if (!season || !season.closesAt || !wdslOpen(season)) return null;
+  var line = wdNode('p', 'quali-day'), text = wdNode('span');
+  text.append(wdNode('span', '', 'Register until'), ' ', wdNode('strong', '', wdslDayText(season.closes)), ', 23:59 CET');
+  line.appendChild(text); return line;
+}
+function wdslClosingLine(season) {
+  var old = document.getElementById('wdsl-closing'), line = wdslClosingText(season) || wdNode('p');
+  if (old) old.remove();
+  line.id = 'wdsl-closing'; line.hidden = !line.childNodes.length; return line;
+}
+// An open page closes the form by itself when the time is over.
+var wdslClosingWait = null;
+function wdslClosingTimer(season) {
+  clearTimeout(wdslClosingWait);
+  var left = season && season.closesAt ? season.closesAt - Date.now() : 0;
+  if (left > 0 && left < 864e5) wdslClosingWait = setTimeout(wdslShow, left + 500);
+}
+// Without a season the dialog opens a new one.
+function wdslClosingDialog(season) {
+  var made = wdslDialog(season ? 'Registration deadline' : 'Open registration', season, null), form = wdNode('form', 'wd-form day-form'), fields = wdNode('div', 'wd-fields'), cell = wdNode('div', 'is-full'), label = wdNode('label', '', 'Last day'), day = document.createElement('input');
+  made.card.querySelector('.score-names').remove();
+  day.type = 'date'; day.id = 'wdsl-closes'; label.htmlFor = day.id; day.value = season && season.closes || ''; day.required = Boolean(season);
+  cell.append(label, day); fields.appendChild(cell);
+  var note = season ? 'Players can register until 23:59 CET on this day. After that only admins can add players.' : 'Players can register until 23:59 CET on this day. Leave it empty if there is no deadline yet.';
+  var hint = wdNode('p', 'wd-form-hint', note), actions = wdNode('div', 'notice-actions'), save = wdNode('button', 'winter-primary', season ? 'Save' : 'Open registration');
+  hint.setAttribute('role', 'status'); save.type = 'submit';
+  day.oninput = function() { hint.textContent = note; };
+  actions.append(save, wdslButton('Cancel', 'league-button', function() { made.dialog.close(); }));
+  if (season && season.closes) actions.append(wdslButton('Remove deadline', 'league-button is-danger', function() { wdslSave(season, wdslClosing('')).then(function() { made.dialog.close(); }); }));
+  form.append(fields, hint, actions); made.card.appendChild(form);
+  form.onsubmit = function(event) {
+    event.preventDefault();
+    var closing = wdslClosing(day.value);
+    if (day.value && closing.closesAt <= Date.now()) { hint.textContent = 'This day is already over. Choose a later day.'; return; }
+    save.disabled = true;
+    if (!season) { wdslStartSeason(closing); made.dialog.close(); return; }
+    wdslSave(season, closing).then(function() { made.dialog.close(); });
+  };
+  made.dialog.showModal();
+}
 // The clan calendar shows the first and the last day of a qualifying week and the matches of the knockout rounds.
 function wdslCalendarItems() {
   var items = [];
@@ -314,6 +359,7 @@ function wdslCalendarItems() {
     if (date) items.push({ key: calendarDateKey(date), time: date.getTime(), kind: 'event', wdsl: plan, wdslKey: key, title: 'WDSL ' + title });
   }
   wdsl.seasons.forEach(function(season) {
+    if (season.status === 'signup' && season.closes) add(season.id + '-closes', { date: season.closes }, 'registration ends');
     season.rounds.forEach(function(round, index) {
       if (round.league) {
         if (round.from) add(season.id + '-' + index + '-from', { date: round.from }, wdslRoundName(round) + ' starts');
@@ -468,11 +514,13 @@ function wdslOverview() {
   var season = wdsl.seasons[0];
   box.hidden = !season || season.status !== 'signup' && season.status !== 'running';
   if (box.hidden) { box.replaceChildren(); return; }
-  var card = wdNode('div', 'ov-league'), icon = document.createElement('img'), copy = wdNode('div', 'ov-league-copy'), actions = wdNode('div', 'ov-league-actions'), open = season.status === 'signup';
+  var card = wdNode('div', 'ov-league'), icon = document.createElement('img'), copy = wdNode('div', 'ov-league-copy'), actions = wdNode('div', 'ov-league-actions'), signup = season.status === 'signup', open = wdslOpen(season);
   icon.src = 'images/wdsl.webp'; icon.alt = '';
   copy.append(wdNode('h2', '', 'WD Star League season ' + season.number));
-  if (open) {
-    copy.append(wdNode('p', 'ov-league-state', 'Registration is open'), wdNode('p', '', 'Our own 1v1 tournament for all levels. Members and guests can play.'));
+  if (signup) {
+    copy.append(wdNode('p', 'ov-league-state', open ? 'Registration is open' : 'Registration is closed'));
+    var closing = wdslClosingText(season); if (closing) copy.append(closing);
+    copy.append(wdNode('p', '', 'Our own 1v1 tournament for all levels. Members and guests can play.'));
     if (season.players.length) copy.append(wdNode('p', 'ov-league-count', season.players.length === 1 ? '1 player' : season.players.length + ' players'));
   } else {
     var index = season.rounds.length - 1, round = season.rounds[index], left = round.matches.filter(function(match) { return !match.w; }).length, list = wdNode('ul', 'ov-league-days');
