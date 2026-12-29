@@ -128,6 +128,29 @@ function wdslAddPlayer(season, data) {
   wdslDb('wdsl_contacts').doc(season.id + '-' + player.id).set({ season: season.id, player: player.id, discord: data.discord, gameId: data.gameId || '' }).catch(wdslError);
   return season.players.concat(player);
 }
+// Clan members whose account an admin has linked to them are in at once, without a confirmation.
+// The Firestore rules check the link, and that a member adds only one player: himself or herself.
+function wdslLinkedMember() {
+  var user = currentReplayUser(), profile = currentUserProfile;
+  if (!user || !isClanWriter(user) || !profile || profile.uid !== user.uid || !profile.memberId) return null;
+  var member = findMemberByHandle(profile.memberId);
+  return member ? { member: member, handle: profile.memberId, name: wdCardName({ name: profile.memberId }) } : null;
+}
+function wdslJoinsAtOnce(season, data) {
+  var link = wdslLinkedMember();
+  return Boolean(link && !wdslStaff() && [link.name, link.member.name, link.member.id].some(function(name) { return wdslPlain(name) === wdslPlain(data.name); }) && (season.joined || []).indexOf(link.handle) < 0);
+}
+function wdslJoin(season, data) {
+  var link = wdslLinkedMember(), db = firebase.firestore(), place = wdslDb('wdsl_seasons').doc(season.id), id = 'p' + Date.now().toString(36) + (wdslRandom() % 1296).toString(36);
+  return db.runTransaction(function(transaction) {
+    return transaction.get(place).then(function(doc) {
+      var now = doc.data(), players = now.players || [];
+      if (players.length >= WDSL_MAX) throw new Error('full');
+      transaction.update(place, { joined: (now.joined || []).concat(link.handle), players: players.concat({ id: id, name: link.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, memberId: link.member.id }) });
+      transaction.set(wdslDb('wdsl_contacts').doc(season.id + '-' + id), { season: season.id, player: id, discord: data.discord, gameId: data.gameId });
+    });
+  });
+}
 function wdslDraw(season) {
   var rounds = wdslCopy(season.rounds).concat(wdslDrawRound(season));
   return wdslSave(season, { status: 'running', rounds: rounds });
@@ -473,7 +496,11 @@ function wdslFormState(season) {
   var form = document.getElementById('wdsl-signup'), staff = wdslStaff(), sent = !staff && wdslSent(season), member = currentUser && !staff ? wdAccountMember(currentUser) : null;
   document.getElementById('wdsl-form-title').textContent = staff ? 'Add a player' : 'Register for season ' + season.number;
   document.getElementById('wdsl-send').textContent = staff ? 'Add player' : 'Register';
-  document.getElementById('wdsl-fields').hidden = sent; document.getElementById('wdsl-sent').hidden = !sent;
+  var link = staff ? null : wdslLinkedMember(), inside = link && !wdsl.another && season.players.find(function(player) { return player.memberId === link.member.id; }) || null;
+  document.getElementById('wdsl-fields').hidden = sent || inside; document.getElementById('wdsl-sent').hidden = !sent && !inside;
+  document.getElementById('wdsl-sent-text').textContent = inside ? 'You are in this season. Your card is below.' : 'Your registration has been sent. An admin checks it, then your card appears below. Please accept friend requests on Discord, so that your opponents can reach you.';
+  document.getElementById('wdsl-guest-note').hidden = Boolean(inside);
+  document.getElementById('wdsl-guest-note').textContent = link ? 'Your account is linked to ' + link.name + '. When you register yourself, you are in at once.' : 'Guests do not need an account on this website. An admin checks your Discord name and your rating before you can play.';
   document.getElementById('wdsl-private').hidden = staff; form.elements.discord.required = !staff; form.elements.consent.required = !staff;
   // Members do not have to type what the clan already knows.
   if (member && wdslFilled !== member.id && !form.elements.player.value) {
@@ -483,6 +510,7 @@ function wdslFormState(season) {
     if (member.country && member.country !== 'Global') form.elements.country.value = member.country;
   }
   wdslFormPreview();
+  if (inside) document.getElementById('wdsl-preview').replaceChildren(wdslPlayerCard(inside, { line: wdslTierName(wdslTier(inside)), still: true }));
 }
 (function() {
   var form = document.getElementById('wdsl-signup');
@@ -503,14 +531,20 @@ function wdslFormState(season) {
       return;
     }
     if (season.players.some(function(player) { return wdslPlain(player.name) === wdslPlain(data.name); })) { alert('This player is already registered.'); done(); return; }
-    wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function() {
+    var send = function() { return wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function() {
       try { localStorage.setItem('wdsl_sent', season.id); } catch (e) {}
       form.reset(); wdslShow();
-    }).catch(function(error) {
+    }); };
+    // If the direct way is not possible, an admin confirms the registration as before.
+    var way = wdslJoinsAtOnce(season, data) ? wdslJoin(season, data).then(function() { wdsl.another = false; form.reset(); wdslShow(); alert('You are in! Your card is below.'); }, function(error) {
+      if (error && error.message === 'full') { alert('The season is full.'); return; }
+      return send();
+    }) : send();
+    way.catch(function(error) {
       alert(error && error.code === 'permission-denied' ? 'The registration is not available yet. Please contact a clan admin on Discord.' : 'Your registration could not be sent. Please try again later.');
     }).then(done);
   });
-  document.getElementById('wdsl-again').onclick = function() { try { localStorage.removeItem('wdsl_sent'); } catch (e) {} wdslShow(); };
+  document.getElementById('wdsl-again').onclick = function() { wdsl.another = true; try { localStorage.removeItem('wdsl_sent'); } catch (e) {} wdslShow(); };
 })();
 
 // ---- Results count for the 1v1 record of our members ----

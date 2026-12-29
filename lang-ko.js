@@ -864,7 +864,7 @@ window.WD_KO = {
  "Your registration has been sent. An admin checks it, then your card appears below. Please accept friend requests on Discord, so that your opponents can reach you.": "참가 신청을 보냈습니다. 관리자가 확인하면 아래에 카드가 표시됩니다. 상대가 연락할 수 있도록 디스코드 친구 요청을 수락해 주세요.",
  "Clan members: log in to enter your match days and scores. Guests: your opponent or an admin enters them for you.": "클랜 멤버: 로그인하여 경기 날짜와 결과를 입력하세요. 게스트: 상대나 관리자가 대신 입력합니다.",
  "Discord:": "디스코드:",
- "Members and guests can play. Guests need no account. An admin checks the Discord name and the rating of every player.": "멤버와 게스트 모두 참가할 수 있습니다. 게스트는 가입이 필요 없습니다. 관리자가 모든 선수의 디스코드 이름과 레이팅을 확인합니다.",
+ "Clan members with a linked account are in at once. Guests need no account: an admin first checks their Discord name and rating.": "계정이 연결된 클랜 멤버는 바로 참가합니다. 게스트는 가입이 필요 없으며, 관리자가 먼저 디스코드 이름과 레이팅을 확인합니다.",
  "Clan members enter the score and add the replay of every game. An admin confirms it. If two guests play, they send both to an admin on Discord.": "클랜 멤버가 결과를 입력하고 모든 경기의 리플레이를 추가합니다. 관리자가 확인합니다. 게스트끼리 경기하면 디스코드로 관리자에게 보내 주세요.",
  "3 weeks with 5 games each. Everybody plays, nobody is out. The points decide who goes on.": "3주 동안 매주 5경기를 치릅니다. 모두 끝까지 참가하며 탈락은 없습니다. 포인트로 진출자가 정해집니다.",
  "With fewer than 9 players there are 2 to 4 games a week.": "선수가 9명보다 적으면 매주 2~4경기를 치릅니다.",
@@ -907,5 +907,7 @@ window.WD_KO = {
  "WDSL registration ends": "WDSL 참가 신청 마감",
  "No confirmed players yet.": "아직 승인된 선수가 없습니다.",
  "PST (US West)": "PST (미국 서부)",
- "KST (Korea)": "KST (한국)"
+ "KST (Korea)": "KST (한국)",
+ "You are in this season. Your card is below.": "이번 시즌에 참가 중입니다. 카드는 아래에 있습니다.",
+ "You are in! Your card is below.": "참가 완료! 카드는 아래에 있습니다."
 };

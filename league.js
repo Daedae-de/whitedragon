@@ -136,7 +136,7 @@ function wdslRules(part) {
 
   var course = wdNode('section', 'rule-panel'), way = wdNode('ol', 'course');
   course.append(wdNode('h3', '', 'How a season runs'), way);
-  [['Registration', '', 'Members and guests can play. Guests need no account. An admin checks the Discord name and the rating of every player.'],
+  [['Registration', '', 'Clan members with a linked account are in at once. Guests need no account: an admin first checks their Discord name and rating.'],
     ['Qualifying round', 'Best of 1', '3 weeks with 5 games each. Everybody plays, nobody is out. The points decide who goes on.'],
     ['Round of 16 and quarterfinals', 'Best of 3', 'From here on: if you lose, you are out.'],
     ['Semifinals', 'Best of 5', 'The two losers play for third place, best of 3.'],
