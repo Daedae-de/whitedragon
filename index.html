@@ -197,7 +197,8 @@
         <div class="admin-preview" id="wdsl-preview" aria-hidden="true"></div>
         <div>
           <h3 id="wdsl-form-title">Register</h3>
-          <div id="wdsl-sent" hidden><p>Your registration has been sent. An admin confirms it, then your card appears below.</p><button type="button" class="league-button" id="wdsl-again">Register another player</button></div>
+          <p class="wd-form-hint" id="wdsl-guest-note">Guests do not need an account on this website. An admin checks your Discord name and your rating before you can play.</p>
+          <div id="wdsl-sent" hidden><p>Your registration has been sent. An admin checks it, then your card appears below. Please accept friend requests on Discord, so that your opponents can reach you.</p><button type="button" class="league-button" id="wdsl-again">Register another player</button></div>
           <div id="wdsl-fields">
             <div class="wd-fields">
               <div class="is-wide"><label for="wdsl-player">Player name</label><input id="wdsl-player" name="player" required maxlength="40" autocomplete="off" placeholder="e.g. ShadowDragon"></div>
@@ -206,10 +207,11 @@
               <div class="is-wide"><label for="wdsl-source">Rating from</label><select id="wdsl-source" name="source"><option value="bnet">Battle.net</option><option value="sb">ShieldBattery</option><option value="unknown">I am not sure</option></select></div>
               <div class="is-wide"><label for="wdsl-country">Country</label><input id="wdsl-country" name="country" required maxlength="80" placeholder="e.g. Germany"></div>
               <div class="is-wide"><label for="wdsl-discord">Discord name</label><input id="wdsl-discord" name="discord" required maxlength="100" autocomplete="off"></div>
+              <div class="is-wide"><label for="wdsl-gameid">BattleTag or ShieldBattery name</label><input id="wdsl-gameid" name="gameid" required maxlength="60" autocomplete="off" placeholder="e.g. Shadow#1234"></div>
             </div>
             <div class="application-honeypot" aria-hidden="true"><label for="wdsl-website">Leave this field empty</label><input id="wdsl-website" name="website" tabindex="-1" autocomplete="off"></div>
-            <div id="wdsl-private"><label class="application-consent"><input type="checkbox" name="consent" required> <span>I accept the league rules and agree that my name, race, tier and country are shown on this page.</span></label>
-            <p class="wd-form-hint">The page shows your tier, not your MMR. Only admins see your Discord name. <button type="button" class="sheet-link" onclick="wdslRules()">League rules</button> <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p></div>
+            <div id="wdsl-private"><label class="application-consent"><input type="checkbox" name="consent" required> <span>I accept the league rules and agree that my name, race, tier and country are shown on this page. The clan members in this season can see my Discord name.</span></label>
+            <p class="wd-form-hint">The page shows your tier, not your MMR. Only admins see your BattleTag or ShieldBattery name. <button type="button" class="sheet-link" onclick="wdslRules()">League rules</button> <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p></div>
             <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wdsl-send">Register</button></div>
           </div>
         </div>
@@ -1133,7 +1135,7 @@
             <p>When you apply, we store your player name, country, race, MMR, Discord name, comment and, if you enter them, your Battle.net and ShieldBattery IDs. Clan admins can read this and add notes. We use it only to review your application and to contact you.</p>
 
             <h3>WD Star League</h3>
-            <p>When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Your Discord name can only be read by admins. It is deleted when an admin confirms or declines your registration. You can ask us to remove you at any time.</p>
+            <p>When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. The clan members who play in the same season can see your Discord name, so that they can agree on match days with you. We delete both names when we decline your registration, when you leave the season, or when the next season starts. You can ask us to remove you at any time.</p>
             <p>The match days of the league are public. When you send a score, your replays go to the admins. After they confirm the score, the replays are in our replay archive.</p>
 
             <h3>Calendar answers and admin log</h3>

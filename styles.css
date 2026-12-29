@@ -1893,6 +1893,8 @@ html[data-night] .game-action:not(.is-sent){color:#fff}
 .game-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}body.wd .game-head h4{margin:0}.game-head span{font-size:16px;font-weight:600;color:var(--muted);text-align:right}
 .game-day{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:4px 14px;margin:0 4px 10px;font-size:15px;color:var(--muted)}.game-day strong{color:var(--ink)}.game-day .ov-link{font-size:15px}
 .quali-until strong{color:var(--ink)}@media(max-width:700px){.game-day{justify-content:center}}
+.wdsl-contact{font-size:15px;color:var(--muted);overflow-wrap:anywhere}.wdsl-contact strong{color:var(--ink)}.wdsl-cell .wdsl-contact{display:block;margin-top:6px}.duel-side .wdsl-contact{display:block;margin-top:4px}
+#wdsl-guest-note{margin:0 0 16px}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:var(--card);color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}

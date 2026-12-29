@@ -13,7 +13,7 @@ var WDSL_TIERS = [
 ];
 var WDSL_SOURCES = { bnet: 'Battle.net', sb: 'ShieldBattery', unknown: 'not sure' };
 var WDSL_MIN = 4, WDSL_MAX = 64;
-var wdsl = { seasons: [], signups: [], reports: [], dates: {}, shown: '', failed: false, ready: false, stop: null };
+var wdsl = { seasons: [], signups: [], reports: [], dates: {}, contacts: {}, shown: '', failed: false, ready: false, stop: null };
 
 function wdslAutoTier(mmr, source) { var column = source === 'sb' ? 2 : 1; return WDSL_TIERS.find(function(tier) { return mmr >= tier[column]; })[0]; }
 function wdslTierRange(index, column) {
@@ -115,6 +115,8 @@ function wdslCopy(value) { return JSON.parse(JSON.stringify(value)); }
 function wdslStartSeason() {
   var number = wdsl.seasons.reduce(function(top, season) { return Math.max(top, season.number); }, 0) + 1;
   wdsl.shown = 's' + number;
+  // The Discord names of the last season are not needed any more.
+  Object.keys(wdsl.contacts).forEach(wdslDropContact);
   wdslDb('wdsl_seasons').doc('s' + number).set({ number: number, status: 'signup', players: [], rounds: [], createdAt: Date.now() }).catch(wdslError);
 }
 function wdslAddPlayer(season, data) {
@@ -123,6 +125,7 @@ function wdslAddPlayer(season, data) {
   var member = getFullClanMembersList().find(function(entry) { return wdslPlain(entry.name) === wdslPlain(data.name) || wdslPlain(entry.id) === wdslPlain(data.name); });
   var player = { id: 'p' + Date.now().toString(36) + (wdslRandom() % 1296).toString(36), name: member ? wdCardName(member) : data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country };
   if (member) player.memberId = member.id;
+  wdslDb('wdsl_contacts').doc(season.id + '-' + player.id).set({ season: season.id, player: player.id, discord: data.discord, gameId: data.gameId || '' }).catch(wdslError);
   return season.players.concat(player);
 }
 function wdslDraw(season) {
@@ -179,6 +182,8 @@ function wdslSide(season, match, key) {
   var line = wdNode('span', 'duel-line');
   line.append(wdslTierMark(player), wdNode('span', '', wdslTierName(wdslTier(player))));
   side.append(art, wdNode('strong', 'duel-name', player.name), line);
+  var contact = !match.w && season.status === 'running' && wdslContact(season, player);
+  if (contact) side.appendChild(contact);
   return side;
 }
 function wdslButton(label, className, run) { var button = wdNode('button', className, label); button.type = 'button'; button.onclick = run; return button; }
@@ -217,6 +222,19 @@ function wdslReportLines(season, roundIndex, matchIndex) {
     row.append(text, confirm);
     return row;
   });
+}
+// ---- Discord names ----
+// Not on the public page: admins and the clan members who play in this season see them.
+function wdslDropContact(id) { wdslDb('wdsl_contacts').doc(id).delete().catch(function() {}); }
+function wdslSeesContacts(season) {
+  if (wdslStaff()) return true;
+  var member = currentUser && wdAccountMember(currentUser);
+  return Boolean(member && season.players.some(function(player) { return player.memberId === member.id; }));
+}
+function wdslContact(season, player) {
+  var entry = wdslSeesContacts(season) && wdsl.contacts[season.id + '-' + player.id], line = entry && entry.discord && wdNode('span', 'wdsl-contact');
+  if (line) line.append(wdNode('span', '', 'Discord:'), ' ', wdNode('strong', 'live-name', entry.discord));
+  return line || null;
 }
 function wdslDropReports(key) {
   wdsl.reports.filter(function(report) { return report.match === key; }).forEach(function(report) { wdslDb('wdsl_reports').doc(report.id).delete().catch(function() {}); });
@@ -305,7 +323,7 @@ function wdslPlayersByTier(season) {
     row.setAttribute('aria-label', tier[3]);
     players.forEach(function(player) {
       var card = wdslPlayerCard(player, staff ? { line: wdslRating(player), removeFrom: 'WD Star League', onRemove: async function() {
-        if (await wdConfirm('Remove ' + player.name + ' from this season?')) wdslSave(season, { players: season.players.filter(function(entry) { return entry.id !== player.id; }) });
+        if (await wdConfirm('Remove ' + player.name + ' from this season?')) { wdslDropContact(season.id + '-' + player.id); wdslSave(season, { players: season.players.filter(function(entry) { return entry.id !== player.id; }) }); }
       } } : null);
       if (!staff) { deck.appendChild(card); return; }
       var cell = wdNode('div', 'wdsl-cell'), select = document.createElement('select');
@@ -320,7 +338,7 @@ function wdslPlayersByTier(season) {
           return copy;
         }) });
       };
-      cell.append(card, select); deck.appendChild(cell);
+      cell.append(card, select); var contact = wdslContact(season, player); if (contact) cell.appendChild(contact); deck.appendChild(cell);
     });
     row.append(head, deck); box.appendChild(row);
   });
@@ -333,6 +351,7 @@ function wdslSignupList(season) {
   waiting.forEach(function(entry) {
     var row = wdNode('div', 'waiting-row'), text = wdNode('div'), actions = wdNode('div', 'waiting-actions');
     text.append(wdNode('strong', 'live-name', entry.name), wdNode('span', '', [entry.race, entry.country].join(', ')), wdNode('span', '', entry.mmr + ' MMR, ' + WDSL_SOURCES[entry.source]), wdNode('span', 'live-name', 'Discord: ' + entry.discord));
+    if (entry.gameId) text.appendChild(wdNode('span', 'live-name', (entry.source === 'sb' ? 'ShieldBattery: ' : entry.source === 'bnet' ? 'Battle.net: ' : 'ID: ') + entry.gameId));
     var drop = function() { return wdslDb('wdsl_signups').doc(entry.id).delete().catch(wdslError); };
     actions.append(
       wdslButton('Confirm', 'winter-primary', function() { var players = wdslAddPlayer(season, entry); if (players) wdslSave(season, { players: players }).then(drop); }),
@@ -362,7 +381,7 @@ function wdslPodium(season) {
 function wdslShow() {
   var root = document.getElementById('wdsl-root'), form = document.getElementById('wdsl-signup');
   if (!root) return;
-  wdslAdminListeners(); wdslOverview();
+  wdslAdminListeners(); wdslContactListener(); wdslOverview();
   var staff = wdslStaff(), season = wdsl.seasons.find(function(entry) { return entry.id === wdsl.shown; }) || wdsl.seasons[0], newest = season === wdsl.seasons[0], nodes = [];
   document.getElementById('wdsl-lead').textContent = !season ? 'Our own 1v1 tournament. Guests are welcome.' : season.status === 'signup' ? 'Registration is open. Members and guests can play.' : season.status === 'running' ? 'The tournament is running.' : 'Final results';
   document.getElementById('wdsl-title').textContent = season ? 'WD Star League season ' + season.number : 'WD Star League';
@@ -402,7 +421,7 @@ function wdslShow() {
   if (admin.childNodes.length) nodes.push(admin);
   if (season.status !== 'signup') {
     if (steps) nodes.push(steps);
-    if (season.status === 'running' && !staff) nodes.push(wdNode('p', 'wdsl-tip', currentUser ? 'Your own match card has buttons for the match day, the score and the replays.' : 'Players: log in to enter your match day and your score, or tell an admin on Discord.'));
+    if (season.status === 'running' && !staff) nodes.push(wdNode('p', 'wdsl-tip', currentUser ? 'Your own match card has buttons for the match day, the score and the replays.' : 'Clan members: log in to enter your match days and scores. Guests: your opponent or an admin enters them for you.'));
     // While the tournament is running the table is on top, afterwards at the end.
     if (season.status === 'running') nodes.push(wdslPointsTable(season));
     season.rounds.map(function(entry, index) { return index; }).reverse().forEach(function(index) {
@@ -436,7 +455,7 @@ function wdslShow() {
 // ---- Registration form ----
 function wdslFormData() {
   var form = document.getElementById('wdsl-signup'), value = function(name) { return form.elements[name].value.trim(); }, mmr = value('mmr');
-  return { name: value('player').replace(/\s*[\[(]wd[\])]\s*$/i, ''), race: value('race'), mmr: /^\d{1,4}$/.test(mmr) ? Number(mmr) : null, source: value('source'), country: value('country'), discord: value('discord') };
+  return { name: value('player').replace(/\s*[\[(]wd[\])]\s*$/i, ''), race: value('race'), mmr: /^\d{1,4}$/.test(mmr) ? Number(mmr) : null, source: value('source'), country: value('country'), discord: value('discord'), gameId: value('gameid') };
 }
 function wdslFormPreview() {
   var data = wdslFormData();
@@ -481,7 +500,7 @@ function wdslFormState(season) {
       return;
     }
     if (season.players.some(function(player) { return wdslPlain(player.name) === wdslPlain(data.name); })) { alert('This player is already registered.'); done(); return; }
-    wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function() {
+    wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function() {
       try { localStorage.setItem('wdsl_sent', season.id); } catch (e) {}
       form.reset(); wdslShow();
     }).catch(function(error) {
@@ -510,6 +529,16 @@ function wdslMatchRecords() {
 }
 
 // ---- Listening ----
+// Clan members with a login may read the Discord names, see wdslSeesContacts.
+function wdslContactListener() {
+  var user = currentReplayUser(), may = Boolean(user && isClanWriter(user));
+  if (may === Boolean(wdsl.stopContacts)) return;
+  if (!may) { wdsl.stopContacts(); wdsl.stopContacts = null; wdsl.contacts = {}; return; }
+  wdsl.stopContacts = wdslDb('wdsl_contacts').onSnapshot(function(snapshot) {
+    wdsl.contacts = {}; snapshot.docs.forEach(function(doc) { wdsl.contacts[doc.id] = doc.data(); });
+    wdslShow();
+  }, function() {});
+}
 function wdslAdminListeners() {
   var staff = wdslStaff();
   if (staff === Boolean(wdsl.stop)) return;

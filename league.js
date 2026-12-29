@@ -136,7 +136,7 @@ function wdslRules(part) {
 
   var course = wdNode('section', 'rule-panel'), way = wdNode('ol', 'course');
   course.append(wdNode('h3', '', 'How a season runs'), way);
-  [['Registration', '', 'Members and guests can play. An admin confirms every player.'],
+  [['Registration', '', 'Members and guests can play. Guests need no account. An admin checks the Discord name and the rating of every player.'],
     ['Qualifying round', 'Best of 1', '3 days with 5 games each. Everybody plays, nobody is out. The points decide who goes on.'],
     ['Round of 16 and quarterfinals', 'Best of 3', 'From here on: if you lose, you are out.'],
     ['Semifinals', 'Best of 5', 'The two losers play for third place, best of 3.'],
@@ -157,7 +157,7 @@ function wdslRules(part) {
     wdslRuleCard('gold', 'until', 'Deadline', 'Every round has a deadline. If you cannot play on a qualifying day, agree on another day with your opponent before the deadline.'),
     wdslRuleCard('win', 'map', 'Maps', 'Qualifying round: the admins choose the maps of each day. Knockout rounds: you agree on the first map, then the loser chooses the next one.'),
     wdslRuleCard('violet', 'race', 'Your race', 'You play the whole season with the race of your registration.'),
-    wdslRuleCard('win', 'replay', 'Score and replays', 'Enter the score and add the replay of every game. An admin confirms it.'),
+    wdslRuleCard('win', 'replay', 'Score and replays', 'Clan members enter the score and add the replay of every game. An admin confirms it. If two guests play, they send both to an admin on Discord.'),
     wdslRuleCard('loss', 'move', 'Late or not there', 'After 15 minutes your opponent wins. You lose 1 point for each qualifying game, or 3 points in the knockout rounds.'),
     wdslRuleCard('blue', 'plug', 'Connection lost', 'In the first 2 minutes you start the game again. After that, the player who disconnected loses.'),
     wdslRuleCard('gold', 'cup', 'Same points', 'More wins are ahead, then the better game score, then the stronger opponents.'),
@@ -191,11 +191,10 @@ function wdslRules(part) {
 
 // ---- Who may do what on a match card ----
 function wdslMatchKey(season, roundIndex, matchIndex) { return season.id + '-' + roundIndex + '-' + matchIndex; }
-// Members: only their own matches. Guests with a login: matches with a guest.
+// Clan members: only their own matches. Guests have no login: their opponent or an admin enters everything.
 function wdslMine(season, match) {
-  if (!currentUser) return false;
-  var member = wdAccountMember(currentUser), sides = [wdslPlayer(season, match.a), wdslPlayer(season, match.b)];
-  return sides.some(function(player) { return member ? player.memberId === member.id : !player.memberId; });
+  var member = currentUser && isClanWriter(currentReplayUser()) && wdAccountMember(currentUser);
+  return Boolean(member && [match.a, match.b].some(function(id) { return wdslPlayer(season, id).memberId === member.id; }));
 }
 
 // ---- Match days ----
@@ -332,7 +331,8 @@ function wdslGameRow(season, roundIndex, matchIndex, own) {
   var key = wdslMatchKey(season, roundIndex, matchIndex), plan = matchIndex < 99 && !match.w && current && wdslDay(key), may = own && active && !match.w && matchIndex < 99 && isClanWriter(currentReplayUser()) && (staff || !plan || plan.moves < WDSL_MOVES);
   if (plan || own) {
     var line = wdNode('p', 'game-day'), when = plan && wdslWhen(plan), map = (season.rounds[roundIndex].maps || [])[match.game - 1];
-    if (own) { line.appendChild(wdNode('span', '', 'Game ' + match.game)); if (map) line.appendChild(wdNode('span', 'live-name', map)); }
+    if (own) { line.appendChild(wdNode('span', '', 'Game ' + match.game)); if (map) line.appendChild(wdNode('span', 'live-name', map));
+      var me = currentUser && wdAccountMember(currentUser), contact = !match.w && wdslContact(season, me && a.memberId === me.id ? b : a); if (contact) line.prepend(contact); }
     if (plan) line.append(wdNode('strong', '', when.day), wdNode('span', '', when.time));
     if (may) line.appendChild(wdslButton(plan ? 'Change day' : 'Agree on another day', 'ov-link', function() { wdslDayDialog(season, match, key); }));
     cell.appendChild(line);

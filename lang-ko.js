@@ -709,7 +709,7 @@ window.WD_KO = {
  "Send report": "보고 보내기",
  "Clear score": "스코어 삭제",
  "Score sent. An admin confirms it.": "스코어를 보냈습니다. 관리자가 승인합니다.",
- "When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Your Discord name can only be read by admins. It is deleted when an admin confirms or declines your registration. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅은 티어 계산을 위해 함께 저장되지만 페이지에는 표시되지 않습니다. 디스코드 이름은 관리자만 볼 수 있으며, 관리자가 신청을 승인하거나 거절하면 삭제됩니다. 언제든지 삭제를 요청할 수 있습니다.",
+ "When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. The clan members who play in the same season can see your Discord name, so that they can agree on match days with you. We delete both names when we decline your registration, when you leave the season, or when the next season starts. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅은 티어 계산을 위해 함께 저장되지만 페이지에는 표시되지 않습니다. 관리자는 신청 확인을 위해 디스코드 이름과 배틀태그 또는 ShieldBattery 이름도 볼 수 있습니다. 같은 시즌에 참가하는 클랜 멤버는 경기 날짜를 정하기 위해 디스코드 이름을 볼 수 있습니다. 신청이 거절되거나, 시즌에서 빠지거나, 다음 시즌이 시작되면 두 이름을 삭제합니다. 언제든지 삭제를 요청할 수 있습니다.",
  "Match for third place": "3위 결정전",
  "finished": "종료",
  "League rules": "리그 규칙",
@@ -855,5 +855,15 @@ window.WD_KO = {
  "Deadline and maps": "마감일과 맵",
  "Play until": "마감일",
  "Agree on another day": "다른 날짜 정하기",
- "This day is after the deadline.": "마감일 이후의 날짜입니다."
+ "This day is after the deadline.": "마감일 이후의 날짜입니다.",
+ "BattleTag or ShieldBattery name": "배틀태그 또는 ShieldBattery 이름",
+ "e.g. Shadow#1234": "예: Shadow#1234",
+ "Guests do not need an account on this website. An admin checks your Discord name and your rating before you can play.": "게스트는 이 웹사이트에 가입할 필요가 없습니다. 관리자가 디스코드 이름과 레이팅을 확인한 후 참가할 수 있습니다.",
+ "I accept the league rules and agree that my name, race, tier and country are shown on this page. The clan members in this season can see my Discord name.": "리그 규칙에 동의하며, 이름, 종족, 티어, 국가가 이 페이지에 표시되는 것에 동의합니다. 이번 시즌에 참가하는 클랜 멤버는 내 디스코드 이름을 볼 수 있습니다.",
+ "The page shows your tier, not your MMR. Only admins see your BattleTag or ShieldBattery name.": "페이지에는 MMR이 아니라 티어만 표시됩니다. 배틀태그 또는 ShieldBattery 이름은 관리자만 볼 수 있습니다.",
+ "Your registration has been sent. An admin checks it, then your card appears below. Please accept friend requests on Discord, so that your opponents can reach you.": "참가 신청을 보냈습니다. 관리자가 확인하면 아래에 카드가 표시됩니다. 상대가 연락할 수 있도록 디스코드 친구 요청을 수락해 주세요.",
+ "Clan members: log in to enter your match days and scores. Guests: your opponent or an admin enters them for you.": "클랜 멤버: 로그인하여 경기 날짜와 결과를 입력하세요. 게스트: 상대나 관리자가 대신 입력합니다.",
+ "Discord:": "디스코드:",
+ "Members and guests can play. Guests need no account. An admin checks the Discord name and the rating of every player.": "멤버와 게스트 모두 참가할 수 있습니다. 게스트는 가입이 필요 없습니다. 관리자가 모든 선수의 디스코드 이름과 레이팅을 확인합니다.",
+ "Clan members enter the score and add the replay of every game. An admin confirms it. If two guests play, they send both to an admin on Discord.": "클랜 멤버가 결과를 입력하고 모든 경기의 리플레이를 추가합니다. 관리자가 확인합니다. 게스트끼리 경기하면 디스코드로 관리자에게 보내 주세요."
 };
