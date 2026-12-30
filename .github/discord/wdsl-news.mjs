@@ -4,13 +4,16 @@
 //   DISCORD_WDSL_WEBHOOK          registration, draws, weeks, champion
 //   DISCORD_WDSL_MATCHES_WEBHOOK  match days and results (without it they go to the first one)
 // What was already posted is remembered in state.json on the branch "discord-state".
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://whitedragonclan.com/';
 const PAGE = SITE + '#wdsl';
 const DATA = 'https://firestore.googleapis.com/v1/projects/whitedragon-clan/databases/(default)/documents/';
 const COLORS = { info: 0x4b4fc4, player: 0x2c66c9, draw: 0x8a63c2, day: 0x3a8fb7, score: 0x14734d, gold: 0xd9a22b, late: 0xb3403f };
-const TIERS = [['S', 2100, 1700, 'Master'], ['A', 1900, 1500, 'Diamond'], ['B', 1700, 1300, 'Gold'], ['C', 1500, 1100, 'Silver'], ['D', 0, 0, 'Bronze']];
+// The country names of the website with their codes, for the flags.
+const COUNTRIES = JSON.parse(readFileSync(new URL('./countries.json', import.meta.url), 'utf8'));
+const RACES = ['Terran', 'Protoss', 'Zerg'], RACE_COLORS = { Terran: 0x2c66c9, Protoss: 0xd9a22b, Zerg: 0x8a63c2 };
 
 // ---- Reading ----
 function plain(value) {
@@ -35,7 +38,8 @@ async function collection(name) {
 }
 
 // ---- Names and texts ----
-const tier = player => (TIERS.find(entry => entry[0] === player.tier) || TIERS.find(entry => (player.mmr || 0) >= entry[player.source === 'sb' ? 2 : 1]))[3];
+// 'Canada' -> the flag as an emoji and the name.
+const country = name => (/^[A-Z]{2}$/.test(COUNTRIES[name] || '') ? String.fromCodePoint(...[...COUNTRIES[name]].map(letter => letter.charCodeAt(0) + 127397)) + ' ' : '') + clean(name);
 const roundName = round => round.league ? 'Qualifying week ' + round.league : { 2: 'Final', 4: 'Semifinals', 8: 'Quarterfinals', 16: 'Round of 16' }[round.size];
 // Player names and maps are typed in by people: no formatting, no links, no pings.
 const clean = text => String(text ?? '').replace(/[\\*_~`|>#[\]()<@:]/g, sign => '\\' + sign).slice(0, 80);
@@ -87,7 +91,16 @@ export function news(old, state, seasons, dates, now = Date.now()) {
       else if (open && is.reminded && !was.reminded) add('Last chance to register!', [until, '[Register now](' + PAGE + ')'], COLORS.late);
     }
     const fresh = players.filter(entry => !(was?.players || []).includes(entry.id));
-    if (fresh.length && (was || season.status === 'signup')) add(fresh.length === 1 ? 'New player' : fresh.length + ' new players', [...fresh.map(entry => '**' + clean(entry.name) + '** – ' + [entry.race, tier(entry), clean(entry.country)].filter(Boolean).join(', ')), '', plural(players.length, 'player') + ' in season ' + season.number + '.'], COLORS.player);
+    if (fresh.length && (was || season.status === 'signup')) {
+      const total = plural(players.length, 'player') + ' in season ' + season.number;
+      if (fresh.length > 1) add(fresh.length + ' new players', total + '.' + (fresh.length > 9 ? '\n\n' + fresh.map(entry => '**' + clean(entry.name) + '** – ' + entry.race + ', ' + country(entry.country)).join('\n') : ''), COLORS.player);
+      // A card for each player: the race symbol, the ID, race and country.
+      if (fresh.length < 10) fresh.forEach(entry => posts.push({
+        author: { name: String(entry.name).slice(0, 80), url: PAGE, ...(RACES.includes(entry.race) ? { icon_url: SITE + 'images/race-' + entry.race.toLowerCase() + '.webp' } : {}) },
+        description: (RACES.includes(entry.race) ? '' : '🎲 ') + '**' + entry.race + '**\n' + country(entry.country), color: RACE_COLORS[entry.race] || COLORS.score,
+        ...(fresh.length === 1 ? { footer: { text: 'New player, ' + total } } : {})
+      }));
+    }
 
     rounds.forEach((round, index) => {
       const before = was?.rounds[index], after = is.rounds[index], drawn = !before || before.pairs !== after.pairs;
@@ -139,12 +152,12 @@ function pack(posts) {
       if ((chunks.at(-1) + '\n' + line).length > 3800) chunks.push('');
       chunks[chunks.length - 1] += (chunks.at(-1) ? '\n' : '') + line;
     }
-    return chunks.map((description, index) => ({ ...post, title: post.title.slice(0, 230) + (index ? ' (' + (index + 1) + ')' : ''), description }));
+    return chunks.map((description, index) => ({ ...post, ...(post.title ? { title: post.title.slice(0, 230) + (index ? ' (' + (index + 1) + ')' : '') } : {}), description }));
   });
   const list = [];
   let size = Infinity;
   for (const part of parts) {
-    const length = part.title.length + part.description.length;
+    const length = (part.title || '').length + part.description.length + (part.author?.name || '').length + (part.footer?.text || '').length;
     if (size + length > 5500 || list.at(-1).embeds.length === 10) { list.push({ username: 'White Dragon StarCraft League', avatar_url: SITE + 'images/crest.png', allowed_mentions: { parse: [] }, embeds: [] }); size = 0; }
     list.at(-1).embeds.push(part); size += length;
   }
