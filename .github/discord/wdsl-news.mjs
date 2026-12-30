@@ -3,6 +3,8 @@
 // and must never be written into a file or a log:
 //   DISCORD_WDSL_WEBHOOK          registration, draws, weeks, champion
 //   DISCORD_WDSL_MATCHES_WEBHOOK  match days and results (without it they go to the first one)
+// The race symbols are emojis of the Discord server. Their codes are in the GitHub variable
+// WDSL_RACE_EMOJIS, for example: <:terran:123> <:protoss:124> <:zerg:125> <:random:126>
 // What was already posted is remembered in state.json on the branch "discord-state".
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -41,6 +43,11 @@ async function collection(name) {
 // 'Canada' -> the flag as an emoji and the name.
 const country = name => (/^[A-Z]{2}$/.test(COUNTRIES[name] || '') ? String.fromCodePoint(...[...COUNTRIES[name]].map(letter => letter.charCodeAt(0) + 127397)) + ' ' : '') + clean(name);
 const roundName = round => round.league ? 'Qualifying week ' + round.league : { 2: 'Final', 4: 'Semifinals', 8: 'Quarterfinals', 16: 'Round of 16' }[round.size];
+// The race in front of a name: the emoji of the server, or a dot in the colour of the race.
+const DOTS = { Terran: '🔵', Protoss: '🟡', Zerg: '🟣', Random: '🎲' };
+const EMOJIS = Object.fromEntries([...(process.env.WDSL_RACE_EMOJIS || '').matchAll(/<a?:(\w+):\d+>/g)].flatMap(([code, word]) => Object.keys(DOTS).filter(race => word.toLowerCase().includes(race.toLowerCase())).map(race => [race, code])));
+const symbol = race => EMOJIS[race] || DOTS[race] || DOTS.Random;
+const LEGEND = Object.keys(DOTS).some(race => !EMOJIS[race]) ? ['', Object.keys(DOTS).map(race => symbol(race) + ' ' + race).join('   ')] : [];
 // Player names and maps are typed in by people: no formatting, no links, no pings.
 const clean = text => String(text ?? '').replace(/[\\*_~`|>#[\]()<@:]/g, sign => '\\' + sign).slice(0, 80);
 const stamp = (ms, style) => '<t:' + Math.floor(ms / 1000) + ':' + style + '>';
@@ -81,7 +88,7 @@ export function news(old, state, seasons, dates, now = Date.now()) {
   const newest = Object.entries(seasons).sort((a, b) => b[1].number - a[1].number).slice(0, 1);
   for (const [id, season] of newest) {
     const was = old.seasons[id], is = state.seasons[id], head = 'WDSL season ' + season.number, players = season.players || [], rounds = season.rounds || [];
-    const player = key => players.find(entry => entry.id === key) || { name: '?' }, name = key => '**' + clean(player(key).name) + '**';
+    const player = key => players.find(entry => entry.id === key) || { name: '?' }, shown = key => symbol(player(key).race) + ' ' + clean(player(key).name), name = key => symbol(player(key).race) + ' **' + clean(player(key).name) + '**';
     const until = season.closesAt ? 'Register until ' + stamp(season.closesAt - 60000, 'F') + ' (' + stamp(season.closesAt, 'R') + ').' : '';
     const open = season.status === 'signup' && !is.closed;
     if (!was) add(head + ': registration is open!', ['Our own 1v1 tournament for all levels. Members and guests can play, guests need no account.', until, '[Register now](' + PAGE + ')'].filter(Boolean), COLORS.gold);
@@ -93,7 +100,7 @@ export function news(old, state, seasons, dates, now = Date.now()) {
     const fresh = players.filter(entry => !(was?.players || []).includes(entry.id));
     if (fresh.length && (was || season.status === 'signup')) {
       const total = plural(players.length, 'player') + ' in season ' + season.number;
-      if (fresh.length > 1) add(fresh.length + ' new players', total + '.' + (fresh.length > 9 ? '\n\n' + fresh.map(entry => '**' + clean(entry.name) + '** – ' + entry.race + ', ' + country(entry.country)).join('\n') : ''), COLORS.player);
+      if (fresh.length > 1) add(fresh.length + ' new players', total + '.' + (fresh.length > 9 ? '\n\n' + fresh.map(entry => symbol(entry.race) + ' **' + clean(entry.name) + '** – ' + country(entry.country)).join('\n') + LEGEND.map(line => '\n' + line).join('') : ''), COLORS.player);
       // A card for each player: the race symbol, the ID, race and country.
       if (fresh.length < 10) fresh.forEach(entry => posts.push({
         author: { name: String(entry.name).slice(0, 80), url: PAGE, ...(RACES.includes(entry.race) ? { icon_url: SITE + 'images/race-' + entry.race.toLowerCase() + '.webp' } : {}) },
@@ -109,10 +116,10 @@ export function news(old, state, seasons, dates, now = Date.now()) {
         if (round.league) {
           for (let game = 1; game <= Math.max(...round.matches.map(match => match.game)); game++) {
             const free = (round.free || [])[game - 1];
-            lines.push((lines.length ? '\n' : '') + '**Game ' + game + '**' + ((round.maps || [])[game - 1] ? ' on ' + clean(round.maps[game - 1]) : ''), ...round.matches.filter(match => match.game === game).map(match => clean(player(match.a).name) + ' vs ' + clean(player(match.b).name)), ...(free ? ['Free game: ' + clean(player(free).name)] : []));
+            lines.push((lines.length ? '\n' : '') + '**Game ' + game + '**' + ((round.maps || [])[game - 1] ? ' on ' + clean(round.maps[game - 1]) : ''), ...round.matches.filter(match => match.game === game).map(match => shown(match.a) + ' vs ' + shown(match.b)), ...(free ? ['Free game: ' + shown(free)] : []));
           }
         } else round.matches.forEach(match => lines.push((match.third ? 'Third place: ' : '') + name(match.a) + ' vs ' + name(match.b) + (round.size > 4 || match.third ? ' (best of 3)' : ' (best of 5)')));
-        lines.push('', 'Contact your opponent, agree on a day and enter it on the [website](' + PAGE + ').');
+        lines.push('', 'Contact your opponent, agree on a day and enter it on the [website](' + PAGE + ').', ...LEGEND);
         add('Draw: ' + roundName(round), lines, COLORS.draw);
       }
       if (round.until && (drawn || before.week !== after.week)) add(roundName(round) + (round.league ? ': week and maps' : ': deadline'), [round.from ? day(round.from) + ' to **' + day(round.until) + '**' : 'Play until **' + day(round.until) + '**', ...(round.maps || []).map((map, game) => map && 'Game ' + (game + 1) + ': ' + clean(map)).filter(Boolean)], COLORS.info);
@@ -121,7 +128,7 @@ export function news(old, state, seasons, dates, now = Date.now()) {
       if (results.length) add((results.length === 1 ? 'Result: ' : 'Results: ') + roundName(round), results.map(match => {
         const lost = match.w === match.a ? match.b : match.a, high = Math.max(match.sa, match.sb), low = Math.min(match.sa, match.sb);
         const place = match.third ? 'Third place: ' : '';
-        return place + (match.noShow ? name(match.w) + ' wins, ' + clean(player(lost).name) + ' did not show up' : round.league ? name(match.w) + ' beat ' + clean(player(lost).name) : name(match.w) + ' ' + high + ' – ' + low + ' ' + clean(player(lost).name));
+        return place + (match.noShow ? name(match.w) + ' wins, ' + shown(lost) + ' did not show up' : round.league ? name(match.w) + ' beat ' + shown(lost) : name(match.w) + ' ' + high + ' – ' + low + ' ' + shown(lost));
       }), COLORS.score, { channel: 'matches' });
     });
 
