@@ -508,7 +508,7 @@ function wdslSignupList(season) {
     var row = wdNode('div', 'waiting-row'), text = wdNode('div'), actions = wdNode('div', 'waiting-actions');
     text.append(wdNode('strong', 'live-name', entry.name), wdNode('span', '', [entry.race, entry.country].join(', ')), wdNode('span', '', entry.mmr + ' MMR, ' + WDSL_SOURCES[entry.source]), wdNode('span', 'live-name', 'Discord: ' + entry.discord));
     if (entry.gameId) text.appendChild(wdNode('span', 'live-name', (entry.source === 'sb' ? 'ShieldBattery: ' : entry.source === 'bnet' ? 'Battle.net: ' : 'ID: ') + entry.gameId));
-    var drop = function() { return wdslDb('wdsl_signups').doc(entry.id).delete().catch(wdslError); };
+    var drop = function() { wdslDb('wdsl_waiting').doc(entry.id).delete().catch(function() {}); return wdslDb('wdsl_signups').doc(entry.id).delete().catch(wdslError); };
     actions.append(
       wdslButton('Confirm', 'winter-primary', function() { var players = wdslAddPlayer(season, entry); if (players) wdslSave(season, { players: players }).then(drop); }),
       wdslButton('Decline', 'league-button is-danger', async function() { if (await wdConfirm('Delete the registration of ' + entry.name + '?')) drop(); }));
@@ -646,7 +646,9 @@ function wdslFormState(season) {
       return;
     }
     if (season.players.some(function(player) { return wdslPlain(player.name) === wdslPlain(data.name); })) { alert('This player is already registered.'); done(); return; }
-    wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function() {
+    wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function(sent) {
+      // A public note without any personal data. It tells the e-mail program that somebody is waiting.
+      wdslDb('wdsl_waiting').doc(sent.id).set({ season: season.id, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function() {});
       try { localStorage.setItem('wdsl_sent', season.id); } catch (e) {}
       form.reset(); wdslShow();
     }).catch(function(error) {
@@ -686,14 +688,25 @@ function wdslContactListener() {
     wdslShow();
   }, function() {});
 }
+// Admins see on every page how many registrations are waiting.
+function wdslWaitingMarks() {
+  var count = wdslStaff() ? wdsl.signups.length : 0;
+  document.querySelectorAll('#btn-tab-bwcl, .wd-league-nav button[onclick*="wdsl"]').forEach(function(button) {
+    var mark = button.querySelector('.wait-count');
+    if (!count) { if (mark) mark.remove(); return; }
+    if (!mark) { mark = wdNode('span', 'wait-count'); button.appendChild(mark); }
+    mark.textContent = String(count); mark.title = wdslWaitingText(count);
+  });
+}
+function wdslWaitingText(count) { return count === 1 ? '1 registration is waiting' : count + ' registrations are waiting'; }
 function wdslAdminListeners() {
   var staff = wdslStaff();
   if (staff === Boolean(wdsl.stop)) return;
-  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; return; }
+  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; wdslWaitingMarks(); return; }
   wdsl.stop = ['signups', 'reports'].map(function(name) {
     return wdslDb('wdsl_' + name).onSnapshot(function(snapshot) {
       wdsl[name] = snapshot.docs.map(function(doc) { return Object.assign({}, doc.data(), { id: doc.id }); });
-      wdslShow();
+      wdslShow(); wdslWaitingMarks();
     }, function() {});
   });
 }

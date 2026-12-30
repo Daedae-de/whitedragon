@@ -684,6 +684,10 @@ function wdslOverview() {
     wdsl.shown = season.id; wdsl.view = null; switchTab('wdsl'); wdslShow();
     if (open) document.getElementById('wdsl-signup').scrollIntoView({ block: 'start' });
   }), wdslButton('League rules', 'league-button', function() { wdslRules(); }));
+  if (wdslStaff() && wdsl.signups.length) actions.prepend(wdslButton(wdslWaitingText(wdsl.signups.length), 'league-button is-waiting', function() {
+    wdsl.shown = wdsl.signups[0].season; wdsl.view = null; switchTab('wdsl'); wdslShow();
+    var list = document.querySelector('.wdsl-waiting'); if (list) list.scrollIntoView({ block: 'center' });
+  }));
   card.append(icon, copy, actions); box.replaceChildren(card);
 }
 
