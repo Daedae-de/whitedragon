@@ -425,7 +425,9 @@ function wdslViews(season) {
     add(wdslRoundName(round), !played ? 'not drawn yet' : open ? open + (open === 1 ? ' match open' : ' matches open') : 'finished', at, view === at, played && !open);
   });
   more.setAttribute('role', 'group'); more.setAttribute('aria-label', 'More about this season');
-  more.append(wdslViewButton(season, 'points', 'League points', view === 'points', ''), wdslViewButton(season, 'players', count + ' players', view === 'players', ''));
+  // During the qualifying round both tables would show the same numbers.
+  if (season.rounds.length > WDSL_WEEKS || wdsl.seasons.filter(function(entry) { return entry.status !== 'signup'; }).length > 1) more.append(wdslViewButton(season, 'points', 'League points', view === 'points', ''));
+  more.append(wdslViewButton(season, 'players', count + ' players', view === 'players', ''));
   box.append(list, more);
   return box;
 }

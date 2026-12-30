@@ -778,7 +778,6 @@ window.WD_KO = {
  "The best 8 reach the quarterfinals. With fewer than 12 players, the best 4 reach the semifinals. The upper half of the table is drawn against the lower half.": "상위 8명이 8강에 진출합니다. 선수가 12명보다 적으면 상위 4명이 준결승에 진출합니다. 순위표 위쪽 절반과 아래쪽 절반이 추첨으로 만납니다.",
  "Agree on a day with your opponent. Enter it on the match card, or write it on our Discord. You can move it two times.": "상대와 날짜를 정한 뒤 경기 카드에 입력하거나 디스코드에 남겨 주세요. 날짜는 두 번까지 바꿀 수 있습니다.",
  "With the same points, more wins are ahead, then the better game score, then the stronger opponents. With an odd number of players, one player has a free round and gets 3 points.": "포인트가 같으면 승수, 세트 득실, 상대 선수들의 포인트 순으로 순위를 정합니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
- "Loss against a lower tier": "더 낮은 티어에게 패배",
  "Free round, 3 points:": "부전승, 3점:",
  "The best 8 reach the quarterfinals.": "상위 8명이 8강에 진출합니다.",
  "The best 4 reach the semifinals.": "상위 4명이 준결승에 진출합니다.",
@@ -793,7 +792,6 @@ window.WD_KO = {
  "−1 for each qualifying game": "예선은 경기당 −1점",
  "Game or match won": "경기 승리",
  "Game or match lost": "경기 패배",
- "for each tier, up to 5 points a season": "티어 차이 1단계마다, 시즌당 최대 5점",
  "All games of this day": "이날의 모든 경기",
  "Date of the qualifying day": "예선 날짜",
  "Everybody sees this date.": "모두에게 보이는 날짜입니다.",
@@ -832,7 +830,6 @@ window.WD_KO = {
  "If you do not show up, your opponent wins. You lose 1 point for each qualifying game, or 3 points in the knockout rounds.": "나타나지 않으면 상대가 승리합니다. 예선은 경기당 1점, 토너먼트는 3점을 잃습니다.",
  "Same points": "동점",
  "More wins are ahead, then the better game score, then the stronger opponents.": "승수, 세트 득실, 상대 선수들의 포인트 순으로 순위를 정합니다.",
- "You collect points in every round. After the qualifying round they decide who goes on. With an odd number of players one player has a free game and gets 3 points.": "모든 라운드에서 포인트를 얻습니다. 예선이 끝나면 포인트로 진출자가 정해집니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
  "Report sent": "보고 완료",
  "Admins: choose the score of a game to enter or change it.": "관리자: 경기의 점수를 선택하면 결과를 입력하거나 수정할 수 있습니다.",
  "Qualifying round: the admins set a day for everybody. Knockout rounds: you agree on a day with your opponent. You can move it two times.": "예선: 관리자가 모두를 위한 날짜를 정합니다. 토너먼트: 상대와 날짜를 정합니다. 날짜는 두 번까지 바꿀 수 있습니다.",
@@ -923,5 +920,7 @@ window.WD_KO = {
  "open": "진행 전",
  "1st place": "1위",
  "2nd place": "2위",
- "3rd place": "3위"
+ "3rd place": "3위",
+ "The points of the qualifying round decide who goes on. In the knockout rounds only the match counts: the winner goes on. The points of these rounds are only for the league table. With an odd number of players one player has a free game and gets 3 points.": "예선 포인트로 진출자가 정해집니다. 토너먼트에서는 경기 결과만 중요하며, 이긴 선수가 진출합니다. 토너먼트 포인트는 리그 순위에만 반영됩니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
+ "All points of the season, also from the knockout rounds. This table is only for the ranking.": "토너먼트를 포함한 시즌 전체 포인트입니다. 이 표는 순위용입니다."
 };
