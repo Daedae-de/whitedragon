@@ -117,7 +117,7 @@ function wdslStartSeason(closing) {
   wdsl.shown = 's' + number;
   // The Discord names of the last season are not needed any more.
   Object.keys(wdsl.contacts).forEach(wdslDropContact);
-  (wdsl.books || []).forEach(function(book) { wdslDb('wdsl_books').doc(book.id).delete().catch(function() {}); });
+  ['books', 'names'].forEach(function(name) { (wdsl[name] || []).forEach(function(entry) { wdslDb('wdsl_' + name).doc(entry.id).delete().catch(function() {}); }); });
   wdslDb('wdsl_seasons').doc('s' + number).set(Object.assign({ number: number, status: 'signup', players: [], rounds: [], createdAt: Date.now() }, closing)).catch(wdslError);
 }
 function wdslAddPlayer(season, data) {
@@ -252,22 +252,26 @@ function wdslReportLines(season, roundIndex, matchIndex) {
   });
 }
 // ---- Discord names ----
-// Not on the public page: admins, the clan members who play in this season and everybody
-// with the players link see them.
+// Before the draw only admins see them. From the draw to the end of the season the players see
+// them too: clan members after the login, guests with the players link. A member always sees
+// the own name. BattleTags stay in wdsl_contacts, which only admins can read as a whole.
 function wdslDropContact(id) { wdslDb('wdsl_contacts').doc(id).delete().catch(function() {}); }
-function wdslSeesContacts(season) {
-  if (wdslStaff() || wdsl.book && wdsl.book.season === season.id) return true;
-  var member = currentUser && wdAccountMember(currentUser);
-  return Boolean(member && season.players.some(function(player) { return player.memberId === member.id; }));
+function wdslOwnPlayer(season) {
+  var member = season && currentUser && wdAccountMember(currentUser);
+  return member && season.players.find(function(player) { return player.memberId === member.id; }) || null;
+}
+// The names that were given to this player, by login or by link.
+function wdslSharedNames(season) {
+  if (season.status !== 'running') return null;
+  return [wdsl.shared, wdsl.book].find(function(entry) { return entry && entry.season === season.id && entry.names; }) || null;
 }
 function wdslContact(season, player) {
-  var book = wdsl.book && wdsl.book.season === season.id && wdsl.book.names || {};
-  var entry = wdslSeesContacts(season) && (wdsl.contacts[season.id + '-' + player.id] || { discord: book[player.id] }), line = entry && entry.discord && wdNode('span', 'wdsl-contact');
-  if (line) line.append(wdNode('span', '', 'Discord:'), ' ', wdNode('strong', 'live-name', entry.discord));
+  var shared = wdslSharedNames(season), discord = (wdsl.contacts[season.id + '-' + player.id] || {}).discord || shared && shared.names[player.id], line = discord && wdNode('span', 'wdsl-contact');
+  if (line) line.append(wdNode('span', '', 'Discord:'), ' ', wdNode('strong', 'live-name', discord));
   return line || null;
 }
 // ---- The players link ----
-// Guests have no account. The admins give all players one secret link. Its code is the name of
+// Guests have no account. After the draw the admins give them one secret link. Its code is the name of
 // a document that holds only the Discord names of the season. Nobody can list these documents.
 var WDSL_BOOK = 'wdsl_players';
 function wdslReadBook(code) {
@@ -290,18 +294,24 @@ function wdslReadBook(code) {
 function wdslBookOf(season) { return (wdsl.books || []).find(function(book) { return book.season === season.id; }); }
 function wdslBookNames(season) {
   var names = {};
+  if (season.status !== 'running') return names;
   season.players.forEach(function(player) { var entry = wdsl.contacts[season.id + '-' + player.id]; if (entry && entry.discord) names[player.id] = entry.discord; });
   return names;
 }
 function wdslWriteBook(season, code) { return wdslDb('wdsl_books').doc(code).set({ season: season.id, names: wdslBookNames(season), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); }
-// Every open admin page keeps the names behind the link up to date.
+// Every open admin page keeps both copies up to date: wdsl_names for the clan members who
+// play, wdsl_books for the link. Before the draw and after the season they are empty.
 function wdslSyncBook() {
   var season = wdsl.seasons[0], book = season && wdslBookOf(season);
-  if (!book || !wdslStaff() || !wdsl.contactsReady) return;
-  var names = wdslBookNames(season), old = book.names || {}, keys = Object.keys(names);
-  if (keys.length === Object.keys(old).length && keys.every(function(key) { return names[key] === old[key]; })) return;
-  book.names = names;
-  wdslWriteBook(season, book.id).catch(function() {});
+  if (!season || !wdslStaff() || !wdsl.contactsReady || !wdsl.books || !wdsl.names) return;
+  var names = wdslBookNames(season), given = wdsl.names.find(function(entry) { return entry.id === season.id; });
+  function same(old) { var keys = Object.keys(names); return keys.length === Object.keys(old || {}).length && keys.every(function(key) { return names[key] === old[key]; }); }
+  if (book && !same(book.names)) { book.names = names; wdslWriteBook(season, book.id).catch(function() {}); }
+  // The handles say which accounts may read the names.
+  var handles = season.status === 'running' ? season.players.map(wdslMember).filter(Boolean).map(memberHandle) : [];
+  if (given ? same(given.names) && String(given.handles) === String(handles) : season.status !== 'running') return;
+  if (given) { given.names = names; given.handles = handles; }
+  wdslDb('wdsl_names').doc(season.id).set({ season: season.id, names: names, handles: handles, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function() {});
 }
 function wdslBookDialog(season) {
   var made = wdslDialog('Players link', season, null), box = wdNode('div', 'book-link'), actions = wdNode('div', 'notice-actions'), input = document.createElement('input');
@@ -325,7 +335,7 @@ function wdslBookDialog(season) {
   if (book) input.value = 'https://whitedragonclan.com/?players=' + book.id + '#wdsl'; else make();
   actions.append(copy, wdslButton('Make a new link', 'league-button', async function() { if (await wdConfirm('Make a new link? The old link stops working for everybody.')) make(); }), wdslButton('Close', 'league-button', function() { made.dialog.close(); }));
   box.appendChild(input);
-  made.card.append(wdNode('p', 'wd-form-hint', 'Everybody who opens this link sees the Discord names of all players of this season. Send it only to the players, in a private message.'), box, actions);
+  made.card.append(wdNode('p', 'wd-form-hint', 'Guests need this link once. Everybody who opens it sees the Discord names of all players of this season. Send it only to the players, in a private message.'), box, actions);
   made.dialog.showModal();
 }
 // "handle" says which member a contact belongs to: the owner of the linked account may correct the
@@ -363,7 +373,7 @@ function wdslEditDialog(season, player) {
   }
   var save = wdNode('button', 'winter-primary', 'Save'), actions = wdNode('div', 'notice-actions');
   save.type = 'submit'; actions.append(save, wdslButton('Cancel', 'league-button', function() { made.dialog.close(); }));
-  form.append(fields, wdNode('p', 'wd-form-hint', staff ? 'All players of this season see the Discord name. Only admins see the BattleTag or ShieldBattery name.' : 'All players of this season see your Discord name, so that they can agree on match days with you.'), actions);
+  form.append(fields, wdNode('p', 'wd-form-hint', staff ? 'After the draw all players of this season see the Discord name. Only admins see the BattleTag or ShieldBattery name.' : 'After the draw all players of this season see your Discord name, so that they can agree on match days with you.'), actions);
   made.card.appendChild(form);
   form.onsubmit = function(event) {
     event.preventDefault();
@@ -644,9 +654,9 @@ function wdslShow() {
       }));
     }
   }
-  if (staff && newest && season.status !== 'finished' && count) admin.appendChild(wdslButton('Players link', 'league-button', function() { wdslBookDialog(season); }));
+  if (staff && newest && season.status === 'running') admin.appendChild(wdslButton('Players link', 'league-button', function() { wdslBookDialog(season); }));
   if (admin.childNodes.length) nodes.push(admin);
-  if (!staff && newest && season.status !== 'finished' && wdslSeesContacts(season)) nodes.push(wdNode('p', 'wdsl-tip', season.status === 'signup' ? 'You see the Discord name of each player below the card.' : 'Choose the name of your opponent to see the Discord name.'));
+  if (!staff && newest && wdslSharedNames(season)) nodes.push(wdNode('p', 'wdsl-tip', 'Choose the name of your opponent to see the Discord name.'));
   if (season.status !== 'signup') {
     var view = wdslView(season), newestRound = season.rounds.length - 1;
     nodes.push(wdslViews(season));
@@ -747,16 +757,27 @@ function wdslMatchRecords() {
 }
 
 // ---- Listening ----
-// Clan members with a login may read the Discord names, see wdslSeesContacts.
+// Admins read all contacts. A clan member who plays reads the own contact, and after the draw
+// the Discord names of the season.
 function wdslContactListener() {
-  var user = currentReplayUser(), may = Boolean(user && isClanWriter(user));
-  if (may === Boolean(wdsl.stopContacts)) return;
-  if (!may) { wdsl.stopContacts(); wdsl.stopContacts = null; wdsl.contacts = {}; wdsl.contactsReady = false; return; }
-  wdsl.stopContacts = wdslDb('wdsl_contacts').onSnapshot(function(snapshot) {
+  var user = currentReplayUser(), staff = wdslStaff(), season = wdsl.seasons[0], me = !staff && user && isClanWriter(user) && wdslOwnPlayer(season), running = me && season.status === 'running';
+  var reader = staff ? 'staff' : me ? season.id + '-' + me.id + (running ? ' running' : '') : '';
+  if (reader === (wdsl.reader || '')) return;
+  (wdsl.stopContacts || []).forEach(function(stop) { stop(); });
+  wdsl.reader = reader; wdsl.stopContacts = []; wdsl.contacts = {}; wdsl.contactsReady = false; wdsl.shared = null;
+  if (staff) wdsl.stopContacts.push(wdslDb('wdsl_contacts').onSnapshot(function(snapshot) {
     wdsl.contacts = {}; snapshot.docs.forEach(function(doc) { wdsl.contacts[doc.id] = doc.data(); });
     wdsl.contactsReady = true; wdslLinkContacts(); wdslSyncBook();
     wdslShow();
-  }, function() {});
+  }, function() {}));
+  if (me) wdsl.stopContacts.push(wdslDb('wdsl_contacts').doc(season.id + '-' + me.id).onSnapshot(function(doc) {
+    wdsl.contacts = {}; if (doc.exists) wdsl.contacts[doc.id] = doc.data();
+    wdslShow();
+  }, function() {}));
+  if (running) wdsl.stopContacts.push(wdslDb('wdsl_names').doc(season.id).onSnapshot(function(doc) {
+    wdsl.shared = doc.exists ? doc.data() : null;
+    wdslShow();
+  }, function() {}));
 }
 // Admins see on every page how many registrations are waiting.
 function wdslWaitingMarks() {
@@ -772,11 +793,11 @@ function wdslWaitingText(count) { return count === 1 ? '1 registration is waitin
 function wdslAdminListeners() {
   var staff = wdslStaff();
   if (staff === Boolean(wdsl.stop)) return;
-  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; wdsl.books = []; wdslWaitingMarks(); return; }
-  wdsl.stop = ['signups', 'reports', 'books'].map(function(name) {
+  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; wdsl.books = null; wdsl.names = null; wdslWaitingMarks(); return; }
+  wdsl.stop = ['signups', 'reports', 'books', 'names'].map(function(name) {
     return wdslDb('wdsl_' + name).onSnapshot(function(snapshot) {
       wdsl[name] = snapshot.docs.map(function(doc) { return Object.assign({}, doc.data(), { id: doc.id }); });
-      if (name === 'books') wdslSyncBook();
+      if (name === 'books' || name === 'names') wdslSyncBook();
       wdslShow(); wdslWaitingMarks();
     }, function() {});
   });
