@@ -201,6 +201,20 @@ function wdslTierLimits(index) {
   });
   return list;
 }
+// ---- Contact: league admins and Discord ----
+// Change the invitation or the admins only here.
+var WDSL_DISCORD = 'https://discord.gg/HShv9g4Xj';
+var WDSL_ADMINS = [['Cheesecake[WD]', 'https://discord.com/users/492046348946898946'], ['z’DAwgZ[WD]', 'https://discord.com/users/1363731179454468136']];
+function wdslOutLink(text, href, className) {
+  var link = wdNode('a', className, text); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
+  return link;
+}
+function wdslContactLine() {
+  var line = wdNode('div', 'wdsl-ask'), admins = wdNode('span', 'wdsl-ask-admins');
+  WDSL_ADMINS.forEach(function(admin) { admins.appendChild(wdslOutLink(admin[0], admin[1], 'live-name')); });
+  line.append(wdNode('span', '', 'Questions? Write to a league admin on Discord:'), admins);
+  return line;
+}
 function wdslRules(part) {
   var dialog = wdNode('dialog', 'wd-notice rule-window'), sheet = wdNode('div', 'notice-card rule-sheet'), head = wdNode('div', 'rule-head'), icon = document.createElement('img');
   var close = wdslButton('✕', 'profile-close', function() { dialog.close(); }), title = wdNode('h2', '', 'League rules');
@@ -261,7 +275,9 @@ function wdslRules(part) {
   points.appendChild(list);
 
   var body = wdNode('div', 'rule-body');
-  body.append(course, tiers, deck, points);
+  var contact = wdNode('section', 'rule-panel rule-contact');
+  contact.append(wdNode('h3', '', 'Questions and contact'), wdslContactLine(), wdslOutLink('Join our Discord', WDSL_DISCORD, 'league-button'));
+  body.append(contact, course, tiers, deck, points);
   sheet.append(close, head, body); dialog.appendChild(sheet); document.body.appendChild(dialog);
   dialog.addEventListener('keydown', function(event) { event.stopPropagation(); });
   dialog.addEventListener('click', function(event) { if (event.target === dialog) dialog.close(); });
@@ -695,3 +711,9 @@ function wdOverviewLeague() {
   box.replaceChildren.apply(box, nodes);
 }
 if (window.wdBwclSeasons) wdOverviewLeague();
+
+// The WDSL page shows the same contact below its title.
+(function() {
+  var place = document.getElementById('wdsl-contact-line');
+  if (place) place.append(wdslOutLink('Join our Discord', WDSL_DISCORD, 'league-button'), wdslContactLine());
+})();
