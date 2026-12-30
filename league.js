@@ -1,4 +1,4 @@
-// WD Star League: rules window, match days, replays, league points.
+// White Dragon StarCraft League: rules window, match days, replays, league points.
 // Overview: the league box and the BWCL table.
 // Firestore: wdsl_dates (public, written by clan members and admins).
 
@@ -122,7 +122,7 @@ function wdslRules(part) {
   var close = wdslButton('✕', 'profile-close', function() { dialog.close(); }), title = wdNode('h2', '', 'League rules');
   icon.src = 'images/wdsl.webp'; icon.alt = ''; title.id = 'rule-title'; close.setAttribute('aria-label', 'Close');
   dialog.setAttribute('aria-labelledby', 'rule-title');
-  var words = wdNode('div'); words.append(title, wdNode('p', '', 'WD Star League'));
+  var words = wdNode('div'); words.append(title, wdNode('p', '', 'White Dragon StarCraft League'));
   head.append(icon, words);
 
   var tiers = wdNode('section', 'rule-panel'), ladder = wdNode('ol', 'tier-ladder');
@@ -543,7 +543,7 @@ function wdslReportFiles(report) {
   return (report.replays || []).map(function(entry) { return new File([entry.data.toUint8Array()], entry.name); });
 }
 
-// ---- Overview: WD Star League ----
+// ---- Overview: White Dragon StarCraft League ----
 function wdslOverview() {
   var box = document.getElementById('ov-wdsl');
   if (!box) return;
@@ -552,7 +552,7 @@ function wdslOverview() {
   if (box.hidden) { box.replaceChildren(); return; }
   var card = wdNode('div', 'ov-league'), icon = document.createElement('img'), copy = wdNode('div', 'ov-league-copy'), actions = wdNode('div', 'ov-league-actions'), signup = season.status === 'signup', open = wdslOpen(season);
   icon.src = 'images/wdsl.webp'; icon.alt = '';
-  copy.append(wdNode('h2', '', 'WD Star League season ' + season.number));
+  copy.append(wdNode('h2', '', 'White Dragon StarCraft League season ' + season.number));
   if (signup) {
     copy.append(wdNode('p', 'ov-league-state', open ? 'Registration is open' : 'Registration is closed'));
     var closing = wdslClosingText(season); if (closing) copy.append(closing);

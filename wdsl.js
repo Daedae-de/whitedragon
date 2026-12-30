@@ -1,4 +1,4 @@
-// WD Star League: registration, tiers by MMR, random draw, scores.
+// White Dragon StarCraft League: registration, tiers by MMR, random draw, scores.
 // Firestore: wdsl_seasons (public, written by admins), wdsl_signups and
 // wdsl_reports (anyone can send one, only admins can read them).
 // Five tiers, strongest first.
@@ -107,7 +107,7 @@ function wdslPlayer(season, id) { return season.players.find(function(player) { 
 // ---- Saving ----
 function wdslDb(name) { return firebase.firestore().collection(name); }
 function wdslError(error) {
-  alert(error && error.code === 'permission-denied' ? 'Not saved. The new Firestore rules for the WD Star League are missing. Please tell the webmaster.' : 'Save failed: ' + (error && error.message || error));
+  alert(error && error.code === 'permission-denied' ? 'Not saved. The new Firestore rules for the White Dragon StarCraft League are missing. Please tell the webmaster.' : 'Save failed: ' + (error && error.message || error));
 }
 function wdslSave(season, change) { return wdslDb('wdsl_seasons').doc(season.id).set(change, { merge: true }).catch(wdslError); }
 function wdslCopy(value) { return JSON.parse(JSON.stringify(value)); }
@@ -322,7 +322,7 @@ function wdslPlayersByTier(season) {
     if (season.status === 'signup') head.append(wdslTierLimits(index));
     row.setAttribute('aria-label', tier[3]);
     players.forEach(function(player) {
-      var card = wdslPlayerCard(player, staff ? { line: wdslRating(player), removeFrom: 'WD Star League', onRemove: async function() {
+      var card = wdslPlayerCard(player, staff ? { line: wdslRating(player), removeFrom: 'White Dragon StarCraft League', onRemove: async function() {
         if (await wdConfirm('Remove ' + player.name + ' from this season?')) { wdslDropContact(season.id + '-' + player.id); wdslSave(season, { players: season.players.filter(function(entry) { return entry.id !== player.id; }) }); }
       } } : null);
       if (!staff) { deck.appendChild(card); return; }
@@ -384,7 +384,7 @@ function wdslShow() {
   wdslAdminListeners(); wdslContactListener(); wdslOverview();
   var staff = wdslStaff(), season = wdsl.seasons.find(function(entry) { return entry.id === wdsl.shown; }) || wdsl.seasons[0], newest = season === wdsl.seasons[0], nodes = [];
   document.getElementById('wdsl-lead').textContent = !season ? 'Our own 1v1 tournament. Guests are welcome.' : wdslOpen(season) ? 'Registration is open. Members and guests can play.' : season.status === 'signup' ? 'Registration is closed. The draw follows soon.' : season.status === 'running' ? 'The tournament is running.' : 'Final results';
-  document.getElementById('wdsl-title').textContent = season ? 'WD Star League season ' + season.number : 'WD Star League';
+  document.getElementById('wdsl-title').textContent = season ? 'White Dragon StarCraft League season ' + season.number : 'White Dragon StarCraft League';
   // After the last day only admins can still add players.
   form.hidden = !(season && newest && season.status === 'signup' && (staff || wdslOpen(season)));
   document.getElementById('wdsl-lead').after(wdslClosingLine(season));
@@ -397,7 +397,7 @@ function wdslShow() {
   var admin = wdNode('div', 'wdsl-admin');
   if (staff && (!season || newest && season.status === 'finished')) admin.appendChild(wdslButton('Open registration for season ' + (season ? season.number + 1 : 1), 'winter-primary', function() { wdslClosingDialog(null); }));
   if (!season) {
-    nodes.push(wdNode('p', 'match-empty', wdsl.failed && staff ? 'The Firestore rules for the WD Star League are missing.' : wdsl.ready || wdsl.failed ? 'The next season has not started yet. Registration opens here.' : 'Loading…'));
+    nodes.push(wdNode('p', 'match-empty', wdsl.failed && staff ? 'The Firestore rules for the White Dragon StarCraft League are missing.' : wdsl.ready || wdsl.failed ? 'The next season has not started yet. Registration opens here.' : 'Loading…'));
     if (admin.childNodes.length) nodes.push(admin);
     root.replaceChildren.apply(root, nodes); return;
   }
@@ -523,7 +523,7 @@ function wdslMatchRecords() {
         var side = function(id) { var player = wdslPlayer(season, id), member = wdslMember(player); return member ? member.name : player.name.replace(/\|/g, ' ') + ' (guest)'; };
         var a = wdslPlayer(season, match.a), b = wdslPlayer(season, match.b);
         if (!a.memberId && !b.memberId) return;
-        records.push({ id: 'wdsl-' + season.id + '-' + index + '-' + number, category: 'WD Star League', title: 'WDSL season ' + season.number, week: match.date, resultType: 'WIN',
+        records.push({ id: 'wdsl-' + season.id + '-' + index + '-' + number, category: 'White Dragon StarCraft League', title: 'WDSL season ' + season.number, week: match.date, resultType: 'WIN',
           sets: ['1v1 | ' + (match.third ? 'Third place' : wdslRoundName(round)) + ' | ' + side(match.a) + ' ' + match.sa + ' - ' + match.sb + ' ' + side(match.b)] });
       });
     });

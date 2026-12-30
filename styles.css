@@ -1897,6 +1897,8 @@ html[data-night] .game-action:not(.is-sent){color:#fff}
 #wdsl-guest-note{margin:0 0 16px}
 .tier-mark{width:38px;height:38px}.tier-mark img{left:0;top:0;width:100%;height:100%}.tier-s img{left:-9%;top:-9%;width:118%;height:118%}.tier-ladder .tier-mark img{inset:0 auto auto 0;width:100%;height:100%}.pcard-meta .tier-mark{width:20cqw;height:20cqw}.wdsl-tier-head .tier-mark{width:60px;height:60px}.game-side .tier-mark{width:38px;height:38px}
 @media(min-width:1001px){.tier-ladder .tier-mark{width:150px;height:150px}}@media(max-width:700px){.tier-ladder .tier-mark{width:76px;height:76px}.tier-ladder li{grid-template-columns:76px minmax(0,1fr)}}html[data-night] .course li::before{color:#fff}
+#wdsl-title,.ov-league-copy h2{text-wrap:balance}
+@media(max-width:600px){#wdsl-title{font-size:25px;line-height:1.12}.ov-league-copy h2{font-size:20px}}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:var(--card);color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}

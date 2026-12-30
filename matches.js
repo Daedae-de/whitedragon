@@ -65,7 +65,7 @@ function renderMatchCards(grid, key) {
     card.appendChild(face);
     return card;
   }));
-  if (!page.items.length) grid.appendChild(wdNode('p', 'match-empty', key === 'wdsl' ? 'No WD Star League matches yet.' : 'No matches in this category.'));
+  if (!page.items.length) grid.appendChild(wdNode('p', 'match-empty', key === 'wdsl' ? 'No White Dragon StarCraft League matches yet.' : 'No matches in this category.'));
   wdMountPager(grid, key, page.page, page.pages);
 }
 
