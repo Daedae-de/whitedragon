@@ -834,7 +834,7 @@ window.WD_KO = {
  "More wins are ahead, then the better game score, then the stronger opponents.": "승수, 세트 득실, 상대 선수들의 포인트 순으로 순위를 정합니다.",
  "You collect points in every round. After the qualifying round they decide who goes on. With an odd number of players one player has a free game and gets 3 points.": "모든 라운드에서 포인트를 얻습니다. 예선이 끝나면 포인트로 진출자가 정해집니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
  "Report sent": "보고 완료",
- "Admins: choose a game to enter or change its score.": "관리자: 경기를 선택하면 결과를 입력하거나 수정할 수 있습니다.",
+ "Admins: choose the score of a game to enter or change it.": "관리자: 경기의 점수를 선택하면 결과를 입력하거나 수정할 수 있습니다.",
  "Qualifying round: the admins set a day for everybody. Knockout rounds: you agree on a day with your opponent. You can move it two times.": "예선: 관리자가 모두를 위한 날짜를 정합니다. 토너먼트: 상대와 날짜를 정합니다. 날짜는 두 번까지 바꿀 수 있습니다.",
  "Deadline": "마감일",
  "Every round has a deadline. If you cannot play on a qualifying day, agree on another day with your opponent before the deadline.": "모든 라운드에는 마감일이 있습니다. 예선 날짜에 참가할 수 없으면 마감일 전에 상대와 다른 날짜를 정해 주세요.",
@@ -914,6 +914,14 @@ window.WD_KO = {
  "The picture is removed when you save.": "저장하면 사진이 삭제됩니다.",
  "not drawn yet": "추첨 전",
  "More about this season": "이 시즌 더 보기",
- "Weekly points": "주간 포인트",
- "Total": "합계"
+ "Qualifying standings": "예선 순위표",
+ "Standings": "순위표",
+ "Total": "합계",
+ "Choose a player to see all matches and points.": "선수를 선택하면 모든 경기와 포인트를 볼 수 있습니다.",
+ "Points of this match": "이 경기의 포인트",
+ "Free game": "부전승",
+ "open": "진행 전",
+ "1st place": "1위",
+ "2nd place": "2위",
+ "3rd place": "3위"
 };

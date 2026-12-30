@@ -173,10 +173,12 @@ function wdslFlag(player) {
   flag.innerHTML = getMemberFlag(player.country || !member ? { country: player.country || '' } : member) || '';
   return flag;
 }
-function wdslWho(player) {
-  var who = wdNode('span', 'who'), marks = wdNode('span', 'who-marks');
+// With "open" the name is a button.
+function wdslWho(player, open) {
+  var who = wdNode('span', 'who'), marks = wdNode('span', 'who-marks'), name = wdNode('strong', 'live-name', player.name);
+  if (open) { var button = wdslButton('', 'who-name', open); button.appendChild(name); name = button; }
   marks.append(wdslRaceMark(player), wdslFlag(player));
-  who.append(wdNode('strong', 'live-name', player.name), marks);
+  who.append(name, marks);
   return who;
 }
 function wdslMember(player) { return player.memberId ? getFullClanMembersList().find(function(member) { return member.id === player.memberId; }) : null; }
@@ -190,7 +192,7 @@ function wdslPlayerCard(player, options) {
   card.querySelector('.pcard-rank').replaceWith(wdslTierMark(player));
   return card;
 }
-function wdslSide(season, match, key, seeds) {
+function wdslSide(season, match, key, seeds, points) {
   var player = wdslPlayer(season, match[key]), member = wdslMember(player), side = wdNode('div', 'duel-side race-' + wdCardRace(player.race)[0]);
   if (match.w) side.classList.add(match.w === player.id ? 'is-winner' : 'is-out');
   var art = wdNode('span', 'pcard-art'), avatar = member && wdSafeImageUrl(member.avatar);
@@ -200,9 +202,12 @@ function wdslSide(season, match, key, seeds) {
   line.append(wdslTierMark(player), wdNode('span', '', wdslTierName(wdslTier(player))));
   var origin = wdNode('span', 'duel-line');
   origin.append(wdslRaceMark(player), wdNode('span', '', wdCardRace(player.race)[1]), wdslFlag(player));
-  side.append(art, wdNode('strong', 'duel-name', player.name), origin, line);
+  var name = wdslButton('', 'who-name duel-name', function() { wdslPlayerWindow(season, player.id); });
+  name.appendChild(wdNode('strong', 'live-name', player.name));
+  side.append(art, name, origin, line);
   // The first knockout round shows how the player got there.
   if (seeds) { var seed = seeds.findIndex(function(row) { return row.player.id === player.id; }); side.appendChild(wdNode('span', 'duel-seed', 'Place ' + (seed + 1) + ', ' + seeds[seed].points + ' points')); }
+  if (points) { var gain = wdslPointsMark(points); gain.textContent += Math.abs(points.value) === 1 ? ' point' : ' points'; side.appendChild(gain); }
   var contact = !match.w && season.status === 'running' && wdslContact(season, player);
   if (contact) side.appendChild(contact);
   return side;
@@ -215,7 +220,7 @@ function wdslMatchCard(season, roundIndex, matchIndex) {
   if (match.noShow) middle.appendChild(wdNode('span', '', 'No show'));
   card.setAttribute('aria-label', a.name + ' vs ' + b.name);
   var seeds = roundIndex === WDSL_WEEKS ? wdslWeeklyRows(season) : null;
-  card.append(wdslSide(season, match, 'a', seeds), middle, wdslSide(season, match, 'b', seeds));
+  card.append(wdslSide(season, match, 'a', seeds, match.w && wdslMatchPoints(season, roundIndex, matchIndex, match.a)), middle, wdslSide(season, match, 'b', seeds, match.w && wdslMatchPoints(season, roundIndex, matchIndex, match.b)));
   if (current && !match.w) card.appendChild(wdslDayLine(season, match, key));
   var actions = wdNode('div', 'duel-actions');
   if (wdslStaff() && current) {
@@ -386,7 +391,7 @@ function wdslSteps(season) {
 }
 // ---- One view at a time ----
 // A view is the number of a round, 'weekly', 'points' or 'players'. Without a choice the
-// page shows the newest round, or the weekly points as soon as a qualifying week is
+// page shows the newest round, or the standings as soon as a qualifying week is
 // finished. After the next draw everybody sees the new round first.
 function wdslView(season) {
   var view = wdsl.view, last = season.rounds[season.rounds.length - 1];
@@ -427,7 +432,7 @@ function wdslViews(season) {
 function wdslWeekPills(season, view) {
   var weeks = season.rounds.filter(function(round) { return round.league; }), pills = wdNode('div', 'race-filter');
   pills.setAttribute('role', 'group'); pills.setAttribute('aria-label', 'Qualifying round');
-  pills.appendChild(wdslViewButton(season, 'weekly', 'Weekly points', view === 'weekly', 'week-'));
+  pills.appendChild(wdslViewButton(season, 'weekly', 'Standings', view === 'weekly', 'week-'));
   weeks.forEach(function(round, index) { pills.appendChild(wdslViewButton(season, index, 'Week ' + (index + 1), index === view, 'week-')); });
   return pills;
 }
