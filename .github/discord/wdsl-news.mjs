@@ -1,6 +1,8 @@
-// Posts news of the White Dragon StarCraft League to a Discord channel.
-// Reads only the public league data. The webhook address comes from the GitHub secret
-// DISCORD_WDSL_WEBHOOK and must never be written into a file or a log.
+// Posts news of the White Dragon StarCraft League to Discord.
+// Reads only the public league data. The webhook addresses come from two GitHub secrets
+// and must never be written into a file or a log:
+//   DISCORD_WDSL_WEBHOOK          registration, draws, weeks, champion
+//   DISCORD_WDSL_MATCHES_WEBHOOK  match days and results (without it they go to the first one)
 // What was already posted is remembered in state.json on the branch "discord-state".
 import { pathToFileURL } from 'node:url';
 
@@ -107,7 +109,7 @@ export function news(old, state, seasons, dates, now = Date.now()) {
         const lost = match.w === match.a ? match.b : match.a, high = Math.max(match.sa, match.sb), low = Math.min(match.sa, match.sb);
         const place = match.third ? 'Third place: ' : '';
         return place + (match.noShow ? name(match.w) + ' wins, ' + clean(player(lost).name) + ' did not show up' : round.league ? name(match.w) + ' beat ' + clean(player(lost).name) : name(match.w) + ' ' + high + ' – ' + low + ' ' + clean(player(lost).name));
-      }), COLORS.score);
+      }), COLORS.score, { channel: 'matches' });
     });
 
     // Match days that are new or have moved, only for open matches of the round that is played now.
@@ -115,7 +117,7 @@ export function news(old, state, seasons, dates, now = Date.now()) {
       const [, round, number] = key.split('-').map(Number), match = rounds[round]?.matches[number];
       return match && !match.w && round === rounds.length - 1 ? { match, moved: Boolean(old.dates[key]), at: moment(dates[key].date, dates[key].time, dates[key].tz) } : null;
     }).filter(entry => entry && entry.at > now).sort((a, b) => a.at - b.at);
-    if (days.length) add(days.length === 1 ? 'Match day' : 'Match days', days.map(entry => name(entry.match.a) + ' vs ' + name(entry.match.b) + '\n' + stamp(entry.at, 'F') + (entry.moved ? ' (moved)' : '')), COLORS.day);
+    if (days.length) add(days.length === 1 ? 'Match day' : 'Match days', days.map(entry => name(entry.match.a) + ' vs ' + name(entry.match.b) + '\n' + stamp(entry.at, 'F') + (entry.moved ? ' (moved)' : '')), COLORS.day, { channel: 'matches' });
 
     if (season.status === 'finished' && was && was.status !== 'finished') {
       const [final, third] = rounds[rounds.length - 1].matches;
@@ -128,6 +130,9 @@ export function news(old, state, seasons, dates, now = Date.now()) {
 // ---- Sending ----
 // Discord allows 10 cards and 6000 characters in one message, 4096 in one card.
 export function messages(posts) {
+  return ['news', 'matches'].flatMap(channel => pack(posts.filter(post => (post.channel || 'news') === channel).map(({ channel: unused, ...post }) => post)).map(message => ({ channel, message })));
+}
+function pack(posts) {
   const parts = posts.flatMap(post => {
     const chunks = [''];
     for (const line of post.description.split('\n')) {
@@ -177,20 +182,32 @@ async function save(state, sha) {
   if (!answer.ok) throw new Error('Saving the state failed: ' + answer.status);
 }
 
+function hooks() {
+  const read = name => {
+    const hook = (process.env[name] || '').trim();
+    if (hook && !/^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(hook)) throw new Error(name + ' is not a Discord webhook address.');
+    return hook;
+  };
+  const news = read('DISCORD_WDSL_WEBHOOK');
+  return { news, matches: read('DISCORD_WDSL_MATCHES_WEBHOOK') || news };
+}
 async function run() {
-  const hook = (process.env.DISCORD_WDSL_WEBHOOK || '').trim();
-  if (!hook) { console.log('The secret DISCORD_WDSL_WEBHOOK is not set yet. Nothing to do.'); return; }
-  if (!/^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(hook)) throw new Error('DISCORD_WDSL_WEBHOOK is not a Discord webhook address.');
+  const hook = hooks();
+  if (!hook.news) { console.log('The secret DISCORD_WDSL_WEBHOOK is not set yet. Nothing to do.'); return; }
   const [seasons, dates, memory] = await Promise.all([collection('wdsl_seasons'), collection('wdsl_dates'), load()]);
   const state = snapshot(seasons, dates, memory.state || {}), first = !memory.state;
   // The first run introduces the season and does not repeat old results.
   const known = first ? { seasons: Object.fromEntries(Object.entries(state.seasons).filter(([, season]) => season.status !== 'signup')), dates: state.dates } : memory.state;
-  const list = messages(news(known, state, seasons, dates));
-  if (!first && JSON.stringify(state) === JSON.stringify(memory.state)) { console.log('No news.'); return; }
-  let sent = 0;
-  try { for (const message of list) { await send(hook, message); sent++; } }
-  // If a part has already been posted, it must not be posted again next time.
-  finally { if (sent || !list.length) await save(state, memory.sha); }
-  console.log('Messages sent: ' + sent);
+  const list = [...(memory.state?.pending || []), ...messages(news(known, state, seasons, dates))];
+  // What cannot be posted now waits for the next run. The other channel goes on.
+  const waiting = [], failed = {};
+  for (const entry of list) {
+    if (failed[entry.channel]) { waiting.push(entry); continue; }
+    try { await send(hook[entry.channel], entry.message); } catch (error) { failed[entry.channel] = error.message; waiting.push(entry); }
+  }
+  if (waiting.length) state.pending = waiting.slice(-20);
+  if (JSON.stringify(state) !== JSON.stringify(memory.state)) await save(state, memory.sha);
+  console.log('Messages sent: ' + (list.length - waiting.length) + ', waiting: ' + waiting.length);
+  if (waiting.length) throw new Error(Object.entries(failed).map(entry => entry.join(': ')).join(' / '));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) run().catch(error => { console.error(error.message); process.exitCode = 1; });

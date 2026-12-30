@@ -23,4 +23,5 @@ jobs:
       - run: node .github/discord/wdsl-news.mjs
         env:
           DISCORD_WDSL_WEBHOOK: ${{ secrets.DISCORD_WDSL_WEBHOOK }}
+          DISCORD_WDSL_MATCHES_WEBHOOK: ${{ secrets.DISCORD_WDSL_MATCHES_WEBHOOK }}
           GITHUB_TOKEN: ${{ github.token }}
