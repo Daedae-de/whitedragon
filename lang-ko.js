@@ -907,5 +907,12 @@ window.WD_KO = {
  "WDSL registration ends": "WDSL 참가 신청 마감",
  "No confirmed players yet.": "아직 승인된 선수가 없습니다.",
  "PST (US West)": "PST (미국 서부)",
- "KST (Korea)": "KST (한국)"
+ "KST (Korea)": "KST (한국)",
+ "Edit player": "선수 정보 수정",
+ "Edit Discord name": "디스코드 이름 수정",
+ "missing": "없음",
+ "The members of this season see the Discord name. Only admins see the BattleTag or ShieldBattery name.": "이번 시즌 참가 멤버는 디스코드 이름을 볼 수 있습니다. 배틀태그 또는 실드배터리 이름은 관리자만 볼 수 있습니다.",
+ "The members of this season see your Discord name, so that they can agree on match days with you.": "이번 시즌 참가 멤버가 경기 날짜를 정할 수 있도록 디스코드 이름이 표시됩니다.",
+ "Not saved. Please send your Discord name to a clan admin.": "저장하지 못했습니다. 디스코드 이름을 클랜 관리자에게 보내 주세요.",
+ "Saved.": "저장했습니다."
 };
