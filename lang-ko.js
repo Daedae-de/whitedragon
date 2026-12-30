@@ -259,11 +259,6 @@ window.WD_KO = {
  "● Active": "● 활동 중",
  "○ Inactive": "○ 비활동",
  "Save changes": "변경 내용 저장",
- "Achievements": "업적",
- "First Clan League Win": "클랜 리그 첫 승",
- "5 Clan League Wins": "클랜 리그 5승",
- "Clan League 1v1 Winner": "클랜 리그 1v1 승리",
- "Clan League 2v2 Winner": "클랜 리그 2v2 승리",
  "No verified results for this player.": "확인된 경기 결과가 없습니다.",
  "No verified results for this player. Some archive sets could not be verified and were excluded.": "확인된 경기 결과가 없습니다. 확인할 수 없는 일부 세트는 제외했습니다.",
  "Some archive sets could not be verified and were excluded.": "확인할 수 없는 일부 세트는 제외했습니다.",
@@ -914,5 +909,7 @@ window.WD_KO = {
  "The members of this season see the Discord name. Only admins see the BattleTag or ShieldBattery name.": "이번 시즌 참가 멤버는 디스코드 이름을 볼 수 있습니다. 배틀태그 또는 실드배터리 이름은 관리자만 볼 수 있습니다.",
  "The members of this season see your Discord name, so that they can agree on match days with you.": "이번 시즌 참가 멤버가 경기 날짜를 정할 수 있도록 디스코드 이름이 표시됩니다.",
  "Not saved. Please send your Discord name to a clan admin.": "저장하지 못했습니다. 디스코드 이름을 클랜 관리자에게 보내 주세요.",
- "Saved.": "저장했습니다."
+ "Saved.": "저장했습니다.",
+ "Remove picture": "사진 삭제",
+ "The picture is removed when you save.": "저장하면 사진이 삭제됩니다."
 };

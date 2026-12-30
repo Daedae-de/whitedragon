@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter25">
+<link rel="stylesheet" href="styles.css?v=winter26">
   <script>try{if(localStorage.getItem("wd_night")==="1")document.documentElement.setAttribute("data-night","")}catch(e){}</script>
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
@@ -601,7 +601,6 @@
           <h2 id="m-name-back"></h2>
           <div class="bigcard-scroll">
             <div id="m-history-log"></div>
-            <div id="wd-achievements" hidden></div>
             <div id="m-bio-panel" hidden><h3>About</h3><p id="m-bio-text"></p></div>
             <p class="wd-stats-note" id="m-stats-note"></p>
           </div>
@@ -625,6 +624,7 @@
                 <button type="button" onclick="document.getElementById('edit-avatar-file-input').click()" class="btn-download-rep" style="flex:1; justify-content:center; padding:7px 10px; font-size:0.75rem; background:rgba(var(--blue-rgb),0.15); color:var(--cyan); cursor:pointer;">
                   Upload picture
                 </button>
+                <button type="button" id="edit-avatar-remove" class="btn-download-rep" onclick="wdRemoveAvatar()" hidden>Remove picture</button>
               </div>
 
               <!-- URL Input & Preview thumbnail -->
@@ -5020,6 +5020,7 @@ function renderLatestTransmission(articles) {
           var optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
 
           if (urlInput) urlInput.value = optimizedDataUrl;
+          wdAvatarButton();
           if (previewImg) {
             previewImg.src = optimizedDataUrl;
             previewImg.style.display = 'block';
@@ -5036,7 +5037,23 @@ function renderLatestTransmission(articles) {
       reader.readAsDataURL(file);
     }
 
+    // The button is only there while the profile has a picture. It is deleted with "Save changes".
+    function wdAvatarButton() {
+      var input = document.getElementById('edit-avatar-url');
+      document.getElementById('edit-avatar-remove').hidden = input.disabled || !input.value.trim();
+    }
+    function wdRemoveAvatar() {
+      var status = document.getElementById('edit-avatar-status');
+      document.getElementById('edit-avatar-url').value = '';
+      document.getElementById('edit-avatar-file-input').value = '';
+      previewAvatarUrl('');
+      status.innerText = 'The picture is removed when you save.';
+      status.style.display = 'block';
+    }
+
     function previewAvatarUrl(val) {
+      wdAvatarButton();
+      document.getElementById('edit-avatar-status').style.display = 'none';
       var previewImg = document.getElementById('edit-avatar-preview-img');
       var mAv = document.getElementById('m-avatar');
       if (val && val.trim().length > 5) {
@@ -5097,6 +5114,7 @@ function renderLatestTransmission(articles) {
 
         var canEditPersonal = isSelf || isWebmaster;
         document.getElementById('edit-avatar-url').disabled = !canEditPersonal;
+        wdAvatarButton();
         document.getElementById('edit-race-select').disabled = !canEditPersonal;
         document.getElementById('edit-bio-text').disabled = !canEditPersonal;
         document.getElementById('edit-stream').disabled = !canEditPersonal;
@@ -5359,7 +5377,6 @@ function renderLatestTransmission(articles) {
       if (source && !stats.history.length) notes.push('No verified results for this player.');
       if (stats.invalid) notes.push('Some archive sets could not be verified and were excluded.');
       document.getElementById('m-stats-note').textContent = notes.join(' ');
-      wdRenderAchievements(stats.history);
       renderDossierMatchRecords(stats.history);
     }
 
@@ -5752,27 +5769,6 @@ function renderLatestTransmission(articles) {
       wdListPage.replays = 1;
       if (typeof firebase !== 'undefined' && firebase.firestore) renderFirestoreReplays(wdReplayCache);
       else renderUserReplays();
-    }
-
-    function wdRenderAchievements(history) {
-      var list = document.getElementById('wd-achievements');
-      var wins = history.filter(function(entry) { return entry.league && entry.win; });
-      var labels = [];
-      if (wins.length) labels.push('First Clan League Win');
-      if (wins.length >= 5) labels.push('5 Clan League Wins');
-      if (wins.some(function(entry) { return entry.mode === '1v1'; })) labels.push('Clan League 1v1 Winner');
-      if (wins.some(function(entry) { return entry.mode === '2v2'; })) labels.push('Clan League 2v2 Winner');
-      list.replaceChildren();
-      list.hidden = !labels.length;
-      if (!labels.length) return;
-      var heading = document.createElement('h3');
-      heading.textContent = 'Achievements';
-      list.appendChild(heading);
-      labels.forEach(function(label) {
-        var badge = document.createElement('span');
-        badge.textContent = label;
-        list.appendChild(badge);
-      });
     }
 
     function wdCommitAdminChange(ref, action, label, change, detail) {
@@ -7205,7 +7201,7 @@ function updateMatchTimePreview(){
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
-<script src="lang-ko.js?v=10"></script>
+<script src="lang-ko.js?v=11"></script>
 <script src="lang.js?v=7"></script>
 </body>
 </html>
