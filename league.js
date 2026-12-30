@@ -70,16 +70,43 @@ function wdslPointsTable(season) {
   if (limit) box.appendChild(wdNode('p', 'points-limit', 'The best ' + limit + ' reach the ' + { 4: 'semifinals.', 8: 'quarterfinals.', 16: 'Round of 16.' }[limit]));
   box.appendChild(wdTable(['Place', 'Player', 'Won', 'Lost', 'Points'], rows.map(function(row, index) {
     var name = wdNode('span', 'table-name');
-    name.append(wdslTierMark(row.player), wdNode('strong', 'live-name', row.player.name));
+    name.append(wdslTierMark(row.player), wdslWho(row.player));
     return { own: false, goes: index < limit && rows[0].wins > 0, cells: [String(index + 1), name, String(row.wins), String(row.losses), wdNode('strong', '', String(row.points).replace('-', '−'))] };
   }), 'points-table'));
+  return box;
+}
+// ---- Weekly points ----
+// Only the qualifying weeks count here: this table decides who plays the knockout rounds.
+function wdslUpToWeek(season, count) { return wdslSeasonPoints(Object.assign({}, season, { status: 'running', rounds: season.rounds.slice(0, count) })); }
+function wdslWeeklyRows(season) {
+  var weeks = season.rounds.filter(function(round) { return round.league; }).length, before = {}, rows = [];
+  var each = {};
+  for (var week = 1; week <= weeks; week++) {
+    rows = wdslUpToWeek(season, week);
+    rows.forEach(function(row) { var id = row.player.id; (each[id] = each[id] || []).push(row.points - (before[id] || 0)); before[id] = row.points; });
+  }
+  rows.forEach(function(row) { row.weeks = each[row.player.id]; });
+  return rows;
+}
+function wdslWeeklyTable(season) {
+  var box = wdNode('section', 'wdsl-points'), rows = wdslWeeklyRows(season), limit = wdslGoOn(season.players.length), titles = ['Place', 'Player'], minus = function(value) { return String(value).replace('-', '−'); };
+  var weeks = season.rounds.filter(function(round) { return round.league; }), over = weeks.length === WDSL_WEEKS && weeks.every(wdslDone), head = wdslHead('Weekly points');
+  head.appendChild(wdslButton('How points work', 'ov-link', function() { wdslRules('points'); }));
+  box.append(head, wdNode('p', 'points-limit', 'The best ' + limit + ' reach the ' + { 4: 'semifinals.', 8: 'quarterfinals.', 16: 'Round of 16.' }[limit]));
+  for (var week = 1; week <= WDSL_WEEKS; week++) titles.push('Week ' + week);
+  box.appendChild(wdTable(titles.concat('Total'), rows.map(function(row, index) {
+    var name = wdNode('span', 'table-name'), cells = [String(index + 1), name];
+    name.append(wdslTierMark(row.player), wdslWho(row.player));
+    for (var week = 0; week < WDSL_WEEKS; week++) cells.push(week < row.weeks.length ? minus(row.weeks[week]) : '–');
+    return { goes: index < limit && rows[0].wins > 0, out: over && index >= limit, cells: cells.concat(wdNode('strong', '', minus(row.points))) };
+  }), 'points-table weekly-table'));
   return box;
 }
 function wdTable(titles, rows, className) {
   var table = wdNode('table', 'wd-table ' + className), head = wdNode('tr'), body = wdNode('tbody'), top = wdNode('thead');
   titles.forEach(function(title) { var cell = wdNode('th', '', title); cell.scope = 'col'; head.appendChild(cell); });
   rows.forEach(function(row) {
-    var line = wdNode('tr', row.own ? 'is-own' : row.goes ? 'goes-on' : '');
+    var line = wdNode('tr', row.own ? 'is-own' : row.goes ? 'goes-on' : row.out ? 'is-out' : '');
     row.cells.forEach(function(value) { var cell = wdNode('td'); cell.append(value); line.appendChild(cell); });
     body.appendChild(line);
   });
@@ -423,7 +450,7 @@ function wdslGameRow(season, roundIndex, matchIndex, own) {
   var active = current && (staff || !match.w && wdslMine(season, match)), cell = wdNode('li'), row = wdNode(active ? 'button' : 'div', 'game-row'), score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
   [[a, 'a'], [b, 'b']].forEach(function(entry) {
     var side = wdNode('span', 'game-side' + (match.w ? match.w === entry[0].id ? ' is-winner' : ' is-out' : ''));
-    side.append(wdslTierMark(entry[0]), wdNode('strong', 'live-name', entry[0].name)); row.appendChild(side);
+    side.append(wdslTierMark(entry[0]), wdslWho(entry[0])); row.appendChild(side);
     if (entry[1] === 'a') row.appendChild(wdNode('b', 'game-score', score));
   });
   if (own && active && !match.w) {

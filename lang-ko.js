@@ -913,5 +913,7 @@ window.WD_KO = {
  "Remove picture": "사진 삭제",
  "The picture is removed when you save.": "저장하면 사진이 삭제됩니다.",
  "not drawn yet": "추첨 전",
- "More about this season": "이 시즌 더 보기"
+ "More about this season": "이 시즌 더 보기",
+ "Weekly points": "주간 포인트",
+ "Total": "합계"
 };
