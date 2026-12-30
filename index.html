@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter29">
+<link rel="stylesheet" href="styles.css?v=winter30">
   <script>try{if(localStorage.getItem("wd_night")==="1")document.documentElement.setAttribute("data-night","")}catch(e){}</script>
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
@@ -198,7 +198,7 @@
         <div>
           <h3 id="wdsl-form-title">Register</h3>
           <p class="wd-form-hint" id="wdsl-guest-note">Guests do not need an account on this website. An admin checks your Discord name and your rating before you can play.</p>
-          <div id="wdsl-sent" hidden><p>Your registration has been sent. An admin checks it, then your card appears below. After the draw guests get a private link on Discord. It shows the Discord names of all players. Please accept friend requests on Discord, so that your opponents can reach you.</p><button type="button" class="league-button" id="wdsl-again">Register another player</button></div>
+          <div id="wdsl-sent" hidden><p>Your registration has been sent. An admin checks it, then your card appears below. Please join our Discord. There you find your opponents, and they find you.</p><button type="button" class="league-button" id="wdsl-again">Register another player</button></div>
           <div id="wdsl-fields">
             <div class="wd-fields">
               <div class="is-wide"><label for="wdsl-player">Player name</label><input id="wdsl-player" name="player" required maxlength="40" autocomplete="off" placeholder="e.g. ShadowDragon"></div>
@@ -210,7 +210,7 @@
               <div class="is-wide"><label for="wdsl-gameid">BattleTag or ShieldBattery name</label><input id="wdsl-gameid" name="gameid" required maxlength="60" autocomplete="off" placeholder="e.g. Shadow#1234"></div>
             </div>
             <div class="application-honeypot" aria-hidden="true"><label for="wdsl-website">Leave this field empty</label><input id="wdsl-website" name="website" tabindex="-1" autocomplete="off"></div>
-            <div id="wdsl-private"><label class="application-consent"><input type="checkbox" name="consent" required> <span>I accept the league rules and agree that my name, race, tier and country are shown on this page. After the draw all players of this season can see my Discord name.</span></label>
+            <div id="wdsl-private"><label class="application-consent"><input type="checkbox" name="consent" required> <span>I accept the league rules and agree that my name, race, tier and country are shown on this page. After the draw the admins post the list of players with the Discord names on the White Dragon Discord.</span></label>
             <p class="wd-form-hint">The page shows your tier, not your MMR. Only admins see your BattleTag or ShieldBattery name. <button type="button" class="sheet-link" onclick="wdslRules()">League rules</button> <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p></div>
             <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wdsl-send">Register</button></div>
           </div>
@@ -1135,7 +1135,7 @@
             <p>When you apply, we store your player name, country, race, MMR, Discord name, comment and, if you enter them, your Battle.net and ShieldBattery IDs. Clan admins can read this and add notes. We use it only to review your application and to contact you.</p>
 
             <h3>White Dragon StarCraft League</h3>
-            <p>When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. From the draw to the end of the season all players of the same season can see your Discord name, so that they can agree on match days with you. Guests see it with a private link. We delete both names when we decline your registration, when you leave the season, or when the next season starts. We also post your name, race and country, your match days and your results in our Discord channels. You can ask us to remove you at any time.</p>
+            <p>When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on our Discord, so that your opponents can agree on match days with you. We delete both names when we decline your registration, when you leave the season, or when the next season starts. We also post your name, race and country, your match days and your results in our Discord channels. You can ask us to remove you at any time.</p>
             <p>The match days of the league are public. When you send a score, your replays go to the admins. After they confirm the score, the replays are in our replay archive.</p>
 
             <h3>Calendar answers and admin log</h3>
@@ -7192,7 +7192,7 @@ function updateMatchTimePreview(){
 <script src="live.js?v=1"></script>
 <script src="country.js?v=2"></script>
 <script src="calendar.js?v=2"></script>
-<script src="league.js?v=6"></script>
+<script src="league.js?v=7"></script>
 <script src="wdsl.js?v=8"></script>
 <script src="matches.js?v=4"></script>
 <script src="decks.js?v=10"></script>
@@ -7202,7 +7202,7 @@ function updateMatchTimePreview(){
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
 <script src="lang-ko.js?v=15"></script>
-<script src="lang.js?v=9"></script>
+<script src="lang.js?v=10"></script>
 </body>
 </html>
 
