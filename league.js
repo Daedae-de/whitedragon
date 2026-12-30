@@ -4,32 +4,35 @@
 
 // ---- League points ----
 // One place for the numbers: the rules window and the table both read them.
-var WDSL_POINTS = { win: 3, loss: 1, noShow: -3, noShowGame: -1, free: 3, upset: 1, upsetMax: 5, slipMax: 5, places: [30, 20, 10] };
+// The bonus stays at 2 a season on purpose: a win is worth 2 points more than a loss,
+// so the player with more wins is always ahead in the qualifying round.
+var WDSL_POINTS = { win: 3, loss: 1, noShow: -3, noShowGame: -1, free: 3, upset: 1, upsetMax: 2, places: [30, 20, 10] };
 var WDSL_MOVES = 2;
 function wdslPersonKey(player) { return player.memberId ? 'm:' + player.memberId : 'n:' + wdslPlain(player.name); }
 function wdslSeasonPoints(season) {
-  var rows = season.players.map(function(player) { return { player: player, key: wdslPersonKey(player), wins: 0, losses: 0, upsets: 0, slips: 0, games: 0, rivals: [], strength: 0, place: 0, points: 0 }; });
+  var rows = season.players.map(function(player) { return { player: player, key: wdslPersonKey(player), wins: 0, losses: 0, upsets: 0, games: 0, rivals: [], strength: 0, place: 0, points: 0, log: [] }; });
   var row = function(id) { return rows.find(function(entry) { return entry.player.id === id; }); };
-  season.rounds.forEach(function(round) {
-    (round.free || []).forEach(function(id) { if (row(id)) row(id).points += WDSL_POINTS.free; });
-    round.matches.forEach(function(match) {
+  // The log keeps every change: which round, which match, how many points and why.
+  var give = function(entry, round, match, value, why) { entry.points += value; entry.log.push({ round: round, match: match, value: value, why: why || '' }); };
+  season.rounds.forEach(function(round, roundIndex) {
+    (round.free || []).forEach(function(id, game) { if (row(id)) give(row(id), roundIndex, -1 - game, WDSL_POINTS.free); });
+    round.matches.forEach(function(match, matchIndex) {
       var winner = match.w && row(match.w), loser = match.w && row(wdslLoser(match));
       if (!winner || !loser) return;
-      winner.wins++; winner.points += WDSL_POINTS.win; loser.losses++;
+      winner.wins++; loser.losses++;
       winner.rivals.push(loser); loser.rivals.push(winner);
-      if (match.noShow) { loser.points += round.league ? WDSL_POINTS.noShowGame : WDSL_POINTS.noShow; return; }
-      loser.points += WDSL_POINTS.loss;
+      if (match.noShow) { give(winner, roundIndex, matchIndex, WDSL_POINTS.win); give(loser, roundIndex, matchIndex, round.league ? WDSL_POINTS.noShowGame : WDSL_POINTS.noShow, 'Did not show up'); return; }
       winner.games += Math.abs(match.sa - match.sb); loser.games -= Math.abs(match.sa - match.sb);
-      // The lower tier wins: one point for each tier between the players, up for the winner,
-      // down for the loser. Both have a limit per season.
-      var tiers = Math.max(0, wdslTierIndex(winner.player) - wdslTierIndex(loser.player)) * WDSL_POINTS.upset;
-      var up = Math.min(tiers, WDSL_POINTS.upsetMax - winner.upsets), down = Math.min(tiers, WDSL_POINTS.slipMax - loser.slips);
-      winner.upsets += up; winner.points += up; loser.slips += down; loser.points -= down;
+      // The lower tier wins: one more point for each tier between the players, with a limit per season.
+      var tiers = Math.max(0, wdslTierIndex(winner.player) - wdslTierIndex(loser.player)) * WDSL_POINTS.upset, up = Math.min(tiers, WDSL_POINTS.upsetMax - winner.upsets);
+      winner.upsets += up;
+      give(winner, roundIndex, matchIndex, WDSL_POINTS.win + up, up ? 'Win against a higher tier' : '');
+      give(loser, roundIndex, matchIndex, WDSL_POINTS.loss);
     });
   });
   if (season.status === 'finished') {
     var last = season.rounds[season.rounds.length - 1], final = last.matches[0], third = last.matches[1];
-    [final.w, wdslLoser(final), third && third.w].forEach(function(id, index) { var entry = id && row(id); if (entry) { entry.place = index + 1; entry.points += WDSL_POINTS.places[index]; } });
+    [final.w, wdslLoser(final), third && third.w].forEach(function(id, index) { var entry = id && row(id); if (entry) { entry.place = index + 1; give(entry, season.rounds.length - 1, 'place', WDSL_POINTS.places[index]); } });
   }
   rows.forEach(function(entry) { entry.strength = entry.rivals.reduce(function(sum, rival) { return sum + rival.points; }, 0); });
   return wdslSortPoints(rows, true);
@@ -65,21 +68,102 @@ function wdslPointsTable(season) {
     });
     box.appendChild(pills);
   }
-  // During the points phase the table shows who goes on.
-  var last = season.rounds[season.rounds.length - 1], limit = last && last.league && !wdslAllTime ? wdslGoOn(season.players.length) : 0;
-  if (limit) box.appendChild(wdNode('p', 'points-limit', 'The best ' + limit + ' reach the ' + { 4: 'semifinals.', 8: 'quarterfinals.', 16: 'Round of 16.' }[limit]));
+  box.appendChild(wdNode('p', 'points-limit', 'All points of the season, also from the knockout rounds. This table is only for the ranking.'));
   box.appendChild(wdTable(['Place', 'Player', 'Won', 'Lost', 'Points'], rows.map(function(row, index) {
     var name = wdNode('span', 'table-name');
-    name.append(wdslTierMark(row.player), wdNode('strong', 'live-name', row.player.name));
-    return { own: false, goes: index < limit && rows[0].wins > 0, cells: [String(index + 1), name, String(row.wins), String(row.losses), wdNode('strong', '', String(row.points).replace('-', '−'))] };
+    name.append(wdslTierMark(row.player), wdslWho(row.player, several && wdslAllTime ? null : function() { wdslPlayerWindow(season, row.player.id); }));
+    return { cells: [String(index + 1), name, String(row.wins), String(row.losses), wdNode('strong', '', String(row.points).replace('-', '−'))] };
   }), 'points-table'));
+  return box;
+}
+// ---- Weekly points ----
+// Only the qualifying weeks count here: this table decides who plays the knockout rounds.
+function wdslWeeklyRows(season) {
+  var weeks = season.rounds.filter(function(round) { return round.league; }), rows = wdslSeasonPoints(Object.assign({}, season, { status: 'running', rounds: weeks }));
+  rows.forEach(function(row) { row.weeks = weeks.map(function(round, index) { return row.log.reduce(function(sum, entry) { return entry.round === index ? sum + entry.value : sum; }, 0); }); });
+  return rows;
+}
+function wdslSigned(value) { return value > 0 ? '+' + value : String(value).replace('-', '−'); }
+// Points of one player in one match. The sums stay as long as the season does not change.
+var wdslRowCache = new WeakMap();
+function wdslRowsOf(season) {
+  if (!wdslRowCache.has(season)) wdslRowCache.set(season, wdslSeasonPoints(season));
+  return wdslRowCache.get(season);
+}
+function wdslMatchPoints(season, roundIndex, matchIndex, id) {
+  var row = wdslRowsOf(season).find(function(entry) { return entry.player.id === id; });
+  return row && row.log.find(function(entry) { return entry.round === roundIndex && entry.match === matchIndex; });
+}
+function wdslPointsMark(entry) {
+  var mark = wdNode('b', 'match-points' + (entry.value < 0 ? ' is-minus' : entry.value > 1 ? ' is-plus' : ''), wdslSigned(entry.value));
+  mark.title = entry.why || 'Points of this match';
+  return mark;
+}
+// ---- One player: all matches of the season with the points ----
+function wdslPlayerWindow(season, id) {
+  var dialog = wdNode('dialog', 'wd-notice player-window'), sheet = wdNode('div', 'notice-card player-sheet'), body = wdNode('div', 'player-body');
+  var close = wdslButton('✕', 'profile-close', function() { dialog.close(); }); close.setAttribute('aria-label', 'Close');
+  dialog.setAttribute('aria-labelledby', 'player-title');
+  function show(id) {
+    var rows = wdslRowsOf(season), place = rows.findIndex(function(row) { return row.player.id === id; }), row = rows[place], player = row.player;
+    var head = wdNode('div', 'player-head'), words = wdNode('div'), title = wdNode('h3', 'live-name', player.name), line = wdNode('p', 'player-line'), facts = wdNode('dl', 'player-facts');
+    title.id = 'player-title';
+    line.append(wdslRaceMark(player), wdNode('span', '', wdCardRace(player.race)[1]), wdslFlag(player), wdNode('span', '', wdslTierName(wdslTier(player))));
+    words.append(title, line); head.append(wdslTierMark(player), words);
+    [['Place', place + 1], ['Points', String(row.points).replace('-', '−')], ['Won', row.wins], ['Lost', row.losses]].forEach(function(entry) {
+      var fact = wdNode('div'); fact.append(wdNode('dt', '', entry[0]), wdNode('dd', '', String(entry[1]))); facts.appendChild(fact);
+    });
+    var parts = [head, facts];
+    season.rounds.map(function(round, index) { return index; }).reverse().forEach(function(index) {
+      var round = season.rounds[index], log = row.log.filter(function(entry) { return entry.round === index; }), list = wdNode('ol', 'player-games'), sum = log.reduce(function(total, entry) { return total + entry.value; }, 0);
+      function add(name, result, tone, entry) {
+        var item = wdNode('li'), score = wdNode('span', 'player-result ' + tone); score.append.apply(score, result);
+        item.append(name, score, entry ? wdslPointsMark(entry) : wdNode('span', 'match-points', '–'));
+        if (entry && entry.why) item.appendChild(wdNode('span', 'player-why', entry.why));
+        list.appendChild(item);
+      }
+      round.matches.forEach(function(match, number) {
+        if (match.a !== id && match.b !== id) return;
+        var first = match.a === id, rival = wdslPlayer(season, first ? match.b : match.a), entry = log.find(function(item) { return item.match === number; });
+        var score = match.noShow ? 'w/o' : first ? match.sa + ' – ' + match.sb : match.sb + ' – ' + match.sa;
+        add(wdslWho(rival, function() { show(rival.id); }), match.w ? [wdNode('span', '', match.w === id ? 'Won' : 'Lost'), ' ', wdNode('span', '', score)] : [wdNode('span', '', 'open')], match.w ? match.w === id ? 'is-won' : 'is-lost' : '', entry);
+      });
+      log.forEach(function(entry) {
+        if (entry.match < 0) add(wdNode('span', '', 'Free game'), [], '', entry);
+        if (entry.match === 'place') add(wdNode('strong', '', ['1st place', '2nd place', '3rd place'][row.place - 1]), [], '', entry);
+      });
+      if (!list.childNodes.length) return;
+      var top = wdNode('div', 'player-round'); top.append(wdNode('h4', '', wdslRoundName(round)), wdNode('span', '', wdslSigned(sum) + (Math.abs(sum) === 1 ? ' point' : ' points')));
+      parts.push(top, list);
+    });
+    body.replaceChildren.apply(body, parts); body.scrollTop = 0;
+  }
+  show(id);
+  sheet.append(close, body); dialog.appendChild(sheet); document.body.appendChild(dialog);
+  dialog.addEventListener('keydown', function(event) { event.stopPropagation(); });
+  dialog.addEventListener('click', function(event) { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', function() { dialog.remove(); });
+  dialog.showModal();
+}
+function wdslWeeklyTable(season) {
+  var box = wdNode('section', 'wdsl-points'), rows = wdslWeeklyRows(season), limit = wdslGoOn(season.players.length), titles = ['Place', 'Player', 'Won'], minus = function(value) { return String(value).replace('-', '−'); };
+  var weeks = season.rounds.filter(function(round) { return round.league; }), over = weeks.length === WDSL_WEEKS && weeks.every(wdslDone), head = wdslHead('Qualifying standings');
+  head.appendChild(wdslButton('How points work', 'ov-link', function() { wdslRules('points'); }));
+  box.append(head, wdNode('p', 'points-limit', 'The best ' + limit + ' reach the ' + { 4: 'semifinals.', 8: 'quarterfinals.', 16: 'Round of 16.' }[limit]), wdNode('p', 'points-hint', 'Choose a player to see all matches and points.'));
+  for (var week = 1; week <= WDSL_WEEKS; week++) titles.push('Week ' + week);
+  box.appendChild(wdTable(titles.concat('Total'), rows.map(function(row, index) {
+    var name = wdNode('span', 'table-name'), cells = [String(index + 1), name, String(row.wins)];
+    name.append(wdslTierMark(row.player), wdslWho(row.player, function() { wdslPlayerWindow(season, row.player.id); }));
+    for (var week = 0; week < WDSL_WEEKS; week++) cells.push(week < row.weeks.length ? wdslSigned(row.weeks[week]) : '–');
+    return { goes: index < limit && rows[0].wins > 0, out: over && index >= limit, cells: cells.concat(wdNode('strong', '', minus(row.points))) };
+  }), 'points-table weekly-table'));
   return box;
 }
 function wdTable(titles, rows, className) {
   var table = wdNode('table', 'wd-table ' + className), head = wdNode('tr'), body = wdNode('tbody'), top = wdNode('thead');
   titles.forEach(function(title) { var cell = wdNode('th', '', title); cell.scope = 'col'; head.appendChild(cell); });
   rows.forEach(function(row) {
-    var line = wdNode('tr', row.own ? 'is-own' : row.goes ? 'goes-on' : '');
+    var line = wdNode('tr', row.own ? 'is-own' : row.goes ? 'goes-on' : row.out ? 'is-out' : '');
     row.cells.forEach(function(value) { var cell = wdNode('td'); cell.append(value); line.appendChild(cell); });
     body.appendChild(line);
   });
@@ -167,8 +251,8 @@ function wdslRules(part) {
 
   var points = wdNode('section', 'rule-panel'), list = wdNode('ul', 'point-list');
   points.id = 'rule-points';
-  points.append(wdNode('h3', '', 'League points'), wdNode('p', '', 'You collect points in every round. After the qualifying round they decide who goes on. With an odd number of players one player has a free game and gets 3 points.'));
-  [['Game or match won', WDSL_POINTS.win], ['Game or match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, '−1 for each qualifying game'], ['Win against a higher tier', WDSL_POINTS.upset, 'for each tier, up to 5 points a season'], ['Loss against a lower tier', -WDSL_POINTS.upset, 'for each tier, up to 5 points a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
+  points.append(wdNode('h3', '', 'League points'), wdNode('p', '', 'The points of the qualifying round decide who goes on. In the knockout rounds only the match counts: the winner goes on. The points of these rounds are only for the league table. With an odd number of players one player has a free game and gets 3 points.'));
+  [['Game or match won', WDSL_POINTS.win], ['Game or match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, '−1 for each qualifying game'], ['Win against a higher tier', WDSL_POINTS.upset, 'for each tier, up to 2 points a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
     var item = wdNode('li');
     item.append(wdNode('b', entry[1] < 0 ? 'is-minus' : '', entry[1] < 0 ? '−' + -entry[1] : '+' + entry[1]), wdNode('strong', '', entry[0]));
     if (entry[2]) item.appendChild(wdNode('span', '', entry[2]));
@@ -420,17 +504,21 @@ function wdslSentReport(key, save) {
 }
 function wdslGameRow(season, roundIndex, matchIndex, own) {
   var match = season.rounds[roundIndex].matches[matchIndex], a = wdslPlayer(season, match.a), b = wdslPlayer(season, match.b), staff = wdslStaff(), current = roundIndex === season.rounds.length - 1;
-  var active = current && (staff || !match.w && wdslMine(season, match)), cell = wdNode('li'), row = wdNode(active ? 'button' : 'div', 'game-row'), score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
+  var active = current && (staff || !match.w && wdslMine(season, match)), cell = wdNode('li'), row = wdNode('div', 'game-row'), enter = function() { wdslScoreDialog(season, roundIndex, matchIndex, !staff); }, score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
   [[a, 'a'], [b, 'b']].forEach(function(entry) {
     var side = wdNode('span', 'game-side' + (match.w ? match.w === entry[0].id ? ' is-winner' : ' is-out' : ''));
-    side.append(wdslTierMark(entry[0]), wdNode('strong', 'live-name', entry[0].name)); row.appendChild(side);
-    if (entry[1] === 'a') row.appendChild(wdNode('b', 'game-score', score));
+    var who = wdslWho(entry[0], function() { wdslPlayerWindow(season, entry[0].id); }), points = match.w && wdslMatchPoints(season, roundIndex, matchIndex, entry[0].id);
+    if (points) who.querySelector('.who-marks').appendChild(wdslPointsMark(points));
+    side.append(wdslTierMark(entry[0]), who); row.appendChild(side);
+    if (entry[1] === 'a') {
+      if (active && !(own && !match.w)) { var change = wdslButton(score, 'game-score game-enter', enter); change.setAttribute('aria-label', (match.w ? 'Change score' : 'Enter score') + ': ' + a.name + ' vs ' + b.name); row.appendChild(change); }
+      else row.appendChild(wdNode('b', 'game-score', score));
+    }
   });
   if (own && active && !match.w) {
     var sent = !staff && wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex));
-    row.classList.add('has-action'); row.appendChild(wdNode('span', 'game-action' + (sent ? ' is-sent' : ''), sent ? 'Report sent' : staff ? 'Enter score' : 'Report score'));
+    row.classList.add('has-action'); row.appendChild(wdslButton(sent ? 'Report sent' : staff ? 'Enter score' : 'Report score', 'game-action game-enter' + (sent ? ' is-sent' : ''), enter));
   }
-  if (active) { row.type = 'button'; row.onclick = function() { wdslScoreDialog(season, roundIndex, matchIndex, !staff); }; }
   cell.appendChild(row);
   // The day the two players agreed on. (The Firestore rules allow match numbers up to 99.)
   var key = wdslMatchKey(season, roundIndex, matchIndex), plan = matchIndex < 100 && !match.w && current && wdslDay(key), may = own && active && !match.w && matchIndex < 100 && isClanWriter(currentReplayUser()) && (staff || !plan || plan.moves < WDSL_MOVES);
@@ -457,9 +545,8 @@ function wdslGameList(season, roundIndex, title, numbers, own, map) {
 function wdslQualifying(season, index) {
   var round = season.rounds[index], current = index === season.rounds.length - 1, staff = wdslStaff(), all = round.matches.map(function(match, number) { return number; });
   var open = round.matches.filter(function(match) { return !match.w; }).length, title = wdslRoundName(round), note = open ? open + (open === 1 ? ' game open' : ' games open') : 'finished';
-  var section = wdNode(current ? 'section' : 'details', 'wdsl-round wdsl-quali');
-  if (current) section.appendChild(wdslHead(title, note));
-  else { var sum = wdNode('summary'); sum.append(wdNode('strong', '', title), wdNode('span', '', note)); section.appendChild(sum); }
+  var section = wdNode('section', 'wdsl-round wdsl-quali');
+  section.appendChild(wdslHead(title, note));
   if (current) {
     var line = wdNode('p', 'quali-day'), week = wdslUntil(round);
     line.appendChild(week || wdNode('span', '', 'The week is not fixed yet.'));
@@ -476,7 +563,7 @@ function wdslQualifying(season, index) {
     var member = currentUser && wdAccountMember(currentUser), own = member ? all.filter(function(number) { return [round.matches[number].a, round.matches[number].b].some(function(id) { return wdslPlayer(season, id).memberId === member.id; }); }) : [];
     if (own.length) { var mine = wdslGameList(season, index, 'Your games', own, true); mine.classList.add('is-own'); section.appendChild(mine); }
   }
-  if (current && staff) section.appendChild(wdNode('p', 'wdsl-tip', 'Admins: choose a game to enter or change its score.'));
+  if (current && staff) section.appendChild(wdNode('p', 'wdsl-tip', 'Admins: choose the score of a game to enter or change it.'));
   var deck = wdNode('div', 'game-deck'), games = round.matches.reduce(function(top, match) { return Math.max(top, match.game); }, 0);
   for (var game = 1; game <= games; game++) {
     var card = wdslGameList(season, index, 'Game ' + game, all.filter(function(number) { return round.matches[number].game === game; }), false, (round.maps || [])[game - 1]), free = (round.free || [])[game - 1];
@@ -578,7 +665,7 @@ function wdslOverview() {
     if (list.childNodes.length) copy.appendChild(list);
   }
   actions.append(wdslButton(open ? 'Register now' : 'Show the tournament', 'winter-primary', function() {
-    wdsl.shown = season.id; switchTab('wdsl'); wdslShow();
+    wdsl.shown = season.id; wdsl.view = null; switchTab('wdsl'); wdslShow();
     if (open) document.getElementById('wdsl-signup').scrollIntoView({ block: 'start' });
   }), wdslButton('League rules', 'league-button', function() { wdslRules(); }));
   card.append(icon, copy, actions); box.replaceChildren(card);
