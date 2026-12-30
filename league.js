@@ -457,9 +457,8 @@ function wdslGameList(season, roundIndex, title, numbers, own, map) {
 function wdslQualifying(season, index) {
   var round = season.rounds[index], current = index === season.rounds.length - 1, staff = wdslStaff(), all = round.matches.map(function(match, number) { return number; });
   var open = round.matches.filter(function(match) { return !match.w; }).length, title = wdslRoundName(round), note = open ? open + (open === 1 ? ' game open' : ' games open') : 'finished';
-  var section = wdNode(current ? 'section' : 'details', 'wdsl-round wdsl-quali');
-  if (current) section.appendChild(wdslHead(title, note));
-  else { var sum = wdNode('summary'); sum.append(wdNode('strong', '', title), wdNode('span', '', note)); section.appendChild(sum); }
+  var section = wdNode('section', 'wdsl-round wdsl-quali');
+  section.appendChild(wdslHead(title, note));
   if (current) {
     var line = wdNode('p', 'quali-day'), week = wdslUntil(round);
     line.appendChild(week || wdNode('span', '', 'The week is not fixed yet.'));
@@ -578,7 +577,7 @@ function wdslOverview() {
     if (list.childNodes.length) copy.appendChild(list);
   }
   actions.append(wdslButton(open ? 'Register now' : 'Show the tournament', 'winter-primary', function() {
-    wdsl.shown = season.id; switchTab('wdsl'); wdslShow();
+    wdsl.shown = season.id; wdsl.view = null; switchTab('wdsl'); wdslShow();
     if (open) document.getElementById('wdsl-signup').scrollIntoView({ block: 'start' });
   }), wdslButton('League rules', 'league-button', function() { wdslRules(); }));
   card.append(icon, copy, actions); box.replaceChildren(card);

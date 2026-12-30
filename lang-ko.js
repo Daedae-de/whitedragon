@@ -911,5 +911,7 @@ window.WD_KO = {
  "Not saved. Please send your Discord name to a clan admin.": "저장하지 못했습니다. 디스코드 이름을 클랜 관리자에게 보내 주세요.",
  "Saved.": "저장했습니다.",
  "Remove picture": "사진 삭제",
- "The picture is removed when you save.": "저장하면 사진이 삭제됩니다."
+ "The picture is removed when you save.": "저장하면 사진이 삭제됩니다.",
+ "not drawn yet": "추첨 전",
+ "More about this season": "이 시즌 더 보기"
 };
