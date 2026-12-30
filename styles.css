@@ -866,9 +866,6 @@
     .wd-replay-filters { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 14px; }
     .wd-replay-filters label { flex:1 1 130px; color:var(--text-muted); }
     .wd-replay-filters input, .wd-replay-filters select, #rep-mode-input { display:block; width:100%; padding:8px; color:var(--ink); background:var(--field); border:1px solid var(--border-color); border-radius:5px; }
-    #wd-achievements { margin:10px 0; }
-    #wd-achievements h3 { font-size:.8rem; color:var(--cyan); margin-bottom:5px; }
-    #wd-achievements span { display:inline-block; padding:3px 7px; margin:2px; border:1px solid var(--border-color); border-radius:5px; }
     #authModal.wd-staff-console > .dossier-card { max-width: 880px !important; }
     .wd-league-nav { margin-bottom: 16px; }
     .wd-wdsl-demo { width:100%; height:clamp(520px, 80vh, 820px); display:block; border:1px solid var(--border-color); border-radius:8px; }
@@ -1344,8 +1341,8 @@ body.wd .bigcard-actions button{flex:1;min-height:44px;padding:0 10px!important;
 body.wd .bigcard-actions button[hidden]{display:none}body.wd .bigcard-actions button:hover{background:var(--solid);color:#fff}body.wd .is-lead .bigcard-actions button:hover{background:var(--card);color:var(--ink)}
 body.wd #btn-expel-dossier{color:var(--loss)}body.wd .is-lead #btn-expel-dossier{color:#FFB3BC}
 .bigcard-scroll{flex:1;min-height:0;overflow-y:auto;padding:0 1.6cqw;font-size:16px}
-body.wd .bigcard h3,body.wd .bigcard #wd-achievements h3{margin:18px 0 6px;font:800 19px/1.2 Archivo,sans-serif;letter-spacing:0;color:inherit}body.wd .bigcard #m-history-log h3{margin-top:0}
-body.wd .bigcard #wd-achievements{margin:0}body.wd .bigcard #wd-achievements span{margin:0 6px 6px 0;padding:6px 13px;border:0;border-radius:999px;background:var(--mark);color:var(--ink);font-size:15px;font-weight:600}
+body.wd .bigcard h3{margin:18px 0 6px;font:800 19px/1.2 Archivo,sans-serif;letter-spacing:0;color:inherit}body.wd .bigcard #m-history-log h3{margin-top:0}
+
 body.wd .bigcard .wd-match-row{flex-wrap:nowrap;padding:6px 0 10px;font:500 15px/1.4 Archivo,sans-serif;color:inherit;border-bottom:1px solid var(--line);background:none}
 body.wd .bigcard .wd-match-record-date{margin:10px 0 0;padding:0;border:0;background:none;font:600 14px Archivo,sans-serif;letter-spacing:0;color:var(--muted)}
 body.wd .is-lead .wd-match-record-date,body.wd .is-lead .wd-stats-note{color:var(--ice)}body.wd .is-lead .wd-match-row{border-color:var(--band-line)}body.wd .is-lead .res-win{color:#6FE0AE}body.wd .is-lead .res-loss{color:#FFB3BC}

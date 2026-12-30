@@ -601,7 +601,6 @@
           <h2 id="m-name-back"></h2>
           <div class="bigcard-scroll">
             <div id="m-history-log"></div>
-            <div id="wd-achievements" hidden></div>
             <div id="m-bio-panel" hidden><h3>About</h3><p id="m-bio-text"></p></div>
             <p class="wd-stats-note" id="m-stats-note"></p>
           </div>
@@ -5378,7 +5377,6 @@ function renderLatestTransmission(articles) {
       if (source && !stats.history.length) notes.push('No verified results for this player.');
       if (stats.invalid) notes.push('Some archive sets could not be verified and were excluded.');
       document.getElementById('m-stats-note').textContent = notes.join(' ');
-      wdRenderAchievements(stats.history);
       renderDossierMatchRecords(stats.history);
     }
 
@@ -5771,27 +5769,6 @@ function renderLatestTransmission(articles) {
       wdListPage.replays = 1;
       if (typeof firebase !== 'undefined' && firebase.firestore) renderFirestoreReplays(wdReplayCache);
       else renderUserReplays();
-    }
-
-    function wdRenderAchievements(history) {
-      var list = document.getElementById('wd-achievements');
-      var wins = history.filter(function(entry) { return entry.league && entry.win; });
-      var labels = [];
-      if (wins.length) labels.push('First Clan League Win');
-      if (wins.length >= 5) labels.push('5 Clan League Wins');
-      if (wins.some(function(entry) { return entry.mode === '1v1'; })) labels.push('Clan League 1v1 Winner');
-      if (wins.some(function(entry) { return entry.mode === '2v2'; })) labels.push('Clan League 2v2 Winner');
-      list.replaceChildren();
-      list.hidden = !labels.length;
-      if (!labels.length) return;
-      var heading = document.createElement('h3');
-      heading.textContent = 'Achievements';
-      list.appendChild(heading);
-      labels.forEach(function(label) {
-        var badge = document.createElement('span');
-        badge.textContent = label;
-        list.appendChild(badge);
-      });
     }
 
     function wdCommitAdminChange(ref, action, label, change, detail) {
