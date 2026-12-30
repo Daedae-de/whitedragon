@@ -1,4 +1,4 @@
-// Posts news of the WD Star League to a Discord channel.
+// Posts news of the White Dragon StarCraft League to a Discord channel.
 // Reads only the public league data. The webhook address comes from the GitHub secret
 // DISCORD_WDSL_WEBHOOK and must never be written into a file or a log.
 // What was already posted is remembered in state.json on the branch "discord-state".
@@ -140,7 +140,7 @@ export function messages(posts) {
   let size = Infinity;
   for (const part of parts) {
     const length = part.title.length + part.description.length;
-    if (size + length > 5500 || list.at(-1).embeds.length === 10) { list.push({ username: 'WD Star League', avatar_url: SITE + 'images/crest.png', allowed_mentions: { parse: [] }, embeds: [] }); size = 0; }
+    if (size + length > 5500 || list.at(-1).embeds.length === 10) { list.push({ username: 'White Dragon StarCraft League', avatar_url: SITE + 'images/crest.png', allowed_mentions: { parse: [] }, embeds: [] }); size = 0; }
     list.at(-1).embeds.push(part); size += length;
   }
   return list;
