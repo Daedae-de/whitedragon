@@ -922,5 +922,8 @@ window.WD_KO = {
  "2nd place": "2위",
  "3rd place": "3위",
  "The points of the qualifying round decide who goes on. In the knockout rounds only the match counts: the winner goes on. The points of these rounds are only for the league table. With an odd number of players one player has a free game and gets 3 points.": "예선 포인트로 진출자가 정해집니다. 토너먼트에서는 경기 결과만 중요하며, 이긴 선수가 진출합니다. 토너먼트 포인트는 리그 순위에만 반영됩니다. 선수가 홀수이면 한 명이 부전승으로 3점을 얻습니다.",
- "All points of the season, also from the knockout rounds. This table is only for the ranking.": "토너먼트를 포함한 시즌 전체 포인트입니다. 이 표는 순위용입니다."
+ "All points of the season, also from the knockout rounds. This table is only for the ranking.": "토너먼트를 포함한 시즌 전체 포인트입니다. 이 표는 순위용입니다.",
+ "Questions? Write to a league admin on Discord:": "문의 사항은 디스코드로 리그 관리자에게 보내 주세요:",
+ "Questions and contact": "문의 및 연락처",
+ "Join our Discord": "디스코드 참여하기"
 };
