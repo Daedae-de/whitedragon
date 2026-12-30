@@ -1900,6 +1900,10 @@ html[data-night] .game-action:not(.is-sent){color:#fff}
 #wdsl-title,.ov-league-copy h2{text-wrap:balance}
 @media(max-width:600px){#wdsl-title{font-size:25px;line-height:1.12}.ov-league-copy h2{font-size:20px}}
 .wdsl-contact.is-missing strong{color:var(--loss)}.wdsl-cell .league-button{width:100%}
+body.wd .bigcard #dossier-edit-form #edit-avatar-remove{flex:1;justify-content:center;cursor:pointer;color:var(--loss)!important;border-color:var(--loss)!important}
+body.wd .bigcard #dossier-edit-form #edit-avatar-remove[hidden]{display:none!important}
+body.wd .bigcard #dossier-edit-form div:has(>#edit-avatar-remove)>button{min-width:0;padding-left:8px!important;padding-right:8px!important;white-space:nowrap}
+body.wd .bigcard #dossier-edit-form #edit-avatar-status{margin-top:6px!important;font-size:14px!important}
 
 /* Farbwähler */
 #wd-mood{position:fixed;inset:auto 0 0;z-index:9000;background:var(--card);color:var(--ink);border-top:1px solid var(--frame);padding:14px 20px calc(14px + env(safe-area-inset-bottom));font:600 15px/1.3 Archivo,sans-serif}
