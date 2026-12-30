@@ -204,7 +204,7 @@ function wdslTierLimits(index) {
 // ---- Contact: league admins and Discord ----
 // Change the invitation or the admins only here.
 var WDSL_DISCORD = 'https://discord.gg/HShv9g4Xj';
-var WDSL_ADMINS = [['Cheesecake', 'https://discord.com/users/492046348946898946'], ['z’DAwgZ', 'https://discord.com/users/1363731179454468136']];
+var WDSL_ADMINS = [['Cheesecake[WD]', 'https://discord.com/users/492046348946898946'], ['z’DAwgZ[WD]', 'https://discord.com/users/1363731179454468136']];
 function wdslOutLink(text, href, className) {
   var link = wdNode('a', className, text); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
   return link;
