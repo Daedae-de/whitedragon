@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter23">
+<link rel="stylesheet" href="styles.css?v=winter24">
   <script>try{if(localStorage.getItem("wd_night")==="1")document.documentElement.setAttribute("data-night","")}catch(e){}</script>
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
@@ -86,7 +86,7 @@
 
   <!-- ==================== 1. OVERVIEW TAB ==================== -->
   <section id="tab-overview" class="section-wrap active-tab">
-    <section class="ov-inner ov-wdsl" id="ov-wdsl" aria-label="WD Star League" hidden></section>
+    <section class="ov-inner ov-wdsl" id="ov-wdsl" aria-label="White Dragon StarCraft League" hidden></section>
     <section class="ov-inner ov-news" aria-labelledby="ov-news-h">
       <div class="ov-head"><h2 id="ov-news-h">Latest from the clan</h2><button type="button" class="ov-link" onclick="switchTab('community')">All news</button></div>
       <div id="latest-transmission-card"><p class="winter-empty">Loading clan news…</p></div>
@@ -104,7 +104,7 @@
     <div class="ov-inner ov-two">
       <section aria-labelledby="ov-rank-h">
         <div class="ov-head"><h2 id="ov-rank-h">Member ranking</h2><button type="button" class="ov-link" onclick="openWdFullRanking()">All members</button></div>
-        <p class="ov-note">Points come from the clan league only: 2 for a win, 1 for a loss. 1v1 and 2v2 count all games, including clan matches and WD Star League.</p>
+        <p class="ov-note">Points come from the clan league only: 2 for a win, 1 for a loss. 1v1 and 2v2 count all games, including clan matches and the WDSL.</p>
         <div id="overview-points-ranking-list"><p class="winter-empty">Loading member ranking…</p></div>
       </section>
       <section aria-labelledby="ov-cal-h">
@@ -172,7 +172,7 @@
   <section id="tab-bwcl" class="section-wrap">
     <nav class="wd-console-nav wd-league-nav" aria-label="Clan League sections">
       <button type="button" aria-pressed="true" onclick="switchTab('bwcl')">BWCL</button>
-      <button type="button" aria-pressed="false" onclick="switchTab('wdsl')"><img src="images/wdsl.webp" alt="" width="28" height="28">WD Star League</button>
+      <button type="button" aria-pressed="false" onclick="switchTab('wdsl')"><img src="images/wdsl.webp" alt="" width="28" height="28">WDSL</button>
     </nav>
     <div class="section-head">
       <div>
@@ -188,9 +188,9 @@
   <section id="tab-wdsl" class="section-wrap">
     <nav class="wd-console-nav wd-league-nav" aria-label="Clan League sections">
       <button type="button" aria-pressed="false" onclick="switchTab('bwcl')">BWCL</button>
-      <button type="button" aria-pressed="true" onclick="switchTab('wdsl')"><img src="images/wdsl.webp" alt="" width="28" height="28">WD Star League</button>
+      <button type="button" aria-pressed="true" onclick="switchTab('wdsl')"><img src="images/wdsl.webp" alt="" width="28" height="28">WDSL</button>
     </nav>
-    <div class="wdsl-top"><img src="images/wdsl.webp" alt="WDSL" width="150" height="150"><div><h2 id="wdsl-title">WD Star League</h2><div class="section-subtitle" id="wdsl-lead"></div><button type="button" class="league-button wdsl-rule-button" onclick="wdslRules()">League rules</button></div></div>
+    <div class="wdsl-top"><img src="images/wdsl.webp" alt="WDSL" width="150" height="150"><div><h2 id="wdsl-title">White Dragon StarCraft League</h2><div class="section-subtitle" id="wdsl-lead"></div><button type="button" class="league-button wdsl-rule-button" onclick="wdslRules()">League rules</button></div></div>
     <div class="race-filter" id="wdsl-seasons" role="group" aria-label="Season"></div>
     <form id="wdsl-signup" class="admin-card wd-form" hidden>
       <div class="admin-card-in">
@@ -245,7 +245,7 @@
           <input type="hidden" id="match-edit-id" value="">
           <div class="wd-fields">
             <div class="is-wide"><label for="match-inp-title">Match title</label><input type="text" id="match-inp-title" autocomplete="off" placeholder="e.g. White Dragon vs dB)-3"></div>
-            <div><label for="match-inp-cat">Category</label><select id="match-inp-cat"><option value="Clan League">Clan League</option><option value="WD Star League">WD Star League</option><option value="Clan Match">Clan Match</option></select></div>
+            <div><label for="match-inp-cat">Category</label><select id="match-inp-cat"><option value="Clan League">Clan League</option><option value="White Dragon StarCraft League">White Dragon StarCraft League</option><option value="Clan Match">Clan Match</option></select></div>
             <div><label for="match-inp-squad">Our squad</label><select id="match-inp-squad"><option value="">No squad</option><option value="WD-A">WD-A</option><option value="WD-B">WD-B</option><option value="WD-C">WD-C</option></select></div>
             <div><label for="match-inp-result">Result</label><select id="match-inp-result"><option value="WIN">Win</option><option value="LOSS">Loss</option><option value="UPCOMING">Upcoming</option><option value="POSTPONED">Postponed</option></select></div>
             <div><label for="match-inp-score">Total score</label><input type="text" id="match-inp-score" autocomplete="off" placeholder="e.g. 4 : 2"></div>
@@ -1134,7 +1134,7 @@
             <h3>Applications</h3>
             <p>When you apply, we store your player name, country, race, MMR, Discord name, comment and, if you enter them, your Battle.net and ShieldBattery IDs. Clan admins can read this and add notes. We use it only to review your application and to contact you.</p>
 
-            <h3>WD Star League</h3>
+            <h3>White Dragon StarCraft League</h3>
             <p>When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. The clan members who play in the same season can see your Discord name, so that they can agree on match days with you. We delete both names when we decline your registration, when you leave the season, or when the next season starts. You can ask us to remove you at any time.</p>
             <p>The match days of the league are public. When you send a score, your replays go to the admins. After they confirm the score, the replays are in our replay archive.</p>
 
@@ -5295,7 +5295,7 @@ function renderLatestTransmission(articles) {
         // A fixture can still be UPCOMING while individual sets already have verified scores.
         if (!match || /^(POSTPONED|CANCELLED|CANCELED)$/i.test(String(match.resultType || '').trim())) return;
         var category = String(match.category || '').trim();
-        var internal = /^(WD Star League|WD Match)$/i.test(category);
+        var internal = /^(White Dragon StarCraft League|WD Star League|WD Match)$/i.test(category);
         var league = /^(Clan League(?:\s*\(BWCL\))?|BWCL\b.*)$/i.test(category);
         var week = typeof match.week === 'string' ? match.week.trim() : '';
         var date = parseClanDate(week);
@@ -5569,7 +5569,7 @@ function renderLatestTransmission(articles) {
     }
 
     function isWdStarLeagueMatch(match) {
-      return /^(WD Star League|WD Match)$/i.test(String(match.category || '').trim());
+      return /^(White Dragon StarCraft League|WD Star League|WD Match)$/i.test(String(match.category || '').trim());
     }
 
     function wdVisibleMatchRecords(key) {
@@ -5672,7 +5672,7 @@ function renderLatestTransmission(articles) {
     }
 
     function calendarCategoryLabel(item) {
-      if (item.wdsl) return 'WD Star League';
+      if (item.wdsl) return 'White Dragon StarCraft League';
       var type = calendarEntryType(item);
       return type === 'league' ? 'Clan League' : type === 'practice' ? (item.kind === 'match' ? 'Clan match' : 'Practice') : item.kind === 'match' ? 'Match' : 'Event';
     }
@@ -6072,7 +6072,7 @@ function updateMatchTimePreview(){
       initBuilderMemberSelects();
       document.getElementById('match-edit-id').value = m.id;
       document.getElementById('match-cms-heading').innerText = 'Edit match: ' + String(m.title || 'Untitled match');
-      document.getElementById('match-inp-cat').value = isWdStarLeagueMatch(m) ? 'WD Star League' : (m.category || 'Clan League');
+      document.getElementById('match-inp-cat').value = isWdStarLeagueMatch(m) ? 'White Dragon StarCraft League' : (m.category || 'Clan League');
       document.getElementById('match-inp-date').value = m.week || '';
       document.getElementById('match-inp-time').value = m.time || '';
       document.getElementById('match-inp-tz').value = /^(EST|EDT|ET)$/i.test(m.tz || '') ? 'EST' : 'CET';
@@ -7196,17 +7196,17 @@ function updateMatchTimePreview(){
 <script src="live.js?v=1"></script>
 <script src="country.js?v=2"></script>
 <script src="calendar.js?v=2"></script>
-<script src="league.js?v=2"></script>
-<script src="wdsl.js?v=3"></script>
-<script src="matches.js?v=3"></script>
-<script src="decks.js?v=9"></script>
+<script src="league.js?v=3"></script>
+<script src="wdsl.js?v=4"></script>
+<script src="matches.js?v=4"></script>
+<script src="decks.js?v=10"></script>
 <script src="overview.js?v=7"></script>
 <dialog class="clan-apply-dialog" id="clan-apply-dialog" aria-labelledby="clan-apply-title"><div class="clan-apply-heading"><h2 id="clan-apply-title">Clan contacts</h2><button class="clan-apply-close" id="clan-apply-close" type="button" aria-label="Close" autofocus>✕</button></div><div class="clan-apply-body"><p>Click a card to write to us on Discord.</p><div class="contact-deck"><a class="contact-card" data-contact="LunarPop" href="https://discord.com/users/839360695992844298" target="_blank" rel="noopener noreferrer">LunarPop</a><a class="contact-card" data-contact="zDAwgZ" href="https://discord.com/users/1363731179454468136" target="_blank" rel="noopener noreferrer">z'DAwgZ</a><a class="contact-card" data-contact="Cheesecake" href="https://discord.com/users/492046348946898946" target="_blank" rel="noopener noreferrer">Cheesecake</a></div><p>In the game you find us on US West, in the channel <b>Op White-Dragon</b>.</p><button type="button" class="league-button" onclick="copyJoinInfo()">Copy joining details</button></div></dialog>
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
-<script src="lang-ko.js?v=8"></script>
-<script src="lang.js?v=6"></script>
+<script src="lang-ko.js?v=9"></script>
+<script src="lang.js?v=7"></script>
 </body>
 </html>
 
