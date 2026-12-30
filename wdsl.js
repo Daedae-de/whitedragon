@@ -647,7 +647,7 @@ function wdslFormState(season) {
     }
     if (season.players.some(function(player) { return wdslPlain(player.name) === wdslPlain(data.name); })) { alert('This player is already registered.'); done(); return; }
     wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function(sent) {
-      // A public note without any personal data. It tells the e-mail program that somebody is waiting.
+      // A public note without any personal data. It tells the Discord program that somebody is waiting.
       wdslDb('wdsl_waiting').doc(sent.id).set({ season: season.id, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function() {});
       try { localStorage.setItem('wdsl_sent', season.id); } catch (e) {}
       form.reset(); wdslShow();
