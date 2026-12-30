@@ -113,7 +113,7 @@ function wdslPlayerWindow(season, id) {
     [['Place', place + 1], ['Points', String(row.points).replace('-', '−')], ['Won', row.wins], ['Lost', row.losses]].forEach(function(entry) {
       var fact = wdNode('div'); fact.append(wdNode('dt', '', entry[0]), wdNode('dd', '', String(entry[1]))); facts.appendChild(fact);
     });
-    var parts = [head, facts];
+    var contact = season.status !== 'finished' && wdslContact(season, player), parts = contact ? [head, contact, facts] : [head, facts];
     season.rounds.map(function(round, index) { return index; }).reverse().forEach(function(index) {
       var round = season.rounds[index], log = row.log.filter(function(entry) { return entry.round === index; }), list = wdNode('ol', 'player-games'), sum = log.reduce(function(total, entry) { return total + entry.value; }, 0);
       function add(name, result, tone, entry) {
