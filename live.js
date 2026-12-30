@@ -53,7 +53,7 @@
         var c = channel(member), link = wdNode('a', 'live-link');
         link.href = c.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
         var text = wdNode('span', 'live-text');
-        text.append(wdNode('strong', 'live-name', wdCardName(member)), ' ', wdNode('span', '', 'is live on ' + c.platform));
+        text.append(wdNode('strong', 'live-name is-wd', wdCardName(member)), ' ', wdNode('span', '', 'is live on ' + c.platform));
         link.append(wdNode('b', 'live-tag', 'LIVE'), text, wdNode('span', 'live-watch', 'Watch'));
         return link;
       }));

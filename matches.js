@@ -83,7 +83,7 @@ function wdSetRow(line) {
   var set = wdReadSet(line), row = wdNode('li');
   if (!set) { row.className = 'is-text'; row.innerHTML = formatSetLineHtml(line); return row; }
   row.className = set.win ? 'is-win' : 'is-loss';
-  function side(names, races) {
+  function side(names, races, own) {
     var cell = wdNode('span', 'set-side'), icons = wdNode('span', 'set-races');
     races.forEach(function(letter) {
       var race = wdCardRace({ P: 'Protoss', T: 'Terran', Z: 'Zerg', R: 'Random', U: 'UMS' }[letter]);
@@ -91,10 +91,10 @@ function wdSetRow(line) {
       icon.title = race[1]; icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', race[1]);
       icons.appendChild(icon);
     });
-    cell.append(icons, wdNode('span', '', names));
+    cell.append(icons, wdNode('span', own ? 'is-wd' : '', names));
     return cell;
   }
-  row.append(side(set.left, set.leftRaces), wdNode('strong', '', set.score), side(set.right, set.rightRaces));
+  row.append(side(set.left, set.leftRaces, true), wdNode('strong', '', set.score), side(set.right, set.rightRaces));
   if (set.map) row.appendChild(wdNode('small', '', set.map));
   return row;
 }

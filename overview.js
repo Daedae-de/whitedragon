@@ -100,7 +100,7 @@ function wdRenderLastMatch() {
     var list = wdNode('ul', 'ov-sets');
     sets.forEach(function(set) {
       var row = wdNode('li', set.win ? 'is-win' : 'is-loss');
-      row.append(wdNode('strong', '', set.left), wdNode('b', '', set.score), wdNode('span', '', set.right));
+      row.append(wdNode('strong', 'is-wd', set.left), wdNode('b', '', set.score), wdNode('span', '', set.right));
       list.appendChild(row);
     });
     box.appendChild(list);

@@ -162,6 +162,8 @@ function wdslTierSign(key) {
   mark.title = tier[3]; mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', tier[3]);
   return mark;
 }
+// The name of a player; clan members carry the clan tag.
+function wdslName(tag, className, player) { return wdNode(tag, className + (player.memberId ? ' is-wd' : ''), player.name); }
 function wdslMember(player) { return player.memberId ? getFullClanMembersList().find(function(member) { return member.id === player.memberId; }) : null; }
 // The tier says it all. Only admins see the number, while they check the tiers.
 function wdslRating(player) { return player.mmr + ' MMR' + (player.source === 'sb' ? ' (SB)' : player.source === 'unknown' ? ' (?)' : ''); }
@@ -181,7 +183,7 @@ function wdslSide(season, match, key) {
   else art.appendChild(wdNode('span', 'pcard-race'));
   var line = wdNode('span', 'duel-line');
   line.append(wdslTierMark(player), wdNode('span', '', wdslTierName(wdslTier(player))));
-  side.append(art, wdNode('strong', 'duel-name', player.name), line);
+  side.append(art, wdslName('strong', 'duel-name', player), line);
   var contact = !match.w && season.status === 'running' && wdslContact(season, player);
   if (contact) side.appendChild(contact);
   return side;
@@ -253,7 +255,7 @@ function wdslLinkContacts() {
 function wdslEditDialog(season, player) {
   var staff = wdslStaff(), open = staff && season.status === 'signup', id = season.id + '-' + player.id, entry = wdsl.contacts[id] || {}, inputs = {};
   var made = wdslDialog(staff ? 'Edit player' : 'Edit Discord name', season, null), form = wdNode('form', 'wd-form day-form'), fields = wdNode('div', 'wd-fields');
-  made.card.querySelector('.score-names').replaceChildren(wdNode('strong', 'live-name', player.name));
+  made.card.querySelector('.score-names').replaceChildren(wdslName('strong', 'live-name', player));
   function field(name, label, input, value, half) {
     var cell = wdNode('div', half ? '' : 'is-full'), text = wdNode('label', '', label);
     input.id = 'wdsl-edit-' + name; text.htmlFor = input.id; input.value = value; inputs[name] = input;
@@ -318,7 +320,7 @@ function wdslScoreDialog(season, roundIndex, matchIndex, report) {
     }).then(function() { wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex), true); dialog.close(); wdslShow(); alert('Score sent. An admin confirms it.'); }, function(error) { save.disabled = false; wdslError(error); });
   });
   title.id = 'score-title';
-  names.append(wdNode('strong', 'live-name', a.name), ' ', wdNode('span', '', 'vs'), ' ', wdNode('strong', 'live-name', b.name));
+  names.append(wdslName('strong', 'live-name', a), ' ', wdNode('span', '', 'vs'), ' ', wdslName('strong', 'live-name', b));
   save.disabled = true;
   function choice(label, value, wide) {
     var button = wdslButton(label, wide ? 'is-wide' : '', function() {

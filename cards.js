@@ -80,7 +80,7 @@ function wdCard(member, options) {
   if (avatar) meta.appendChild(wdNode('span', 'rank-race race-' + race[0]));
   meta.appendChild(flag);
   var text = wdNode('span', 'pcard-text');
-  var title = wdNode('strong', '', name);
+  var title = wdNode('strong', (member.id ? 'is-wd' : '') + (name.length > 10 ? ' is-long' : '') + (/[A-Z_]{8}/.test(name) ? ' is-wide' : ''), name);
   text.appendChild(title);
   if (options.line) text.appendChild(wdNode('small', '', options.line));
   text.appendChild(meta);
@@ -296,6 +296,7 @@ function wdRenderProfile(member) {
   if (old) old.remove();
   if (live) card.appendChild(live);
   document.getElementById('m-name').textContent = document.getElementById('m-name-back').textContent = wdCardName(member);
+  document.getElementById('m-name').classList.add('is-wd'); document.getElementById('m-name-back').classList.add('is-wd');
   document.getElementById('m-rank').innerHTML = getWDRankMarkHtml(member.rank) + '<span>' + rank + '</span>';
   var stream = wdStreamLink(member, 'stream-link');
   if (stream) document.getElementById('m-rank').appendChild(stream);
