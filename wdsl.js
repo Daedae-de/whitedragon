@@ -310,7 +310,8 @@ function wdslSyncBook() {
   // The handles say which accounts may read the names.
   var handles = season.status === 'running' ? season.players.map(wdslMember).filter(Boolean).map(memberHandle) : [];
   if (given ? same(given.names) && String(given.handles) === String(handles) : season.status !== 'running') return;
-  if (given) { given.names = names; given.handles = handles; }
+  // Remember it at once, so that it is written only one time.
+  if (given) { given.names = names; given.handles = handles; } else wdsl.names.push({ id: season.id, season: season.id, names: names, handles: handles });
   wdslDb('wdsl_names').doc(season.id).set({ season: season.id, names: names, handles: handles, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function() {});
 }
 function wdslBookDialog(season) {
