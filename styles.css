@@ -2000,3 +2000,6 @@ html[data-night] .ov-band{background:var(--card)}
 html[data-night] .wd-page-btn{background:var(--card);color:var(--ink);border-color:var(--frame)}html[data-night] .wd-page-btn.is-current{background:var(--solid);color:#fff;border-color:var(--solid)}
 html[data-night] body.wd .wd-account-table select{background:var(--field)!important;color:var(--ink)!important}
 html[data-night] footer img[src*="bwcl"]{filter:brightness(1.5) drop-shadow(0 0 6px rgba(190,215,255,.45))}
+
+@media(min-width:800px){.wdsl-top{gap:32px}.wdsl-top img{width:210px;height:210px}}
+@media(max-width:799px){.wdsl-top{align-items:flex-start}}

@@ -218,7 +218,7 @@ function wdslContactLine() {
 function wdslRules(part) {
   var dialog = wdNode('dialog', 'wd-notice rule-window'), sheet = wdNode('div', 'notice-card rule-sheet'), head = wdNode('div', 'rule-head'), icon = document.createElement('img');
   var close = wdslButton('✕', 'profile-close', function() { dialog.close(); }), title = wdNode('h2', '', 'League rules');
-  icon.src = 'images/wdsl.webp'; icon.alt = ''; title.id = 'rule-title'; close.setAttribute('aria-label', 'Close');
+  icon.src = 'images/wdsl-logo.webp'; icon.alt = ''; title.id = 'rule-title'; close.setAttribute('aria-label', 'Close');
   dialog.setAttribute('aria-labelledby', 'rule-title');
   var words = wdNode('div'); words.append(title, wdNode('p', '', 'White Dragon StarCraft League'));
   head.append(icon, words);
@@ -658,7 +658,7 @@ function wdslOverview() {
   box.hidden = !season || season.status !== 'signup' && season.status !== 'running';
   if (box.hidden) { box.replaceChildren(); return; }
   var card = wdNode('div', 'ov-league'), icon = document.createElement('img'), copy = wdNode('div', 'ov-league-copy'), actions = wdNode('div', 'ov-league-actions'), signup = season.status === 'signup', open = wdslOpen(season);
-  icon.src = 'images/wdsl.webp'; icon.alt = '';
+  icon.src = 'images/wdsl-logo.webp'; icon.alt = '';
   copy.append(wdNode('h2', '', 'White Dragon StarCraft League season ' + season.number));
   if (signup) {
     copy.append(wdNode('p', 'ov-league-state', open ? 'Registration is open' : 'Registration is closed'));
