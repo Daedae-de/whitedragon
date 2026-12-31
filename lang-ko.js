@@ -330,7 +330,7 @@ window.WD_KO = {
  "Save": "저장",
  "Not linked": "연결 안 됨",
  "Remove": "제거",
- "What this website stores about you, who can see it and what you can ask for. Last updated: 26 December 2026.": "이 사이트가 어떤 정보를 저장하고, 누가 볼 수 있으며, 무엇을 요청할 수 있는지 안내합니다. 최종 수정: 2026년 12월 26일.",
+ "What this website stores about you, who can see it and what you can ask for. Last updated: 31 December 2026.": "이 사이트가 어떤 정보를 저장하고, 누가 볼 수 있으며, 무엇을 요청할 수 있는지 안내합니다. 최종 수정: 2026년 12월 31일.",
  "Who is responsible": "운영 책임자",
  "The White Dragon clan runs this website as a hobby. We show no ads and sell nothing. For all privacy questions write to Death~Orb or RobFATKraft on Discord.": "이 사이트는 화이트 드래곤 클랜이 취미로 운영합니다. 광고를 보여 주지 않고 아무것도 판매하지 않습니다. 개인정보 관련 문의는 디스코드에서 Death~Orb 또는 RobFATKraft에게 보내 주세요.",
  "When you open the website": "사이트를 열 때",
@@ -954,3 +954,9 @@ window.WD_KO = {
  "WDSL league starts": "WDSL 리그 시작",
  "The page shows your tier. Only admins see your MMR and your BattleTag or ShieldBattery name.": "페이지에는 티어만 표시됩니다. MMR과 배틀태그 또는 ShieldBattery 이름은 관리자만 볼 수 있습니다."
 };
+// The year in the footer follows the calendar.
+(function (ko) {
+  Object.keys(ko).forEach(function (en) {
+    if (en.indexOf('© 2026 ') === 0) { var y = new Date().getFullYear(); ko[en.replace('2026', y)] = ko[en].replace('2026', y); }
+  });
+})(window.WD_KO);
