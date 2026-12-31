@@ -203,7 +203,7 @@ function wdslTierLimits(index) {
 }
 // ---- Contact: league admins and Discord ----
 // Change the invitation or the admins only here.
-var WDSL_DISCORD = 'https://discord.gg/VWhySeaJGQ';
+var WDSL_DISCORD = 'https://discord.gg/tcBZYtGJeu';
 var WDSL_ADMINS = [['Cheesecake[WD]', 'https://discord.com/users/492046348946898946'], ['z’DAwgZ[WD]', 'https://discord.com/users/1363731179454468136']];
 function wdslOutLink(text, href, className) {
   var link = wdNode('a', className, text); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
