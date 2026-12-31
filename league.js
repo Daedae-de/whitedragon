@@ -203,7 +203,7 @@ function wdslTierLimits(index) {
 }
 // ---- Contact: league admins and Discord ----
 // Change the invitation or the admins only here.
-var WDSL_DISCORD = 'https://discord.gg/NxERnyjbxN';
+var WDSL_DISCORD = 'https://discord.gg/VWhySeaJGQ';
 var WDSL_ADMINS = [['Cheesecake[WD]', 'https://discord.com/users/492046348946898946'], ['z’DAwgZ[WD]', 'https://discord.com/users/1363731179454468136']];
 function wdslOutLink(text, href, className) {
   var link = wdNode('a', className, text); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
@@ -251,7 +251,7 @@ function wdslRules(part) {
   var deck = wdNode('div', 'deck rule-deck');
   deck.append(
     wdslRuleCard('violet', 'draw', 'Your opponents', 'Week 1: your own tier first. Week 2 and 3: players with similar points, then your own tier. First knockout round: the upper half of the table against the lower half. After that the draw is random.'),
-    wdslRuleCard('blue', 'day', 'Match day', 'You find your opponent on our Discord. You agree on a day and enter it on this website in your own time zone. You can move it two times.'),
+    wdslRuleCard('blue', 'day', 'Match day', 'You find your opponent on the WDSL Discord. You agree on a day and enter it on this website in your own time zone. You can move it two times.'),
     wdslRuleCard('gold', 'until', 'Deadline', 'The admins set the last day of the registration, the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.'),
     wdslRuleCard('win', 'map', 'Maps', 'Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.'),
     wdslRuleCard('violet', 'race', 'Your race', 'You play the whole season with the race of your registration.'),
@@ -276,7 +276,7 @@ function wdslRules(part) {
 
   var body = wdNode('div', 'rule-body');
   var contact = wdNode('section', 'rule-panel rule-contact');
-  contact.append(wdNode('h3', '', 'Questions and contact'), wdslContactLine(), wdslOutLink('Join our Discord', WDSL_DISCORD, 'league-button'));
+  contact.append(wdNode('h3', '', 'Questions and contact'), wdslContactLine(), wdslOutLink('Join the WDSL Discord', WDSL_DISCORD, 'league-button'));
   body.append(contact, course, tiers, deck, points);
   sheet.append(close, head, body); dialog.appendChild(sheet); document.body.appendChild(dialog);
   dialog.addEventListener('keydown', function(event) { event.stopPropagation(); });
@@ -720,5 +720,5 @@ if (window.wdBwclSeasons) wdOverviewLeague();
 // The WDSL page shows the same contact below its title.
 (function() {
   var place = document.getElementById('wdsl-contact-line');
-  if (place) place.append(wdslOutLink('Join our Discord', WDSL_DISCORD, 'league-button'), wdslContactLine());
+  if (place) place.append(wdslOutLink('Join the WDSL Discord', WDSL_DISCORD, 'league-button'), wdslContactLine());
 })();

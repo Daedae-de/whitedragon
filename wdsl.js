@@ -332,7 +332,7 @@ function wdslEditDialog(season, player) {
   }
   var save = wdNode('button', 'winter-primary', 'Save'), actions = wdNode('div', 'notice-actions');
   save.type = 'submit'; actions.append(save, wdslButton('Cancel', 'league-button', function() { made.dialog.close(); }));
-  form.append(fields, wdNode('p', 'wd-form-hint', staff ? 'Only admins see these names on the website. The list of players for Discord holds the Discord name.' : 'Only you and the admins see it on the website. After the draw the admins post the list of players with the Discord names on our Discord.'), actions);
+  form.append(fields, wdNode('p', 'wd-form-hint', staff ? 'Only admins see these names on the website. The list of players for Discord holds the Discord name.' : 'Only you and the admins see it on the website. After the draw the admins post the list of players with the Discord names on the WDSL Discord.'), actions);
   made.card.appendChild(form);
   form.onsubmit = function(event) {
     event.preventDefault();
@@ -626,7 +626,7 @@ function wdslShow() {
     else {
       if (season.rounds[view].league) nodes.push(wdslWeekPills(season, view));
       if (season.status === 'finished' && view === newestRound) nodes.push(wdslPodium(season));
-      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', wdslMe(season) ? 'Enter your match days and scores yourself. You find your opponents on our Discord.' : 'Players: log in to enter your match days and scores. Guests use the guest login with their code. You find your opponents on our Discord.'));
+      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', wdslMe(season) ? 'Enter your match days and scores yourself. You find your opponents on the WDSL Discord.' : 'Players: log in to enter your match days and scores. Guests use the guest login with their code. You find your opponents on the WDSL Discord.'));
       nodes.push(wdslRoundView(season, view));
     }
     root.replaceChildren.apply(root, nodes); return;

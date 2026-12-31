@@ -89,7 +89,7 @@ function wdslCodesDialog(season) {
     item.appendChild(text);
     function show(code) {
       var copy = wdslButton('Copy message', 'league-button', function() {
-        var message = 'Hi ' + player.name + '! You are confirmed for WDSL season ' + season.number + '.\nYour guest code: ' + wdslShowCode(code) + '\nOpen https://whitedragonclan.com/#wdsl, click "Guest login" and enter the code. Then you enter your match days and scores yourself.\nPlease keep the code private.';
+        var message = 'Hi ' + player.name + '! You are confirmed for WDSL season ' + season.number + '.\nYour guest code: ' + wdslShowCode(code) + '\nOpen https://whitedragonclan.com/#wdsl, click "Guest login" and enter the code. Then you enter your match days and scores yourself.\nPlease keep the code private.\nPlease join the WDSL Discord too. There you find your opponents: ' + WDSL_DISCORD;
         var done = function() { copy.textContent = 'Copied'; setTimeout(function() { copy.textContent = 'Copy message'; }, 2000); };
         navigator.clipboard.writeText(message).then(done, function() { window.prompt('Copy message', message); });
       });
