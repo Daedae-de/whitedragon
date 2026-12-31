@@ -609,7 +609,7 @@ function wdslPodium(season) {
 function wdslShow() {
   var root = document.getElementById('wdsl-root'), form = document.getElementById('wdsl-signup');
   if (!root) return;
-  wdslAdminListeners(); wdslContactListener(); wdslOverview(); wdslGuestLine(wdsl.seasons[0]);
+  wdslAdminListeners(); wdslContactListener(); wdslOverview(); if (window.wdWikiShow) wdWikiShow(); wdslGuestLine(wdsl.seasons[0]);
   var staff = wdslStaff(), season = wdsl.seasons.find(function(entry) { return entry.id === wdsl.shown; }) || wdsl.seasons[0], newest = season === wdsl.seasons[0], nodes = [];
   document.getElementById('wdsl-lead').textContent = !season ? 'Our own 1v1 tournament. Guests are welcome.' : wdslOpen(season) ? 'Registration is open. Members and guests can play.' : season.status === 'signup' ? 'Registration is closed. The draw follows soon.' : season.status === 'running' ? 'The tournament is running.' : 'Final results';
   document.getElementById('wdsl-title').textContent = season ? 'White Dragon StarCraft League season ' + season.number : 'White Dragon StarCraft League';

@@ -26,7 +26,7 @@
 
 <script src="membership-starts.js?v=1"></script>
 
-<link rel="stylesheet" href="styles.css?v=winter33">
+<link rel="stylesheet" href="styles.css?v=winter34">
   <script>try{if(localStorage.getItem("wd_night")==="1")document.documentElement.setAttribute("data-night","")}catch(e){}</script>
 </head>
 <!-- Default colour. Admins change the live colour on the website itself ("Website colour"). -->
@@ -173,6 +173,7 @@
     <nav class="wd-console-nav wd-league-nav" aria-label="Clan League sections">
       <button type="button" aria-pressed="true" onclick="switchTab('bwcl')">BWCL</button>
       <button type="button" aria-pressed="false" onclick="switchTab('wdsl')"><img src="images/wdsl-logo.webp" alt="" width="28" height="28">WDSL</button>
+      <button type="button" aria-pressed="false" onclick="switchTab('wiki')">Wiki</button>
     </nav>
     <div class="section-head">
       <div>
@@ -185,12 +186,26 @@
     <div id="bwcl-standings"></div>
   </section>
 
+  <section id="tab-wiki" class="section-wrap">
+    <nav class="wd-console-nav wd-league-nav" aria-label="Clan League sections">
+      <button type="button" aria-pressed="false" onclick="switchTab('bwcl')">BWCL</button>
+      <button type="button" aria-pressed="false" onclick="switchTab('wdsl')"><img src="images/wdsl-logo.webp" alt="" width="28" height="28">WDSL</button>
+      <button type="button" aria-pressed="true" onclick="switchTab('wiki')">Wiki</button>
+    </nav>
+    <div class="wiki-top"><div class="wiki-search" role="search"><label for="wiki-search">Search the wiki</label><input id="wiki-search" type="search" autocomplete="off" maxlength="60" placeholder="e.g. a player or a question"><div id="wiki-found" class="wiki-found" hidden></div></div></div>
+    <div class="wiki-body">
+      <details id="wiki-side" class="wiki-side"><summary>All pages</summary><nav id="wiki-menu" aria-label="Pages of the wiki"></nav></details>
+      <article id="wiki-page" class="wiki-page" aria-labelledby="wiki-name"></article>
+    </div>
+  </section>
+
   <section id="tab-wdsl" class="section-wrap">
     <nav class="wd-console-nav wd-league-nav" aria-label="Clan League sections">
       <button type="button" aria-pressed="false" onclick="switchTab('bwcl')">BWCL</button>
       <button type="button" aria-pressed="true" onclick="switchTab('wdsl')"><img src="images/wdsl-logo.webp" alt="" width="28" height="28">WDSL</button>
+      <button type="button" aria-pressed="false" onclick="switchTab('wiki')">Wiki</button>
     </nav>
-    <div class="wdsl-top"><img src="images/wdsl-logo.webp" alt="WDSL" width="150" height="150"><div><h2 id="wdsl-title">White Dragon StarCraft League</h2><div class="section-subtitle" id="wdsl-lead"></div><div class="wdsl-info" id="wdsl-contact-line"><button type="button" class="league-button wdsl-rule-button" onclick="wdslRules()">League rules</button></div><div class="wdsl-login" id="wdsl-login" hidden></div></div></div>
+    <div class="wdsl-top"><img src="images/wdsl-logo.webp" alt="WDSL" width="150" height="150"><div><h2 id="wdsl-title">White Dragon StarCraft League</h2><div class="section-subtitle" id="wdsl-lead"></div><div class="wdsl-info" id="wdsl-contact-line"><button type="button" class="league-button wdsl-rule-button" onclick="wdslRules()">League rules</button><button type="button" class="league-button" onclick="switchTab('wiki')">WDSL wiki</button></div><div class="wdsl-login" id="wdsl-login" hidden></div></div></div>
     <div class="race-filter" id="wdsl-seasons" role="group" aria-label="Season"></div>
     <form id="wdsl-signup" class="admin-card wd-form" hidden>
       <div class="admin-card-in">
@@ -2152,7 +2167,7 @@
       var targetSection = document.getElementById('tab-' + tabName);
       if (targetSection) targetSection.classList.add('active-tab');
 
-      var leagueTab = tabName === 'wdsl' ? 'bwcl' : tabName;
+      var leagueTab = tabName === 'wdsl' || tabName === 'wiki' ? 'bwcl' : tabName;
       var navBtn = document.getElementById('btn-tab-' + leagueTab);
       if (navBtn) navBtn.classList.add('active');
 
@@ -2178,10 +2193,11 @@
       }
 
       window.scrollTo({ top: 0, behavior: 'auto' });
+      if (tabName === 'wiki' && window.wdWikiShow) wdWikiShow();
     }
 
     window.addEventListener('popstate', function() {
-      var hash = window.location.hash.replace('#', '');
+      var hash = window.location.hash.replace('#', '').replace(/^wiki-.*/, 'wiki');
       if (hash && document.getElementById('tab-' + hash)) {
         switchTab(hash, false);
       } else {
@@ -2341,7 +2357,7 @@ window.addEventListener('DOMContentLoaded', function() {
   wdStartFeature('visitor counter', initVisitorCounter);
 
   wdStartFeature('URL tab', function() {
-    var hash = window.location.hash.replace('#', '');
+    var hash = window.location.hash.replace('#', '').replace(/^wiki-.*/, 'wiki');
     if (hash && document.getElementById('tab-' + hash)) switchTab(hash, false);
   });
 });
@@ -6372,6 +6388,7 @@ function updateMatchTimePreview(){
           if (doc.id === 'site-settings') {
             wdMoodFromCloud((doc.data() || {}).mood);
             wdBwclFromCloud((doc.data() || {}).bwcl);
+            if (window.wdWikiFromCloud) wdWikiFromCloud((doc.data() || {}).wiki);
             return;
           }
           var data = doc.data() || {};
@@ -7193,8 +7210,9 @@ function updateMatchTimePreview(){
 <script src="country.js?v=2"></script>
 <script src="calendar.js?v=2"></script>
 <script src="guest.js?v=2"></script>
-<script src="league.js?v=13"></script>
-<script src="wdsl.js?v=10"></script>
+<script src="league.js?v=14"></script>
+<script src="wdsl.js?v=11"></script>
+<script src="wiki.js?v=1"></script>
 <script src="matches.js?v=4"></script>
 <script src="decks.js?v=11"></script>
 <script src="overview.js?v=7"></script>
@@ -7202,8 +7220,8 @@ function updateMatchTimePreview(){
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
-<script src="lang-ko.js?v=18"></script>
-<script src="lang.js?v=10"></script>
+<script src="lang-ko.js?v=19"></script>
+<script src="lang.js?v=11"></script>
 </body>
 </html>
 

@@ -215,14 +215,8 @@ function wdslContactLine() {
   line.append(wdNode('span', '', 'Questions? Write to a league admin on Discord:'), admins);
   return line;
 }
-function wdslRules(part) {
-  var dialog = wdNode('dialog', 'wd-notice rule-window'), sheet = wdNode('div', 'notice-card rule-sheet'), head = wdNode('div', 'rule-head'), icon = document.createElement('img');
-  var close = wdslButton('✕', 'profile-close', function() { dialog.close(); }), title = wdNode('h2', '', 'League rules');
-  icon.src = 'images/wdsl-logo.webp'; icon.alt = ''; title.id = 'rule-title'; close.setAttribute('aria-label', 'Close');
-  dialog.setAttribute('aria-labelledby', 'rule-title');
-  var words = wdNode('div'); words.append(title, wdNode('p', '', 'White Dragon StarCraft League'));
-  head.append(icon, words);
-
+// The rules stand here once. The window and the wiki both show them.
+function wdslRuleParts() {
   var tiers = wdNode('section', 'rule-panel'), ladder = wdNode('ol', 'tier-ladder');
   tiers.append(wdNode('h3', '', 'Five tiers'), wdNode('p', '', 'Your MMR decides your tier. Battle.net and ShieldBattery count differently, so each has its own limits. An admin checks the tier before the draw and can correct it.'));
   WDSL_TIERS.forEach(function(tier, index) {
@@ -264,7 +258,6 @@ function wdslRules(part) {
     wdslRuleCard('loss', 'fair', 'No cheating', 'No hacks and no programs that help you in the game. Cheaters are out at once and banned from the next season.'));
 
   var points = wdNode('section', 'rule-panel'), list = wdNode('ul', 'point-list');
-  points.id = 'rule-points';
   points.append(wdNode('h3', '', 'League points'), wdNode('p', '', 'The points of the qualifying round decide who goes on. In the knockout rounds only the match counts: the winner goes on. The points of these rounds are only for the league table. With an odd number of players one player has a free game and gets 3 points.'));
   [['Game or match won', WDSL_POINTS.win], ['Game or match lost', WDSL_POINTS.loss], ['Did not show up', WDSL_POINTS.noShow, '−1 for each qualifying game'], ['Win against a higher tier', WDSL_POINTS.upset, 'for each tier, up to 2 points a season'], ['1st place', WDSL_POINTS.places[0]], ['2nd place', WDSL_POINTS.places[1]], ['3rd place', WDSL_POINTS.places[2]]].forEach(function(entry) {
     var item = wdNode('li');
@@ -273,11 +266,21 @@ function wdslRules(part) {
     list.appendChild(item);
   });
   points.appendChild(list);
-
-  var body = wdNode('div', 'rule-body');
   var contact = wdNode('section', 'rule-panel rule-contact');
   contact.append(wdNode('h3', '', 'Questions and contact'), wdslContactLine(), wdslOutLink('Join the WDSL Discord', WDSL_DISCORD, 'league-button'));
-  body.append(contact, course, tiers, deck, points);
+  return { contact: contact, course: course, tiers: tiers, deck: deck, points: points };
+}
+function wdslRules(part) {
+  var dialog = wdNode('dialog', 'wd-notice rule-window'), sheet = wdNode('div', 'notice-card rule-sheet'), head = wdNode('div', 'rule-head'), icon = document.createElement('img');
+  var close = wdslButton('✕', 'profile-close', function() { dialog.close(); }), title = wdNode('h2', '', 'League rules');
+  icon.src = 'images/wdsl-logo.webp'; icon.alt = ''; title.id = 'rule-title'; close.setAttribute('aria-label', 'Close');
+  dialog.setAttribute('aria-labelledby', 'rule-title');
+  var words = wdNode('div'); words.append(title, wdNode('p', '', 'White Dragon StarCraft League'));
+  head.append(icon, words);
+
+  var parts = wdslRuleParts(), points = parts.points, body = wdNode('div', 'rule-body');
+  points.id = 'rule-points';
+  body.append(parts.contact, parts.course, parts.tiers, parts.deck, points);
   sheet.append(close, head, body); dialog.appendChild(sheet); document.body.appendChild(dialog);
   dialog.addEventListener('keydown', function(event) { event.stopPropagation(); });
   dialog.addEventListener('click', function(event) { if (event.target === dialog) dialog.close(); });
