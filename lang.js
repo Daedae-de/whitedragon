@@ -105,7 +105,7 @@
   }
 
   var ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'data-label'], originals = new WeakMap(), touched = [];
-  function isContent(node) { return node.closest(OWN_TEXT) && !node.closest('#tab-about,.admin-preview,#apply-card,.rule-sheet'); }
+  function isContent(node) { return node.closest(OWN_TEXT) && !node.closest('#tab-about,.admin-preview,#apply-card,.rule-sheet,.rule-deck'); }
   function text(node) {
     var old = originals.get(node);
     if (old && node.data === old.ko) return;
