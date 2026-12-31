@@ -116,7 +116,7 @@ function wdslStartSeason(closing) {
   var number = wdsl.seasons.reduce(function(top, season) { return Math.max(top, season.number); }, 0) + 1;
   wdsl.shown = 's' + number;
   // The Discord names of the last season are not needed any more.
-  Object.keys(wdsl.contacts).forEach(wdslDropContact);
+  Object.keys(wdsl.contacts).forEach(wdslDropContact); wdsl.seasons.forEach(function(season) { wdslDropCodes(season); });
   wdslDb('wdsl_seasons').doc('s' + number).set(Object.assign({ number: number, status: 'signup', players: [], rounds: [], createdAt: Date.now() }, closing)).catch(wdslError);
 }
 function wdslAddPlayer(season, data) {
@@ -125,6 +125,7 @@ function wdslAddPlayer(season, data) {
   var member = getFullClanMembersList().find(function(entry) { return wdslPlain(entry.name) === wdslPlain(data.name) || wdslPlain(entry.id) === wdslPlain(data.name); });
   var player = { id: 'p' + Date.now().toString(36) + (wdslRandom() % 1296).toString(36), name: member ? wdCardName(member) : data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country };
   if (member) player.memberId = member.id;
+  if (data.code || !member) wdslSaveCode(season, player.id, data.code).catch(wdslError);
   wdslDb('wdsl_contacts').doc(season.id + '-' + player.id).set({ season: season.id, player: player.id, discord: data.discord, gameId: data.gameId || '', handle: member ? memberHandle(member) : '' }).catch(wdslError);
   return season.players.concat(player);
 }
@@ -143,8 +144,11 @@ function wdslApply(rounds, roundIndex, matchIndex, result, files) {
   rounds[roundIndex].matches[matchIndex] = match;
 }
 function wdslSaveRounds(season, rounds) {
+  return wdslSave(season, wdslRoundsChange(rounds));
+}
+function wdslRoundsChange(rounds) {
   var last = rounds[rounds.length - 1], over = !last.league && last.size === 2 && wdslDone(last);
-  return wdslSave(season, { rounds: rounds, status: over ? 'finished' : 'running', champion: over ? last.matches[0].w : '' });
+  return { rounds: rounds, status: over ? 'finished' : 'running', champion: over ? last.matches[0].w : '' };
 }
 function wdslSetResult(season, roundIndex, matchIndex, result, files) {
   var rounds = wdslCopy(season.rounds);
@@ -227,8 +231,10 @@ function wdslMatchCard(season, roundIndex, matchIndex) {
     wdslReportLines(season, roundIndex, matchIndex).forEach(function(row) { actions.appendChild(row); });
     actions.appendChild(wdslButton(match.w ? 'Change score' : 'Enter score', match.w ? 'league-button' : 'winter-primary', function() { wdslScoreDialog(season, roundIndex, matchIndex, false); }));
   } else if (current && !match.w && wdslMine(season, match)) {
-    actions.appendChild(wdslButton('Report score', 'league-button', function() { wdslScoreDialog(season, roundIndex, matchIndex, true); }));
+    if (!wdslMustAnswer(season, roundIndex, matchIndex)) actions.appendChild(wdslButton('Report score', 'league-button', function() { wdslScoreDialog(season, roundIndex, matchIndex, true); }));
   }
+  var answer = current && !match.w && wdslAnswerLine(season, roundIndex, matchIndex);
+  if (answer) actions.prepend(answer);
   if (match.replays) actions.appendChild(wdslButton(match.replays === 1 ? '1 replay' : match.replays + ' replays', 'league-button', function() { openMatchReplays({ id: key, title: a.name + ' vs ' + b.name, week: 'WDSL season ' + season.number }); }));
   if (actions.childNodes.length) card.appendChild(actions);
   return card;
@@ -354,6 +360,7 @@ function wdslEditDialog(season, player) {
   made.dialog.showModal();
 }
 function wdslDropReports(key) {
+  if ((wdsl.results || {})[key]) wdslDb('wdsl_results').doc(key).delete().catch(function() {});
   wdsl.reports.filter(function(report) { return report.match === key; }).forEach(function(report) { wdslDb('wdsl_reports').doc(report.id).delete().catch(function() {}); });
 }
 
@@ -371,8 +378,8 @@ function wdslScoreDialog(season, roundIndex, matchIndex, report) {
     save.disabled = true;
     if (!report) { wdslFinish(season, roundIndex, matchIndex, chosen, files).then(function() { dialog.close(); }); return; }
     wdslPackReplays(files).then(function(replays) {
-      return wdslDb('wdsl_reports').add({ season: season.id, match: wdslMatchKey(season, roundIndex, matchIndex), a: chosen[0], b: chosen[1], replays: replays, by: wdAccountName(currentUser).slice(0, 80), uid: firebase.auth().currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-    }).then(function() { wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex), true); dialog.close(); wdslShow(); alert('Score sent. An admin confirms it.'); }, function(error) { save.disabled = false; wdslError(error); });
+      return wdslSendResult(season, roundIndex, matchIndex, chosen, replays);
+    }).then(function(direct) { if (!direct) wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex), true); dialog.close(); wdslShow(); alert(direct ? 'Score sent. Your opponent confirms it.' : 'Score sent. An admin confirms it.'); }, function(error) { save.disabled = false; wdslError(error); });
   });
   title.id = 'score-title';
   names.append(wdNode('strong', 'live-name', a.name), ' ', wdNode('span', '', 'vs'), ' ', wdNode('strong', 'live-name', b.name));
@@ -390,7 +397,7 @@ function wdslScoreDialog(season, roundIndex, matchIndex, report) {
   if (!report) { choice(b.name + ' did not show up', [0, 0, 'a'], true); choice(a.name + ' did not show up', [0, 0, 'b'], true); }
   var actions = wdNode('div', 'notice-actions');
   actions.append(save, wdslButton('Cancel', 'league-button', function() { dialog.close(); }));
-  if (match.w && !report) actions.append(wdslButton('Clear score', 'league-button is-danger', function() { dialog.close(); wdslSetResult(season, roundIndex, matchIndex, null); }));
+  if (match.w && !report) actions.append(wdslButton('Clear score', 'league-button is-danger', function() { dialog.close(); wdslDropReports(wdslMatchKey(season, roundIndex, matchIndex)); wdslSetResult(season, roundIndex, matchIndex, null); }));
   card.append(title, names, choices, picker.node, actions); dialog.appendChild(card); document.body.appendChild(dialog);
   dialog.addEventListener('keydown', function(event) { event.stopPropagation(); });
   dialog.addEventListener('close', function() { dialog.remove(); });
@@ -506,7 +513,7 @@ function wdslPlayersByTier(season) {
     row.setAttribute('aria-label', tier[3]);
     players.forEach(function(player) {
       var card = wdslPlayerCard(player, staff ? { line: wdslRating(player), removeFrom: 'White Dragon StarCraft League', onRemove: async function() {
-        if (await wdConfirm('Remove ' + player.name + ' from this season?')) { wdslDropContact(season.id + '-' + player.id); wdslSave(season, { players: season.players.filter(function(entry) { return entry.id !== player.id; }) }); }
+        if (await wdConfirm('Remove ' + player.name + ' from this season?')) { wdslDropContact(season.id + '-' + player.id); wdslDropCodes(season, player.id); wdslSave(season, { players: season.players.filter(function(entry) { return entry.id !== player.id; }) }); }
       } } : null);
       var cell = wdNode('div', 'wdsl-cell'), select = document.createElement('select'), contact = season.status !== 'finished' && wdslContact(season, player);
       if (!admin && !(me && player.memberId === me.id)) {
@@ -570,7 +577,7 @@ function wdslPodium(season) {
 function wdslShow() {
   var root = document.getElementById('wdsl-root'), form = document.getElementById('wdsl-signup');
   if (!root) return;
-  wdslAdminListeners(); wdslContactListener(); wdslOverview();
+  wdslAdminListeners(); wdslContactListener(); wdslOverview(); wdslGuestLine(wdsl.seasons[0]);
   var staff = wdslStaff(), season = wdsl.seasons.find(function(entry) { return entry.id === wdsl.shown; }) || wdsl.seasons[0], newest = season === wdsl.seasons[0], nodes = [];
   document.getElementById('wdsl-lead').textContent = !season ? 'Our own 1v1 tournament. Guests are welcome.' : wdslOpen(season) ? 'Registration is open. Members and guests can play.' : season.status === 'signup' ? 'Registration is closed. The draw follows soon.' : season.status === 'running' ? 'The tournament is running.' : 'Final results';
   document.getElementById('wdsl-title').textContent = season ? 'White Dragon StarCraft League season ' + season.number : 'White Dragon StarCraft League';
@@ -605,11 +612,12 @@ function wdslShow() {
       admin.append(wdslButton('Draw: ' + wdslRoundName(next), 'winter-primary', function() { wdslDraw(season); }), wdNode('p', 'wd-form-hint', 'Check the scores first. They cannot be changed after the draw.'));
     } else if (!round.matches.some(function(match) { return match.w; })) {
       admin.append(wdslButton('Undo this draw', 'league-button', async function() {
-        if (await wdConfirm('Delete this draw? The matches of this round are removed.')) { wdslDropDays(season, season.rounds.length - 1); wdslSave(season, { rounds: season.rounds.slice(0, -1), status: season.rounds.length > 1 ? 'running' : 'signup' }); }
+        if (await wdConfirm('Delete this draw? The matches of this round are removed.')) { wdslDropDays(season, season.rounds.length - 1); wdslDropResults(season, season.rounds.length - 1); wdslSave(season, { rounds: season.rounds.slice(0, -1), status: season.rounds.length > 1 ? 'running' : 'signup' }); }
       }));
     }
   }
   if (staff && newest && season.status === 'running') admin.appendChild(wdslButton('Players for Discord', 'league-button', function() { wdslRosterDialog(season); }));
+  if (staff && newest && season.status !== 'finished' && count) admin.appendChild(wdslButton('Guest codes', 'league-button', function() { wdslCodesDialog(season); }));
   if (admin.childNodes.length) nodes.push(admin);
   if (season.status !== 'signup') {
     var view = wdslView(season), newestRound = season.rounds.length - 1;
@@ -620,7 +628,7 @@ function wdslShow() {
     else {
       if (season.rounds[view].league) nodes.push(wdslWeekPills(season, view));
       if (season.status === 'finished' && view === newestRound) nodes.push(wdslPodium(season));
-      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', currentUser ? 'Your own match card has buttons for the match day, the score and the replays. You find your opponents on our Discord.' : 'Clan members: log in to enter your match days and scores. Guests: your opponent or an admin enters them for you. You find your opponents on our Discord.'));
+      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', wdslMe(season) ? 'Enter your match days and scores yourself. Your opponent confirms the score. You find your opponents on our Discord.' : 'Players: log in to enter your match days and scores. Guests use the guest login with their code. You find your opponents on our Discord.'));
       nodes.push(wdslRoundView(season, view));
     }
     root.replaceChildren.apply(root, nodes); return;
@@ -651,6 +659,9 @@ function wdslFormState(season) {
   document.getElementById('wdsl-form-title').textContent = staff ? 'Add a player' : 'Register for season ' + season.number;
   document.getElementById('wdsl-send').textContent = staff ? 'Add player' : 'Register';
   document.getElementById('wdsl-fields').hidden = sent; document.getElementById('wdsl-sent').hidden = !sent;
+  var kept = wdslKeep('wdsl_code'), note = document.getElementById('wdsl-code-note');
+  note.hidden = !(sent && kept && kept.season === season.id);
+  if (!note.hidden) note.querySelector('code').textContent = wdslShowCode(kept.code);
   document.getElementById('wdsl-private').hidden = staff; form.elements.discord.required = !staff; form.elements.consent.required = !staff;
   // Members do not have to type what the clan already knows.
   if (member && wdslFilled !== member.id && !form.elements.player.value) {
@@ -680,10 +691,12 @@ function wdslFormState(season) {
       return;
     }
     if (season.players.some(function(player) { return wdslPlain(player.name) === wdslPlain(data.name); })) { alert('This player is already registered.'); done(); return; }
-    wdslDb('wdsl_signups').add({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function(sent) {
+    var user = currentReplayUser(), code = user && isClanWriter(user) ? '' : wdslNewCode();
+    wdslDb('wdsl_signups').add(Object.assign({ season: season.id, name: data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country, discord: data.discord, gameId: data.gameId, consent: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, code ? { code: code } : {})).then(function(sent) {
       // A public note without any personal data. It tells the Discord program that somebody is waiting.
       wdslDb('wdsl_waiting').doc(sent.id).set({ season: season.id, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function() {});
       try { localStorage.setItem('wdsl_sent', season.id); } catch (e) {}
+      wdslKeep('wdsl_code', code ? { season: season.id, code: code } : null);
       form.reset(); wdslShow();
     }).catch(function(error) {
       alert(error && error.code === 'permission-denied' ? 'The registration is not available yet. Please contact a clan admin on Discord.' : 'Your registration could not be sent. Please try again later.');
@@ -742,26 +755,28 @@ function wdslWaitingText(count) { return count === 1 ? '1 registration is waitin
 function wdslAdminListeners() {
   var staff = wdslStaff();
   if (staff === Boolean(wdsl.stop)) return;
-  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; wdslWaitingMarks(); return; }
+  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; wdsl.guests = []; wdsl.reportsReady = false; wdslWaitingMarks(); return; }
   // The players link of December 2026 is gone. Its lists of names are deleted.
   wdslDb('wdsl_books').get().then(function(found) { found.docs.forEach(function(doc) { wdslDb('wdsl_books').doc(doc.id).delete(); }); }).catch(function() {});
-  wdsl.stop = ['signups', 'reports'].map(function(name) {
+  wdsl.stop = ['signups', 'reports', 'guests'].map(function(name) {
     return wdslDb('wdsl_' + name).onSnapshot(function(snapshot) {
       wdsl[name] = snapshot.docs.map(function(doc) { return Object.assign({}, doc.data(), { id: doc.id }); });
       wdslShow(); wdslWaitingMarks();
+      if (name === 'reports') { wdsl.reportsReady = true; wdslSettle(); }
     }, function() {});
   });
 }
 (function() {
   if (typeof firebase === 'undefined' || !firebase.firestore) return;
   wdslDb('wdsl_seasons').onSnapshot(function(snapshot) {
-    wdsl.seasons = snapshot.docs.map(function(doc) { var data = doc.data(); return Object.assign({}, data, { id: doc.id, players: data.players || [], rounds: data.rounds || [] }); }).sort(function(a, b) { return b.number - a.number; });
+    wdsl.raw = snapshot.docs.map(function(doc) { var data = doc.data(); return Object.assign({}, data, { id: doc.id, players: data.players || [], rounds: data.rounds || [] }); }).sort(function(a, b) { return b.number - a.number; });
     wdsl.ready = true; wdsl.failed = false;
-    wdslShow(); renderClanCalendar(); renderOverviewPointsRanking(); refreshOpenDossierStats();
+    wdslSeasonsChanged();
   }, function() { wdsl.failed = true; wdslShow(); });
   wdslDb('wdsl_dates').onSnapshot(function(snapshot) {
     wdsl.dates = {}; snapshot.docs.forEach(function(doc) { wdsl.dates[doc.id] = doc.data(); });
     wdslShow(); renderClanCalendar();
   }, function() {});
+  wdslResultsListener();
   wdslShow();
 })();

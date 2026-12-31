@@ -234,7 +234,7 @@ function wdslRules(part) {
 
   var course = wdNode('section', 'rule-panel'), way = wdNode('ol', 'course');
   course.append(wdNode('h3', '', 'How a season runs'), way);
-  [['Registration', '', 'Members and guests can play. Guests need no account. An admin checks the Discord name and the rating of every player.'],
+  [['Registration', '', 'Members and guests can play. Guests need no account, they get a code for the guest login. An admin checks the Discord name and the rating of every player.'],
     ['Qualifying round', 'Best of 1', '3 weeks with 5 games each. Everybody plays, nobody is out. The points decide who goes on.'],
     ['Round of 16 and quarterfinals', 'Best of 3', 'From here on: if you lose, you are out.'],
     ['Semifinals', 'Best of 5', 'The two losers play for third place, best of 3.'],
@@ -255,7 +255,7 @@ function wdslRules(part) {
     wdslRuleCard('gold', 'until', 'Deadline', 'The admins set the last day of the registration, the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.'),
     wdslRuleCard('win', 'map', 'Maps', 'Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.'),
     wdslRuleCard('violet', 'race', 'Your race', 'You play the whole season with the race of your registration.'),
-    wdslRuleCard('win', 'replay', 'Score and replays', 'Clan members enter the score and add the replay of every game. An admin confirms it. If two guests play, they send both to an admin on Discord.'),
+    wdslRuleCard('win', 'replay', 'Score and replays', 'One of you enters the score and adds the replay of every game. The other one confirms it on this website, then it counts. If you do not agree, a league admin decides.'),
     wdslRuleCard('loss', 'move', 'Late or not there', 'After 15 minutes your opponent wins. You lose 1 point for each qualifying game, or 3 points in the knockout rounds.'),
     wdslRuleCard('blue', 'plug', 'Connection lost', 'In the first 2 minutes you start the game again. After that, the player who disconnected loses.'),
     wdslRuleCard('gold', 'cup', 'Same points', 'More wins are ahead, then the better game score, then the stronger opponents.'),
@@ -291,10 +291,10 @@ function wdslRules(part) {
 
 // ---- Who may do what on a match card ----
 function wdslMatchKey(season, roundIndex, matchIndex) { return season.id + '-' + roundIndex + '-' + matchIndex; }
-// Clan members: only their own matches. Guests have no login: their opponent or an admin enters everything.
+// Players, also guests with their code: only their own matches.
 function wdslMine(season, match) {
-  var member = currentUser && isClanWriter(currentReplayUser()) && wdAccountMember(currentUser);
-  return Boolean(member && [match.a, match.b].some(function(id) { return wdslPlayer(season, id).memberId === member.id; }));
+  var me = wdslMe(season);
+  return Boolean(me && (match.a === me.id || match.b === me.id));
 }
 
 // ---- Match days ----
@@ -317,7 +317,7 @@ function wdslDayLine(season, match, key) {
     if (when.local) { var own = wdNode('span'); own.append(wdNode('span', '', 'Your time'), ' ', wdNode('span', '', when.local)); box.appendChild(own); }
     if (plan.moves) box.appendChild(wdNode('span', 'duel-moves', 'Moved ' + plan.moves + ' of ' + WDSL_MOVES + ' times'));
   } else box.appendChild(wdNode('span', '', 'No match day yet'));
-  var writer = staff || wdslMine(season, match) && isClanWriter(currentReplayUser());
+  var writer = staff || wdslMine(season, match);
   if (writer && (staff || !plan || plan.moves < WDSL_MOVES)) box.appendChild(wdslButton(plan ? 'Change day' : 'Enter match day', 'league-button', function() { wdslDayDialog(season, match, key); }));
   return box;
 }
@@ -391,7 +391,8 @@ function wdslDayDialog(season, match, key) {
     if (!result || result.error) return;
     if (plan && saved === result.instant) { made.dialog.close(); return; }
     save.disabled = true;
-    wdslDb('wdsl_dates').doc(key).set({ season: season.id, date: result.clock.date, time: result.clock.time, tz: 'CET', moves: plan ? plan.moves + (staff ? 0 : 1) : 0, uid: firebase.auth().currentUser.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+    var pen = wdslPen(season);
+    pen.db.collection('wdsl_dates').doc(key).set({ season: season.id, date: result.clock.date, time: result.clock.time, tz: 'CET', moves: plan ? plan.moves + (staff ? 0 : 1) : 0, uid: pen.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
       .then(function() { made.dialog.close(); alert('Match day saved.'); }, function(error) { save.disabled = false; wdslError(error); });
   };
   made.dialog.showModal();
@@ -520,7 +521,7 @@ function wdslSentReport(key, save) {
 }
 function wdslGameRow(season, roundIndex, matchIndex, own) {
   var match = season.rounds[roundIndex].matches[matchIndex], a = wdslPlayer(season, match.a), b = wdslPlayer(season, match.b), staff = wdslStaff(), current = roundIndex === season.rounds.length - 1;
-  var active = current && (staff || !match.w && wdslMine(season, match)), cell = wdNode('li'), row = wdNode('div', 'game-row'), enter = function() { wdslScoreDialog(season, roundIndex, matchIndex, !staff); }, score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
+  var active = current && (staff || !match.w && wdslMine(season, match) && (own || !wdslMustAnswer(season, roundIndex, matchIndex))), cell = wdNode('li'), row = wdNode('div', 'game-row'), enter = function() { wdslScoreDialog(season, roundIndex, matchIndex, !staff); }, score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
   [[a, 'a'], [b, 'b']].forEach(function(entry) {
     var side = wdNode('span', 'game-side' + (match.w ? match.w === entry[0].id ? ' is-winner' : ' is-out' : ''));
     var who = wdslWho(entry[0], function() { wdslPlayerWindow(season, entry[0].id); }), points = match.w && wdslMatchPoints(season, roundIndex, matchIndex, entry[0].id);
@@ -531,22 +532,25 @@ function wdslGameRow(season, roundIndex, matchIndex, own) {
       else row.appendChild(wdNode('b', 'game-score', score));
     }
   });
-  if (own && active && !match.w) {
-    var sent = !staff && wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex));
+  var result = wdslResultFor(season, roundIndex, matchIndex);
+  if (own && active && !match.w && (staff || !wdslMustAnswer(season, roundIndex, matchIndex))) {
+    var sent = !staff && (result ? result.status === 'open' : wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex)));
     row.classList.add('has-action'); row.appendChild(wdslButton(sent ? 'Report sent' : staff ? 'Enter score' : 'Report score', 'game-action game-enter' + (sent ? ' is-sent' : ''), enter));
   }
   cell.appendChild(row);
   // The day the two players agreed on. (The Firestore rules allow match numbers up to 99.)
-  var key = wdslMatchKey(season, roundIndex, matchIndex), plan = matchIndex < 100 && !match.w && current && wdslDay(key), may = own && active && !match.w && matchIndex < 100 && isClanWriter(currentReplayUser()) && (staff || !plan || plan.moves < WDSL_MOVES);
+  var key = wdslMatchKey(season, roundIndex, matchIndex), plan = matchIndex < 100 && !match.w && current && wdslDay(key), may = own && active && !match.w && matchIndex < 100 && (staff || !plan || plan.moves < WDSL_MOVES);
   if (plan || own) {
     var line = wdNode('p', 'game-day'), when = plan && wdslWhen(plan), map = (season.rounds[roundIndex].maps || [])[match.game - 1];
     if (own) { line.appendChild(wdNode('span', '', 'Game ' + match.game)); if (map) line.appendChild(wdNode('span', 'live-name', map));
-      var me = currentUser && wdAccountMember(currentUser), contact = !match.w && wdslContact(season, me && a.memberId === me.id ? b : a); if (contact) line.prepend(contact); }
+      var me = wdslMe(season), contact = !match.w && wdslContact(season, me && a.id === me.id ? b : a); if (contact) line.prepend(contact); }
     if (plan) line.append(wdNode('strong', '', when.day), wdNode('span', '', when.time));
     if (plan && when.local) { var mine = wdNode('span'); mine.append(wdNode('span', '', 'Your time'), ' ', wdNode('span', '', when.local)); line.appendChild(mine); }
     if (may) line.appendChild(wdslButton(plan ? 'Change day' : 'Enter match day', 'ov-link', function() { wdslDayDialog(season, match, key); }));
     cell.appendChild(line);
   }
+  var answer = (own || staff) && current && !match.w && wdslAnswerLine(season, roundIndex, matchIndex);
+  if (answer) cell.appendChild(answer);
   if (staff && current) wdslReportLines(season, roundIndex, matchIndex).forEach(function(line) { cell.appendChild(line); });
   return cell;
 }
@@ -576,7 +580,7 @@ function wdslQualifying(season, index) {
       var confirm = wdslButton(clear.length === 1 ? 'Confirm 1 reported score' : 'Confirm all ' + clear.length + ' reported scores', 'winter-primary quali-confirm', function() { confirm.disabled = true; wdslConfirmAll(season, index, clear).then(function() { confirm.disabled = false; }); });
       section.appendChild(confirm);
     }
-    var member = currentUser && wdAccountMember(currentUser), own = member ? all.filter(function(number) { return [round.matches[number].a, round.matches[number].b].some(function(id) { return wdslPlayer(season, id).memberId === member.id; }); }) : [];
+    var own = all.filter(function(number) { return wdslMine(season, round.matches[number]); });
     if (own.length) { var mine = wdslGameList(season, index, 'Your games', own, true); mine.classList.add('is-own'); section.appendChild(mine); }
   }
   if (current && staff) section.appendChild(wdNode('p', 'wdsl-tip', 'Admins: choose the score of a game to enter or change it.'));
