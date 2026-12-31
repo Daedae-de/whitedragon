@@ -130,7 +130,7 @@ function wdslMerge(list) {
 function wdslSeasonsChanged() {
   wdsl.seasons = wdslMerge(wdsl.raw || []);
   wdslShow(); renderClanCalendar(); renderOverviewPointsRanking(); refreshOpenDossierStats();
-  wdslSettle();
+  wdslSettle(); wdslHideRatings();
 }
 // Resolves to false when only an admin can confirm.
 function wdslSendResult(season, roundIndex, matchIndex, score, replays) {

@@ -211,7 +211,7 @@
             </div>
             <div class="application-honeypot" aria-hidden="true"><label for="wdsl-website">Leave this field empty</label><input id="wdsl-website" name="website" tabindex="-1" autocomplete="off"></div>
             <div id="wdsl-private"><label class="application-consent"><input type="checkbox" name="consent" required> <span>I accept the league rules and agree that my name, race, tier and country are shown on this page. After the draw the admins post the list of players with the Discord names on the WDSL Discord.</span></label>
-            <p class="wd-form-hint">The page shows your tier, not your MMR. Only admins see your BattleTag or ShieldBattery name. <button type="button" class="sheet-link" onclick="wdslRules()">League rules</button> <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p></div>
+            <p class="wd-form-hint">The page shows your tier. Only admins see your MMR and your BattleTag or ShieldBattery name. <button type="button" class="sheet-link" onclick="wdslRules()">League rules</button> <button type="button" class="sheet-link" onclick="openPrivacyModal()">Privacy</button></p></div>
             <div class="wd-form-actions"><button type="submit" class="winter-primary" id="wdsl-send">Register</button></div>
           </div>
         </div>
@@ -1135,7 +1135,7 @@
             <p>When you apply, we store your player name, country, race, MMR, Discord name, comment and, if you enter them, your Battle.net and ShieldBattery IDs. Clan admins can read this and add notes. We use it only to review your application and to contact you.</p>
 
             <h3>White Dragon StarCraft League</h3>
-            <p>When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete both names when we decline your registration, when you leave the season, or when the next season starts. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.</p>
+            <p>When you register, this website shows your name, race, tier, country and your results. Your rating decides your tier. Only admins can read the number. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete the names and the rating when we decline your registration, when you leave the season, or when the next season starts. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.</p>
             <p>The match days of the league are public. When you send a score, your replays go to the admins. After they confirm the score, the replays are in our replay archive.</p>
 
             <h3>Calendar answers and admin log</h3>
@@ -7192,9 +7192,9 @@ function updateMatchTimePreview(){
 <script src="live.js?v=1"></script>
 <script src="country.js?v=2"></script>
 <script src="calendar.js?v=2"></script>
-<script src="guest.js?v=1"></script>
+<script src="guest.js?v=2"></script>
 <script src="league.js?v=13"></script>
-<script src="wdsl.js?v=9"></script>
+<script src="wdsl.js?v=10"></script>
 <script src="matches.js?v=4"></script>
 <script src="decks.js?v=11"></script>
 <script src="overview.js?v=7"></script>
@@ -7202,7 +7202,7 @@ function updateMatchTimePreview(){
 <script src="apply-dialog.js?v=applications1"></script>
 <script src="applications.js?v=country2"></script>
 <script src="admin-cards.js?v=1"></script>
-<script src="lang-ko.js?v=17"></script>
+<script src="lang-ko.js?v=18"></script>
 <script src="lang.js?v=10"></script>
 </body>
 </html>

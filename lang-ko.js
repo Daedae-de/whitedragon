@@ -704,7 +704,7 @@ window.WD_KO = {
  "Send report": "보고 보내기",
  "Clear score": "스코어 삭제",
  "Score sent. An admin confirms it.": "스코어를 보냈습니다. 관리자가 승인합니다.",
- "When you register, this website shows your name, race, tier, country and your results. Your rating is stored with them to work out the tier, but the page does not show it. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete both names when we decline your registration, when you leave the season, or when the next season starts. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅은 티어 계산을 위해 함께 저장되지만 페이지에는 표시되지 않습니다. 관리자는 신청 확인을 위해 디스코드 이름과 배틀태그 또는 ShieldBattery 이름도 볼 수 있습니다. 대진 추첨 후 상대 선수가 경기 날짜를 정할 수 있도록 디스코드 이름이 포함된 선수 명단을 WDSL 디스코드에 게시합니다. 신청이 거절되거나, 시즌에서 빠지거나, 다음 시즌이 시작되면 두 이름을 삭제합니다. 게스트는 게스트 로그인용 코드를 받습니다. 코드와 Firebase의 임의 ID는 로그아웃할 때까지 브라우저에 저장됩니다. 이름, 종족, 국가, 경기 날짜와 경기 결과는 WDSL 디스코드 채널에도 게시됩니다. 언제든지 삭제를 요청할 수 있습니다.",
+ "When you register, this website shows your name, race, tier, country and your results. Your rating decides your tier. Only admins can read the number. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete the names and the rating when we decline your registration, when you leave the season, or when the next season starts. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅으로 티어가 정해집니다. 숫자는 관리자만 볼 수 있습니다. 관리자는 신청 확인을 위해 디스코드 이름과 배틀태그 또는 ShieldBattery 이름도 볼 수 있습니다. 대진 추첨 후 상대 선수가 경기 날짜를 정할 수 있도록 디스코드 이름이 포함된 선수 명단을 WDSL 디스코드에 게시합니다. 신청이 거절되거나, 시즌에서 빠지거나, 다음 시즌이 시작되면 이름과 레이팅을 삭제합니다. 게스트는 게스트 로그인용 코드를 받습니다. 코드와 Firebase의 임의 ID는 로그아웃할 때까지 브라우저에 저장됩니다. 이름, 종족, 국가, 경기 날짜와 경기 결과는 WDSL 디스코드 채널에도 게시됩니다. 언제든지 삭제를 요청할 수 있습니다.",
  "Match for third place": "3위 결정전",
  "finished": "종료",
  "League rules": "리그 규칙",
@@ -951,5 +951,6 @@ window.WD_KO = {
  "Your guest code:": "게스트 코드:",
  "Write it down and keep it private. It works as soon as an admin has confirmed you. With the guest login you enter your match days and scores.": "코드를 적어 두고 다른 사람에게 알려 주지 마세요. 관리자가 확인하면 바로 사용할 수 있습니다. 게스트 로그인으로 경기 날짜와 결과를 입력합니다.",
  "League starts on": "리그 시작:",
- "WDSL league starts": "WDSL 리그 시작"
+ "WDSL league starts": "WDSL 리그 시작",
+ "The page shows your tier. Only admins see your MMR and your BattleTag or ShieldBattery name.": "페이지에는 티어만 표시됩니다. MMR과 배틀태그 또는 ShieldBattery 이름은 관리자만 볼 수 있습니다."
 };

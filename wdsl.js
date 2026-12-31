@@ -20,7 +20,7 @@ function wdslTierRange(index, column) {
   return index === 0 ? WDSL_TIERS[0][column] + ' and more' : index === WDSL_TIERS.length - 1 ? 'below ' + WDSL_TIERS[index - 1][column] : WDSL_TIERS[index][column] + ' to ' + (WDSL_TIERS[index - 1][column] - 1);
 }
 function wdslTierName(key) { return WDSL_TIERS.find(function(tier) { return tier[0] === key; })[3]; }
-function wdslTier(player) { return WDSL_TIERS.some(function(tier) { return tier[0] === player.tier; }) ? player.tier : wdslAutoTier(player.mmr, player.source); }
+function wdslTier(player) { return WDSL_TIERS.some(function(tier) { return tier[0] === player.tier; }) ? player.tier : wdslAutoTier(player.mmr || 0, player.source); }
 function wdslTierIndex(player) { return 'SABCDEF'.indexOf(wdslTier(player)); }
 function wdslPlain(text) { return String(text || '').replace(/[\[(]wd[\])]/i, '').toLowerCase().replace(/[^a-z0-9\u3131-\ud7a3]/g, ''); }
 function wdslStaff() { return wdIsStaffNow(); }
@@ -102,7 +102,7 @@ function wdslPlan(count) {
   return plan;
 }
 function wdslDone(round) { return round.matches.every(function(match) { return match.w; }); }
-function wdslPlayer(season, id) { return season.players.find(function(player) { return player.id === id; }) || { id: id, name: '?', race: 'Random', mmr: 0, country: '' }; }
+function wdslPlayer(season, id) { return season.players.find(function(player) { return player.id === id; }) || { id: id, name: '?', race: 'Random', tier: 'D', country: '' }; }
 
 // ---- Saving ----
 function wdslDb(name) { return firebase.firestore().collection(name); }
@@ -123,10 +123,10 @@ function wdslAddPlayer(season, data) {
   if (season.players.some(function(player) { return wdslPlain(player.name) === wdslPlain(data.name); })) { alert('This player is already registered.'); return null; }
   if (season.players.length >= WDSL_MAX) { alert('The season is full.'); return null; }
   var member = getFullClanMembersList().find(function(entry) { return wdslPlain(entry.name) === wdslPlain(data.name) || wdslPlain(entry.id) === wdslPlain(data.name); });
-  var player = { id: 'p' + Date.now().toString(36) + (wdslRandom() % 1296).toString(36), name: member ? wdCardName(member) : data.name, race: data.race, mmr: data.mmr, source: data.source, country: data.country };
+  var player = { id: 'p' + Date.now().toString(36) + (wdslRandom() % 1296).toString(36), name: member ? wdCardName(member) : data.name, race: data.race, tier: wdslAutoTier(data.mmr, data.source), country: data.country };
   if (member) player.memberId = member.id;
   if (data.code || !member) wdslSaveCode(season, player.id, data.code).catch(wdslError);
-  wdslDb('wdsl_contacts').doc(season.id + '-' + player.id).set({ season: season.id, player: player.id, discord: data.discord, gameId: data.gameId || '', handle: member ? memberHandle(member) : '' }).catch(wdslError);
+  wdslDb('wdsl_contacts').doc(season.id + '-' + player.id).set({ season: season.id, player: player.id, discord: data.discord, gameId: data.gameId || '', mmr: data.mmr, source: data.source, handle: member ? memberHandle(member) : '' }).catch(wdslError);
   return season.players.concat(player);
 }
 function wdslDraw(season) {
@@ -187,7 +187,41 @@ function wdslWho(player, open) {
 }
 function wdslMember(player) { return player.memberId ? getFullClanMembersList().find(function(member) { return member.id === player.memberId; }) : null; }
 // The tier says it all. Only admins see the number, while they check the tiers.
-function wdslRating(player) { return player.mmr + ' MMR' + (player.source === 'sb' ? ' (SB)' : player.source === 'unknown' ? ' (?)' : ''); }
+// The rating stands with the Discord name, which only admins can read. The season itself is public.
+function wdslRatingOf(season, player) {
+  var entry = wdsl.contacts[season.id + '-' + player.id] || {};
+  return entry.mmr !== undefined ? { mmr: entry.mmr, source: entry.source } : { mmr: player.mmr, source: player.source };
+}
+function wdslRating(season, player) {
+  var rating = wdslRatingOf(season, player);
+  return rating.mmr === undefined ? wdslTierName(wdslTier(player)) : rating.mmr + ' MMR' + (rating.source === 'sb' ? ' (SB)' : rating.source === 'unknown' ? ' (?)' : '');
+}
+// Admins see the strongest player first, everybody else sees the names in order.
+function wdslTierOrder(season) {
+  return function(a, b) { return (wdslStaff() ? (wdslRatingOf(season, b).mmr || 0) - (wdslRatingOf(season, a).mmr || 0) : 0) || a.name.localeCompare(b.name); };
+}
+// Seasons from before still hold the ratings. The browser of the next admin moves them.
+async function wdslHideRatings() {
+  if (!wdslStaff() || wdsl.hiding || !wdsl.raw || !wdsl.contactsReady) return;
+  var open = wdsl.raw.filter(function(season) { return season.players.some(function(player) { return player.mmr !== undefined; }); });
+  if (!open.length) return;
+  wdsl.hiding = true;
+  try {
+    for (var index = 0; index < open.length; index++) await firebase.firestore().runTransaction(async function(change) {
+      var place = wdslDb('wdsl_seasons').doc(open[index].id), fresh = await change.get(place);
+      if (!fresh.exists) return;
+      var players = fresh.data().players.map(function(player) {
+        if (player.mmr === undefined) return player;
+        var copy = Object.assign({}, player, { tier: wdslTier(player) });
+        change.set(wdslDb('wdsl_contacts').doc(open[index].id + '-' + player.id), { season: open[index].id, player: player.id, mmr: player.mmr, source: player.source || 'unknown' }, { merge: true });
+        delete copy.mmr; delete copy.source;
+        return copy;
+      });
+      change.update(place, { players: players });
+    });
+    wdsl.hiding = false;
+  } catch (error) { console.warn('The ratings could not be moved:', error); }
+}
 function wdslPlayerCard(player, options) {
   var member = wdslMember(player), data = Object.assign({ id: '', rank: 'Privates', avatar: '' }, member || {}, { name: player.name, race: player.race, country: player.country || member && member.country || '' });
   if (member && !player.country) data.flagKey = member.flagKey; else delete data.flagKey;
@@ -272,7 +306,7 @@ function wdslRosterParts(season) {
   var parts = ['**White Dragon StarCraft League season ' + season.number + '**\n' + season.players.length + ' players with their Discord names'];
   function add(line) { if ((parts[parts.length - 1] + '\n' + line).length > 1900) parts.push(line.trim()); else parts[parts.length - 1] += '\n' + line; }
   WDSL_TIERS.forEach(function(tier) {
-    var players = season.players.filter(function(player) { return wdslTier(player) === tier[0]; }).sort(function(a, b) { return b.mmr - a.mmr; });
+    var players = season.players.filter(function(player) { return wdslTier(player) === tier[0]; }).sort(wdslTierOrder(season));
     players.forEach(function(player, index) {
       var entry = wdsl.contacts[season.id + '-' + player.id] || {}, name = player.name.replace(/[\\*_~`|]/g, '\\$&');
       add((index ? '' : '\n**' + tier[3] + '**\n') + ':' + player.race.toLowerCase() + ': **' + name + '** – ' + (entry.discord ? '`' + entry.discord.replace(/`/g, '') + '`' : 'no Discord name'));
@@ -312,7 +346,7 @@ function wdslLinkContacts() {
 }
 // Admins correct everything, a member the own Discord name.
 function wdslEditDialog(season, player) {
-  var staff = wdslStaff(), open = staff && season.status === 'signup', id = season.id + '-' + player.id, entry = wdsl.contacts[id] || {}, inputs = {};
+  var staff = wdslStaff(), open = staff && season.status === 'signup', id = season.id + '-' + player.id, entry = wdsl.contacts[id] || {}, rating = wdslRatingOf(season, player), inputs = {};
   var made = wdslDialog(staff ? 'Edit player' : 'Edit Discord name', season, null), form = wdNode('form', 'wd-form day-form'), fields = wdNode('div', 'wd-fields');
   made.card.querySelector('.score-names').replaceChildren(wdNode('strong', 'live-name', player.name));
   function field(name, label, input, value, half) {
@@ -327,8 +361,8 @@ function wdslEditDialog(season, player) {
   if (open) {
     field('race', 'Race', choice(['Terran', 'Protoss', 'Zerg', 'Random'].map(function(race) { return [race, race]; })), player.race);
     var mmr = document.createElement('input'); mmr.type = 'number'; mmr.min = 0; mmr.max = 4000; mmr.step = 1; mmr.required = true;
-    field('mmr', 'MMR or rating', mmr, player.mmr, true);
-    field('source', 'Rating from', choice([['bnet', 'Battle.net'], ['sb', 'ShieldBattery'], ['unknown', 'I am not sure']]), player.source, true);
+    field('mmr', 'MMR or rating', mmr, rating.mmr === undefined ? '' : rating.mmr, true);
+    field('source', 'Rating from', choice([['bnet', 'Battle.net'], ['sb', 'ShieldBattery'], ['unknown', 'I am not sure']]), rating.source || 'unknown', true);
   }
   var save = wdNode('button', 'winter-primary', 'Save'), actions = wdNode('div', 'notice-actions');
   save.type = 'submit'; actions.append(save, wdslButton('Cancel', 'league-button', function() { made.dialog.close(); }));
@@ -341,10 +375,12 @@ function wdslEditDialog(season, player) {
     save.disabled = true;
     if (staff) {
       var member = wdslMember(player);
-      work = place.set({ season: season.id, player: player.id, discord: discord, gameId: inputs.gameid.value.trim(), handle: member ? memberHandle(member) : '' }, { merge: true });
+      work = place.set(Object.assign({ season: season.id, player: player.id, discord: discord, gameId: inputs.gameid.value.trim(), handle: member ? memberHandle(member) : '' }, open ? { mmr: Number(inputs.mmr.value), source: inputs.source.value } : {}), { merge: true });
       var fresh = wdsl.seasons.find(function(item) { return item.id === season.id; }) || season;
       if (open && fresh.status === 'signup') {
-        var change = { race: inputs.race.value, mmr: Number(inputs.mmr.value), source: inputs.source.value };
+        // A tier that an admin chose by hand stays.
+        var byHand = rating.mmr !== undefined && wdslTier(player) !== wdslAutoTier(rating.mmr, rating.source);
+        var change = { race: inputs.race.value, tier: byHand ? wdslTier(player) : wdslAutoTier(Number(inputs.mmr.value), inputs.source.value) };
         if (Object.keys(change).some(function(key) { return change[key] !== player[key]; })) work = work.then(function() {
           return wdslDb('wdsl_seasons').doc(season.id).set({ players: fresh.players.map(function(item) { return item.id === player.id ? Object.assign({}, item, change) : item; }) }, { merge: true });
         });
@@ -503,14 +539,14 @@ function wdslRoundLine(season, index) {
 function wdslPlayersByTier(season) {
   var box = wdNode('div', 'wdsl-tiers'), admin = wdslStaff() && season.status !== 'finished', staff = admin && season.status === 'signup', me = currentUser && !wdslStaff() && season.status !== 'finished' ? wdAccountMember(currentUser) : null;
   WDSL_TIERS.forEach(function(tier, index) {
-    var players = season.players.filter(function(player) { return wdslTier(player) === tier[0]; }).sort(function(a, b) { return b.mmr - a.mmr; });
+    var players = season.players.filter(function(player) { return wdslTier(player) === tier[0]; }).sort(wdslTierOrder(season));
     if (!players.length) return;
     var row = wdNode('section', 'wdsl-tier'), head = wdNode('div', 'wdsl-tier-head'), deck = wdNode('div', 'deck');
     head.append(wdslTierSign(tier[0]), wdNode('strong', '', tier[3]));
     if (season.status === 'signup') head.append(wdslTierLimits(index));
     row.setAttribute('aria-label', tier[3]);
     players.forEach(function(player) {
-      var card = wdslPlayerCard(player, staff ? { line: wdslRating(player), removeFrom: 'White Dragon StarCraft League', onRemove: async function() {
+      var card = wdslPlayerCard(player, staff ? { line: wdslRating(season, player), removeFrom: 'White Dragon StarCraft League', onRemove: async function() {
         if (await wdConfirm('Remove ' + player.name + ' from this season?')) { wdslDropContact(season.id + '-' + player.id); wdslDropCodes(season, player.id); wdslSave(season, { players: season.players.filter(function(entry) { return entry.id !== player.id; }) }); }
       } } : null);
       var cell = wdNode('div', 'wdsl-cell'), select = document.createElement('select'), contact = season.status !== 'finished' && wdslContact(season, player);
@@ -527,9 +563,7 @@ function wdslPlayersByTier(season) {
       select.onchange = function() {
         wdslSave(season, { players: season.players.map(function(entry) {
           if (entry.id !== player.id) return entry;
-          var copy = Object.assign({}, entry); delete copy.tier;
-          if (select.value !== wdslAutoTier(entry.mmr, entry.source)) copy.tier = select.value;
-          return copy;
+          return Object.assign({}, entry, { tier: select.value });
         }) });
       };
       cell.append(card, select, contact, edit); deck.appendChild(cell);
@@ -731,7 +765,7 @@ function wdslContactListener() {
   wdsl.reader = reader; wdsl.stopContacts = null; wdsl.contacts = {}; wdsl.contactsReady = false;
   if (staff) wdsl.stopContacts = wdslDb('wdsl_contacts').onSnapshot(function(snapshot) {
     wdsl.contacts = {}; snapshot.docs.forEach(function(doc) { wdsl.contacts[doc.id] = doc.data(); });
-    wdsl.contactsReady = true; wdslLinkContacts();
+    wdsl.contactsReady = true; wdslLinkContacts(); wdslHideRatings();
     wdslShow();
   }, function() {});
   else if (me) wdsl.stopContacts = wdslDb('wdsl_contacts').doc(reader).onSnapshot(function(doc) {
