@@ -117,7 +117,6 @@ function wdslStartSeason(closing) {
   wdsl.shown = 's' + number;
   // The Discord names of the last season are not needed any more.
   Object.keys(wdsl.contacts).forEach(wdslDropContact);
-  (wdsl.books || []).forEach(function(book) { wdslDb('wdsl_books').doc(book.id).delete().catch(function() {}); });
   wdslDb('wdsl_seasons').doc('s' + number).set(Object.assign({ number: number, status: 'signup', players: [], rounds: [], createdAt: Date.now() }, closing)).catch(wdslError);
 }
 function wdslAddPlayer(season, data) {
@@ -252,80 +251,46 @@ function wdslReportLines(season, roundIndex, matchIndex) {
   });
 }
 // ---- Discord names ----
-// Not on the public page: admins, the clan members who play in this season and everybody
-// with the players link see them.
+// Only admins see the Discord names and BattleTags, a clan member sees the own Discord name.
+// After the draw an admin copies the list of players and posts it on Discord.
 function wdslDropContact(id) { wdslDb('wdsl_contacts').doc(id).delete().catch(function() {}); }
-function wdslSeesContacts(season) {
-  if (wdslStaff() || wdsl.book && wdsl.book.season === season.id) return true;
-  var member = currentUser && wdAccountMember(currentUser);
-  return Boolean(member && season.players.some(function(player) { return player.memberId === member.id; }));
+function wdslOwnPlayer(season) {
+  var member = season && currentUser && wdAccountMember(currentUser);
+  return member && season.players.find(function(player) { return player.memberId === member.id; }) || null;
 }
 function wdslContact(season, player) {
-  var book = wdsl.book && wdsl.book.season === season.id && wdsl.book.names || {};
-  var entry = wdslSeesContacts(season) && (wdsl.contacts[season.id + '-' + player.id] || { discord: book[player.id] }), line = entry && entry.discord && wdNode('span', 'wdsl-contact');
+  var entry = wdsl.contacts[season.id + '-' + player.id], line = entry && entry.discord && wdNode('span', 'wdsl-contact');
   if (line) line.append(wdNode('span', '', 'Discord:'), ' ', wdNode('strong', 'live-name', entry.discord));
   return line || null;
 }
-// ---- The players link ----
-// Guests have no account. The admins give all players one secret link. Its code is the name of
-// a document that holds only the Discord names of the season. Nobody can list these documents.
-var WDSL_BOOK = 'wdsl_players';
-function wdslReadBook(code) {
-  if (wdsl.stopBook) wdsl.stopBook();
-  wdsl.stopBook = null; wdsl.book = null;
-  if (!/^[a-f0-9]{48}$/.test(code || '')) return;
-  wdsl.stopBook = wdslDb('wdsl_books').doc(code).onSnapshot(function(doc) {
-    wdsl.book = doc.exists ? doc.data() : null;
-    if (wdsl.book) try { localStorage.setItem(WDSL_BOOK, code); } catch (e) {}
-    wdslShow();
-  }, function() {});
-}
-(function() {
-  var code = new URLSearchParams(location.search).get('players');
-  // The code does not stay in the address line, so that nobody copies it by accident.
-  if (code) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-  try { code = code || localStorage.getItem(WDSL_BOOK); } catch (e) {}
-  if (code && typeof firebase !== 'undefined' && firebase.firestore) wdslReadBook(code);
-})();
-function wdslBookOf(season) { return (wdsl.books || []).find(function(book) { return book.season === season.id; }); }
-function wdslBookNames(season) {
-  var names = {};
-  season.players.forEach(function(player) { var entry = wdsl.contacts[season.id + '-' + player.id]; if (entry && entry.discord) names[player.id] = entry.discord; });
-  return names;
-}
-function wdslWriteBook(season, code) { return wdslDb('wdsl_books').doc(code).set({ season: season.id, names: wdslBookNames(season), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }); }
-// Every open admin page keeps the names behind the link up to date.
-function wdslSyncBook() {
-  var season = wdsl.seasons[0], book = season && wdslBookOf(season);
-  if (!book || !wdslStaff() || !wdsl.contactsReady) return;
-  var names = wdslBookNames(season), old = book.names || {}, keys = Object.keys(names);
-  if (keys.length === Object.keys(old).length && keys.every(function(key) { return names[key] === old[key]; })) return;
-  book.names = names;
-  wdslWriteBook(season, book.id).catch(function() {});
-}
-function wdslBookDialog(season) {
-  var made = wdslDialog('Players link', season, null), box = wdNode('div', 'book-link'), actions = wdNode('div', 'notice-actions'), input = document.createElement('input');
-  made.card.querySelector('.score-names').remove();
-  input.readOnly = true; input.setAttribute('aria-label', 'Players link'); input.onfocus = function() { input.select(); };
-  var copy = wdslButton('Copy link', 'winter-primary', function() {
-    var done = function() { copy.textContent = 'Copied'; setTimeout(function() { copy.textContent = 'Copy link'; }, 2000); };
-    input.focus(); input.select();
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, function() { if (document.execCommand('copy')) done(); });
-    else if (document.execCommand('copy')) done();
+// The list of players for Discord, by tier. One message on Discord holds 2000 signs.
+function wdslRosterParts(season) {
+  var parts = ['**White Dragon StarCraft League season ' + season.number + '**\n' + season.players.length + ' players with their Discord names'];
+  function add(line) { if ((parts[parts.length - 1] + '\n' + line).length > 1900) parts.push(line.trim()); else parts[parts.length - 1] += '\n' + line; }
+  WDSL_TIERS.forEach(function(tier) {
+    var players = season.players.filter(function(player) { return wdslTier(player) === tier[0]; }).sort(function(a, b) { return b.mmr - a.mmr; });
+    players.forEach(function(player, index) {
+      var entry = wdsl.contacts[season.id + '-' + player.id] || {}, name = player.name.replace(/[\\*_~`|]/g, '\\$&');
+      add((index ? '' : '\n**' + tier[3] + '**\n') + ':' + player.race.toLowerCase() + ': **' + name + '** – ' + (entry.discord ? '`' + entry.discord.replace(/`/g, '') + '`' : 'no Discord name'));
+    });
   });
-  function make() {
-    var old = wdslBookOf(season), code = Array.from(crypto.getRandomValues(new Uint8Array(24)), function(part) { return part.toString(16).padStart(2, '0'); }).join('');
-    input.value = ''; copy.disabled = true;
-    return wdslWriteBook(season, code).then(function() {
-      input.value = 'https://whitedragonclan.com/?players=' + code + '#wdsl'; copy.disabled = false;
-      if (old) return wdslDb('wdsl_books').doc(old.id).delete();
-    }).catch(function(error) { made.dialog.close(); wdslError(error); });
-  }
-  var book = wdslBookOf(season);
-  if (book) input.value = 'https://whitedragonclan.com/?players=' + book.id + '#wdsl'; else make();
-  actions.append(copy, wdslButton('Make a new link', 'league-button', async function() { if (await wdConfirm('Make a new link? The old link stops working for everybody.')) make(); }), wdslButton('Close', 'league-button', function() { made.dialog.close(); }));
-  box.appendChild(input);
-  made.card.append(wdNode('p', 'wd-form-hint', 'Everybody who opens this link sees the Discord names of all players of this season. Send it only to the players, in a private message.'), box, actions);
+  return parts;
+}
+function wdslRosterDialog(season) {
+  var made = wdslDialog('Players for Discord', season, null), parts = wdslRosterParts(season), actions = wdNode('div', 'notice-actions'), box = wdNode('div', 'roster-text');
+  made.card.querySelector('.score-names').remove();
+  parts.forEach(function(part, index) {
+    var area = document.createElement('textarea'), label = parts.length > 1 ? 'Copy part ' + (index + 1) : 'Copy list', copy = wdslButton(label, 'winter-primary', function() {
+      var done = function() { copy.textContent = 'Copied'; setTimeout(function() { copy.textContent = label; }, 2000); };
+      area.focus(); area.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(part).then(done, function() { if (document.execCommand('copy')) done(); });
+      else if (document.execCommand('copy')) done();
+    });
+    area.className = 'live-name'; area.readOnly = true; area.rows = parts.length > 1 ? 6 : 12; area.value = part; area.setAttribute('aria-label', 'Players for Discord');
+    box.appendChild(area); actions.appendChild(copy);
+  });
+  actions.appendChild(wdslButton('Close', 'league-button', function() { made.dialog.close(); }));
+  made.card.append(wdNode('p', 'wd-form-hint', 'Copy the list and paste it into your WDSL channel on Discord.'), box, actions);
   made.dialog.showModal();
 }
 // "handle" says which member a contact belongs to: the owner of the linked account may correct the
@@ -363,7 +328,7 @@ function wdslEditDialog(season, player) {
   }
   var save = wdNode('button', 'winter-primary', 'Save'), actions = wdNode('div', 'notice-actions');
   save.type = 'submit'; actions.append(save, wdslButton('Cancel', 'league-button', function() { made.dialog.close(); }));
-  form.append(fields, wdNode('p', 'wd-form-hint', staff ? 'All players of this season see the Discord name. Only admins see the BattleTag or ShieldBattery name.' : 'All players of this season see your Discord name, so that they can agree on match days with you.'), actions);
+  form.append(fields, wdNode('p', 'wd-form-hint', staff ? 'Only admins see these names on the website. The list of players for Discord holds the Discord name.' : 'Only you and the admins see it on the website. After the draw the admins post the list of players with the Discord names on our Discord.'), actions);
   made.card.appendChild(form);
   form.onsubmit = function(event) {
     event.preventDefault();
@@ -644,9 +609,8 @@ function wdslShow() {
       }));
     }
   }
-  if (staff && newest && season.status !== 'finished' && count) admin.appendChild(wdslButton('Players link', 'league-button', function() { wdslBookDialog(season); }));
+  if (staff && newest && season.status === 'running') admin.appendChild(wdslButton('Players for Discord', 'league-button', function() { wdslRosterDialog(season); }));
   if (admin.childNodes.length) nodes.push(admin);
-  if (!staff && newest && season.status !== 'finished' && wdslSeesContacts(season)) nodes.push(wdNode('p', 'wdsl-tip', season.status === 'signup' ? 'You see the Discord name of each player below the card.' : 'Choose the name of your opponent to see the Discord name.'));
   if (season.status !== 'signup') {
     var view = wdslView(season), newestRound = season.rounds.length - 1;
     nodes.push(wdslViews(season));
@@ -656,7 +620,7 @@ function wdslShow() {
     else {
       if (season.rounds[view].league) nodes.push(wdslWeekPills(season, view));
       if (season.status === 'finished' && view === newestRound) nodes.push(wdslPodium(season));
-      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', currentUser ? 'Your own match card has buttons for the match day, the score and the replays.' : 'Clan members: log in to enter your match days and scores. Guests: your opponent or an admin enters them for you.'));
+      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', currentUser ? 'Your own match card has buttons for the match day, the score and the replays. You find your opponents on our Discord.' : 'Clan members: log in to enter your match days and scores. Guests: your opponent or an admin enters them for you. You find your opponents on our Discord.'));
       nodes.push(wdslRoundView(season, view));
     }
     root.replaceChildren.apply(root, nodes); return;
@@ -747,14 +711,20 @@ function wdslMatchRecords() {
 }
 
 // ---- Listening ----
-// Clan members with a login may read the Discord names, see wdslSeesContacts.
+// Admins read all contacts, a clan member who plays only the own one.
 function wdslContactListener() {
-  var user = currentReplayUser(), may = Boolean(user && isClanWriter(user));
-  if (may === Boolean(wdsl.stopContacts)) return;
-  if (!may) { wdsl.stopContacts(); wdsl.stopContacts = null; wdsl.contacts = {}; wdsl.contactsReady = false; return; }
-  wdsl.stopContacts = wdslDb('wdsl_contacts').onSnapshot(function(snapshot) {
+  var user = currentReplayUser(), staff = wdslStaff(), season = wdsl.seasons[0], me = !staff && user && isClanWriter(user) && wdslOwnPlayer(season);
+  var reader = staff ? 'staff' : me ? season.id + '-' + me.id : '';
+  if (reader === (wdsl.reader || '')) return;
+  if (wdsl.stopContacts) wdsl.stopContacts();
+  wdsl.reader = reader; wdsl.stopContacts = null; wdsl.contacts = {}; wdsl.contactsReady = false;
+  if (staff) wdsl.stopContacts = wdslDb('wdsl_contacts').onSnapshot(function(snapshot) {
     wdsl.contacts = {}; snapshot.docs.forEach(function(doc) { wdsl.contacts[doc.id] = doc.data(); });
-    wdsl.contactsReady = true; wdslLinkContacts(); wdslSyncBook();
+    wdsl.contactsReady = true; wdslLinkContacts();
+    wdslShow();
+  }, function() {});
+  else if (me) wdsl.stopContacts = wdslDb('wdsl_contacts').doc(reader).onSnapshot(function(doc) {
+    wdsl.contacts = {}; if (doc.exists) wdsl.contacts[doc.id] = doc.data();
     wdslShow();
   }, function() {});
 }
@@ -772,11 +742,12 @@ function wdslWaitingText(count) { return count === 1 ? '1 registration is waitin
 function wdslAdminListeners() {
   var staff = wdslStaff();
   if (staff === Boolean(wdsl.stop)) return;
-  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; wdsl.books = []; wdslWaitingMarks(); return; }
-  wdsl.stop = ['signups', 'reports', 'books'].map(function(name) {
+  if (!staff) { wdsl.stop.forEach(function(stop) { stop(); }); wdsl.stop = null; wdsl.signups = []; wdsl.reports = []; wdslWaitingMarks(); return; }
+  // The players link of December 2026 is gone. Its lists of names are deleted.
+  wdslDb('wdsl_books').get().then(function(found) { found.docs.forEach(function(doc) { wdslDb('wdsl_books').doc(doc.id).delete(); }); }).catch(function() {});
+  wdsl.stop = ['signups', 'reports'].map(function(name) {
     return wdslDb('wdsl_' + name).onSnapshot(function(snapshot) {
       wdsl[name] = snapshot.docs.map(function(doc) { return Object.assign({}, doc.data(), { id: doc.id }); });
-      if (name === 'books') wdslSyncBook();
       wdslShow(); wdslWaitingMarks();
     }, function() {});
   });
@@ -786,7 +757,6 @@ function wdslAdminListeners() {
   wdslDb('wdsl_seasons').onSnapshot(function(snapshot) {
     wdsl.seasons = snapshot.docs.map(function(doc) { var data = doc.data(); return Object.assign({}, data, { id: doc.id, players: data.players || [], rounds: data.rounds || [] }); }).sort(function(a, b) { return b.number - a.number; });
     wdsl.ready = true; wdsl.failed = false;
-    wdslSyncBook();
     wdslShow(); renderClanCalendar(); renderOverviewPointsRanking(); refreshOpenDossierStats();
   }, function() { wdsl.failed = true; wdslShow(); });
   wdslDb('wdsl_dates').onSnapshot(function(snapshot) {
