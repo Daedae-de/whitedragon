@@ -255,7 +255,7 @@ function wdslRules(part) {
     wdslRuleCard('gold', 'until', 'Deadline', 'The admins set the last day of the registration, the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.'),
     wdslRuleCard('win', 'map', 'Maps', 'Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.'),
     wdslRuleCard('violet', 'race', 'Your race', 'You play the whole season with the race of your registration.'),
-    wdslRuleCard('win', 'replay', 'Score and replays', 'One of you enters the score and adds the replay of every game. The other one confirms it on this website, then it counts. If you do not agree, a league admin decides.'),
+    wdslRuleCard('win', 'replay', 'Score and replays', 'One of you enters the score and adds the replay of every game. It counts at once. The league admins check the scores. Is one wrong? Write to a league admin.'),
     wdslRuleCard('loss', 'move', 'Late or not there', 'After 15 minutes your opponent wins. You lose 1 point for each qualifying game, or 3 points in the knockout rounds.'),
     wdslRuleCard('blue', 'plug', 'Connection lost', 'In the first 2 minutes you start the game again. After that, the player who disconnected loses.'),
     wdslRuleCard('gold', 'cup', 'Same points', 'More wins are ahead, then the better game score, then the stronger opponents.'),
@@ -521,7 +521,7 @@ function wdslSentReport(key, save) {
 }
 function wdslGameRow(season, roundIndex, matchIndex, own) {
   var match = season.rounds[roundIndex].matches[matchIndex], a = wdslPlayer(season, match.a), b = wdslPlayer(season, match.b), staff = wdslStaff(), current = roundIndex === season.rounds.length - 1;
-  var active = current && (staff || !match.w && wdslMine(season, match) && (own || !wdslMustAnswer(season, roundIndex, matchIndex))), cell = wdNode('li'), row = wdNode('div', 'game-row'), enter = function() { wdslScoreDialog(season, roundIndex, matchIndex, !staff); }, score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
+  var active = current && (staff || !match.w && wdslMine(season, match)), cell = wdNode('li'), row = wdNode('div', 'game-row'), enter = function() { wdslScoreDialog(season, roundIndex, matchIndex, !staff); }, score = match.w ? match.noShow ? 'w/o' : match.sa + ' – ' + match.sb : 'vs';
   [[a, 'a'], [b, 'b']].forEach(function(entry) {
     var side = wdNode('span', 'game-side' + (match.w ? match.w === entry[0].id ? ' is-winner' : ' is-out' : ''));
     var who = wdslWho(entry[0], function() { wdslPlayerWindow(season, entry[0].id); }), points = match.w && wdslMatchPoints(season, roundIndex, matchIndex, entry[0].id);
@@ -532,10 +532,9 @@ function wdslGameRow(season, roundIndex, matchIndex, own) {
       else row.appendChild(wdNode('b', 'game-score', score));
     }
   });
-  var result = wdslResultFor(season, roundIndex, matchIndex);
-  if (own && active && !match.w && (staff || !wdslMustAnswer(season, roundIndex, matchIndex))) {
-    var sent = !staff && (result ? result.status === 'open' : wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex)));
-    row.classList.add('has-action'); row.appendChild(wdslButton(sent ? 'Report sent' : staff ? 'Enter score' : 'Report score', 'game-action game-enter' + (sent ? ' is-sent' : ''), enter));
+  if (own && active && !match.w) {
+    var sent = !staff && wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex));
+    row.classList.add('has-action'); row.appendChild(wdslButton(sent ? 'Report sent' : 'Enter score', 'game-action game-enter' + (sent ? ' is-sent' : ''), enter));
   }
   cell.appendChild(row);
   // The day the two players agreed on. (The Firestore rules allow match numbers up to 99.)
@@ -549,8 +548,6 @@ function wdslGameRow(season, roundIndex, matchIndex, own) {
     if (may) line.appendChild(wdslButton(plan ? 'Change day' : 'Enter match day', 'ov-link', function() { wdslDayDialog(season, match, key); }));
     cell.appendChild(line);
   }
-  var answer = (own || staff) && current && !match.w && wdslAnswerLine(season, roundIndex, matchIndex);
-  if (answer) cell.appendChild(answer);
   if (staff && current) wdslReportLines(season, roundIndex, matchIndex).forEach(function(line) { cell.appendChild(line); });
   return cell;
 }

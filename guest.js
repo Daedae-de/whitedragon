@@ -1,6 +1,6 @@
-// Guest login for players without an account, and scores that the opponent confirms.
+// Guest login for players without an account, and scores that the players enter themselves.
 // Firestore: wdsl_guests/{code} (who a code belongs to), wdsl_sessions/{uid} (a browser
-// that entered a code) and wdsl_results/{match} (public, the state of a sent score).
+// that entered a code) and wdsl_results/{match} (public, scores until an admin opens the page).
 
 // ---- Guest codes ----
 // No signs that look alike: 0 O 1 I L.
@@ -89,7 +89,7 @@ function wdslCodesDialog(season) {
     item.appendChild(text);
     function show(code) {
       var copy = wdslButton('Copy message', 'league-button', function() {
-        var message = 'Hi ' + player.name + '! You are confirmed for WDSL season ' + season.number + '.\nYour guest code: ' + wdslShowCode(code) + '\nOpen https://whitedragonclan.com/#wdsl, click "Guest login" and enter the code. Then you enter your match days and scores yourself and confirm the scores of your opponents.\nPlease keep the code private.';
+        var message = 'Hi ' + player.name + '! You are confirmed for WDSL season ' + season.number + '.\nYour guest code: ' + wdslShowCode(code) + '\nOpen https://whitedragonclan.com/#wdsl, click "Guest login" and enter the code. Then you enter your match days and scores yourself.\nPlease keep the code private.';
         var done = function() { copy.textContent = 'Copied'; setTimeout(function() { copy.textContent = 'Copy message'; }, 2000); };
         navigator.clipboard.writeText(message).then(done, function() { window.prompt('Copy message', message); });
       });
@@ -108,13 +108,9 @@ function wdslCodesDialog(season) {
   made.dialog.showModal();
 }
 
-// ---- Scores: one player sends, the other confirms ----
+// ---- Scores: one of the two players enters it, and it counts ----
 function wdslPlace(key) { var part = key.split('-'); return { season: part[0], round: Number(part[1]), match: Number(part[2]) }; }
-function wdslResultFor(season, roundIndex, matchIndex) {
-  var key = wdslMatchKey(season, roundIndex, matchIndex), entry = (wdsl.results || {})[key];
-  return entry && !season.rounds[roundIndex].matches[matchIndex].w ? entry : null;
-}
-// Confirmed scores count at once for everybody. The browser of the next admin writes them into the season.
+// A score counts at once for everybody. The browser of the next admin writes them into the season.
 function wdslMerge(list) {
   return list.map(function(season) {
     var keys = Object.keys(wdsl.results || {}).filter(function(key) {
@@ -142,36 +138,12 @@ function wdslSendResult(season, roundIndex, matchIndex, score, replays) {
   var report = pen.db.collection('wdsl_reports').doc(), batch = pen.db.batch();
   var data = { season: season.id, match: key, a: score[0], b: score[1], replays: replays, by: me.name.slice(0, 80), player: me.id, uid: pen.uid, createdAt: time };
   batch.set(report, data);
-  batch.set(pen.db.collection('wdsl_results').doc(key), { season: season.id, a: score[0], b: score[1], by: me.id, status: 'open', replays: replays.length, report: report.id, uid: pen.uid, updatedAt: time });
+  batch.set(pen.db.collection('wdsl_results').doc(key), { season: season.id, a: score[0], b: score[1], by: me.id, status: 'ok', replays: replays.length, report: report.id, uid: pen.uid, updatedAt: time });
   return batch.commit().then(function() { return true; }, function(error) {
-    if (pen.guest || error.code !== 'permission-denied') throw error;
+    if (error.code !== 'permission-denied') throw error;
+    if (pen.guest) throw new Error('This match already has a score or is not open any more. Please reload the page.');
     return pen.db.collection('wdsl_reports').add(data).then(function() { return false; });
   });
-}
-function wdslAnswer(season, key, status) {
-  return wdslPen(season).db.collection('wdsl_results').doc(key).update({ status: status, checkedAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function() { alert(status === 'ok' ? 'Score confirmed.' : 'Your opponent sees that the score is not correct.'); }, wdslError);
-}
-// The line below an own match: waiting, confirm, or not correct.
-function wdslAnswerLine(season, roundIndex, matchIndex) {
-  var entry = wdslResultFor(season, roundIndex, matchIndex), me = wdslMe(season), staff = wdslStaff(), match = season.rounds[roundIndex].matches[matchIndex];
-  if (!entry || staff && entry.status !== 'no' || !staff && !wdslMine(season, match)) return null;
-  var line = wdNode('div', 'answer-line'), mine = me && entry.by === me.id, text = wdNode('span');
-  line.appendChild(text);
-  if (staff) { text.textContent = 'The players do not agree about this score.'; return line; }
-  if (entry.status === 'no') { text.textContent = mine ? 'Your opponent says that this score is not correct. Send the right score or ask a league admin.' : 'You said that this score is not correct. Send the right score or ask a league admin.'; return line; }
-  if (entry.status !== 'open') return null;
-  if (mine) { text.textContent = 'Score sent. Your opponent has to confirm it.'; return line; }
-  var a = wdslPlayer(season, match.a), b = wdslPlayer(season, match.b), round = season.rounds[roundIndex], buttons = wdNode('span', 'answer-buttons'), key = wdslMatchKey(season, roundIndex, matchIndex);
-  text.append(wdNode('span', '', 'Your opponent reports:'), ' ', wdNode('b', '', round.league ? (entry.a > entry.b ? a : b).name + ' won' : entry.a + ' – ' + entry.b));
-  var answer = function(status) { return function() { buttons.querySelectorAll('button').forEach(function(node) { node.disabled = true; }); wdslAnswer(season, key, status); }; };
-  buttons.append(wdslButton('Confirm', 'winter-primary', answer('ok')), wdslButton('Not correct', 'league-button', answer('no')));
-  line.appendChild(buttons); line.classList.add('is-question');
-  return line;
-}
-// The score of the opponent waits for an answer: no second report.
-function wdslMustAnswer(season, roundIndex, matchIndex) {
-  var entry = wdslResultFor(season, roundIndex, matchIndex), me = wdslMe(season);
-  return Boolean(entry && me && entry.status === 'open' && entry.by !== me.id);
 }
 function wdslDropResults(season, roundIndex) {
   Object.keys(wdsl.results || {}).forEach(function(key) { var place = wdslPlace(key); if (place.season === season.id && place.round === roundIndex) wdslDropReports(key); });
@@ -205,7 +177,7 @@ async function wdslSettle() {
       await wdslDb('wdsl_seasons').doc(target.id).set(wdslRoundsChange(rounds), { merge: true });
       mineNow.forEach(function(item) { wdslDropReports(item.key); });
     }
-  } catch (error) { console.warn('Confirmed scores could not be saved yet:', error); }
+  } catch (error) { console.warn('Entered scores could not be saved yet:', error); }
   wdsl.settling = false;
 }
 function wdslResultsListener() {

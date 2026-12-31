@@ -231,10 +231,8 @@ function wdslMatchCard(season, roundIndex, matchIndex) {
     wdslReportLines(season, roundIndex, matchIndex).forEach(function(row) { actions.appendChild(row); });
     actions.appendChild(wdslButton(match.w ? 'Change score' : 'Enter score', match.w ? 'league-button' : 'winter-primary', function() { wdslScoreDialog(season, roundIndex, matchIndex, false); }));
   } else if (current && !match.w && wdslMine(season, match)) {
-    if (!wdslMustAnswer(season, roundIndex, matchIndex)) actions.appendChild(wdslButton('Report score', 'league-button', function() { wdslScoreDialog(season, roundIndex, matchIndex, true); }));
+    actions.appendChild(wdslButton('Enter score', 'league-button', function() { wdslScoreDialog(season, roundIndex, matchIndex, true); }));
   }
-  var answer = current && !match.w && wdslAnswerLine(season, roundIndex, matchIndex);
-  if (answer) actions.prepend(answer);
   if (match.replays) actions.appendChild(wdslButton(match.replays === 1 ? '1 replay' : match.replays + ' replays', 'league-button', function() { openMatchReplays({ id: key, title: a.name + ' vs ' + b.name, week: 'WDSL season ' + season.number }); }));
   if (actions.childNodes.length) card.appendChild(actions);
   return card;
@@ -371,7 +369,7 @@ function wdslScoreDialog(season, roundIndex, matchIndex, report) {
   for (var lost = 0; lost < wins; lost++) options.push([wins, lost]);
   for (lost = wins - 1; lost >= 0; lost--) options.push([lost, wins]);
   dialog.className = 'wd-notice'; dialog.setAttribute('aria-labelledby', 'score-title');
-  var title = wdNode('h3', '', report ? 'Report score' : 'Enter score'), names = wdNode('p', 'score-names'), save = wdslButton(report ? 'Send report' : 'Save score', 'winter-primary', function() {
+  var title = wdNode('h3', '', 'Enter score'), names = wdNode('p', 'score-names'), save = wdslButton('Save score', 'winter-primary', function() {
     if (!chosen) return;
     var files = picker.files();
     if (report && !files.length) { alert(wins === 1 ? 'Please add the replay of this game.' : 'Please add the replays of this match.'); return; }
@@ -379,7 +377,7 @@ function wdslScoreDialog(season, roundIndex, matchIndex, report) {
     if (!report) { wdslFinish(season, roundIndex, matchIndex, chosen, files).then(function() { dialog.close(); }); return; }
     wdslPackReplays(files).then(function(replays) {
       return wdslSendResult(season, roundIndex, matchIndex, chosen, replays);
-    }).then(function(direct) { if (!direct) wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex), true); dialog.close(); wdslShow(); alert(direct ? 'Score sent. Your opponent confirms it.' : 'Score sent. An admin confirms it.'); }, function(error) { save.disabled = false; wdslError(error); });
+    }).then(function(direct) { if (!direct) wdslSentReport(wdslMatchKey(season, roundIndex, matchIndex), true); dialog.close(); wdslShow(); alert(direct ? 'Score saved. It counts now.' : 'Score sent. An admin confirms it.'); }, function(error) { save.disabled = false; wdslError(error); });
   });
   title.id = 'score-title';
   names.append(wdNode('strong', 'live-name', a.name), ' ', wdNode('span', '', 'vs'), ' ', wdNode('strong', 'live-name', b.name));
@@ -628,7 +626,7 @@ function wdslShow() {
     else {
       if (season.rounds[view].league) nodes.push(wdslWeekPills(season, view));
       if (season.status === 'finished' && view === newestRound) nodes.push(wdslPodium(season));
-      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', wdslMe(season) ? 'Enter your match days and scores yourself. Your opponent confirms the score. You find your opponents on our Discord.' : 'Players: log in to enter your match days and scores. Guests use the guest login with their code. You find your opponents on our Discord.'));
+      if (season.status === 'running' && !staff && view === newestRound) nodes.push(wdNode('p', 'wdsl-tip', wdslMe(season) ? 'Enter your match days and scores yourself. You find your opponents on our Discord.' : 'Players: log in to enter your match days and scores. Guests use the guest login with their code. You find your opponents on our Discord.'));
       nodes.push(wdslRoundView(season, view));
     }
     root.replaceChildren.apply(root, nodes); return;
