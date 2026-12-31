@@ -420,7 +420,7 @@ function wdslRoundDialog(season, index) {
   var before = index && season.rounds[index - 1].until;
   if (round.league) {
     // A week by default. The next week starts the day after the last one.
-    from = field('wdsl-from', 'First day', 'date', round.from || (before ? wdslAddDays(before, 1) : ''));
+    from = field('wdsl-from', 'First day', 'date', round.from || (before ? wdslAddDays(before, 1) : wdslFirstDay(season)));
     from.required = true;
     from.onchange = function() { if (from.value) until.value = wdslAddDays(from.value, 6); };
   }
@@ -446,11 +446,14 @@ function wdslRoundDialog(season, index) {
 // closes is the day, closesAt the exact end of that day in Germany (0 = no deadline).
 function wdslOpen(season) { return season.status === 'signup' && !(season.closesAt && Date.now() >= season.closesAt); }
 function wdslClosing(day) { return { closes: day, closesAt: day ? wdResolveMatchTime(day, '23:59', 'CET').instant + 60000 : 0 }; }
+// The league starts on the day after the registration.
+function wdslFirstDay(season) { return season.closes ? wdslAddDays(season.closes, 1) : ''; }
 function wdslClosingText(season) {
-  if (!season || !season.closesAt || !wdslOpen(season)) return null;
-  var line = wdNode('p', 'quali-day'), text = wdNode('span');
-  text.append(wdNode('span', '', 'Register until'), ' ', wdNode('strong', '', wdslDayText(season.closes)), ', 23:59 CET');
-  line.appendChild(text); return line;
+  if (!season || !season.closesAt || season.status !== 'signup') return null;
+  var line = wdNode('p', 'quali-day'), text = wdNode('span'), start = wdNode('span');
+  if (wdslOpen(season)) { text.append(wdNode('span', '', 'Register until'), ' ', wdNode('strong', '', wdslDayText(season.closes)), ', 23:59 CET'); line.appendChild(text); }
+  start.append(wdNode('span', '', 'League starts on'), ' ', wdNode('strong', '', wdslDayText(wdslFirstDay(season)))); line.appendChild(start);
+  return line;
 }
 function wdslClosingLine(season) {
   var old = document.getElementById('wdsl-closing'), line = wdslClosingText(season) || wdNode('p');
@@ -495,7 +498,7 @@ function wdslCalendarItems() {
     if (date) items.push({ key: calendarDateKey(date), time: date.getTime(), kind: 'event', wdsl: plan, wdslKey: key, title: 'WDSL ' + title });
   }
   wdsl.seasons.forEach(function(season) {
-    if (season.status === 'signup' && season.closes) add(season.id + '-closes', { date: season.closes }, 'registration ends');
+    if (season.status === 'signup' && season.closes) { add(season.id + '-closes', { date: season.closes }, 'registration ends'); add(season.id + '-start', { date: wdslFirstDay(season) }, 'league starts'); }
     season.rounds.forEach(function(round, index) {
       if (round.league) {
         if (round.from) add(season.id + '-' + index + '-from', { date: round.from }, wdslRoundName(round) + ' starts');

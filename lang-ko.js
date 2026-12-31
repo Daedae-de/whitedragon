@@ -949,5 +949,7 @@ window.WD_KO = {
  "One of you enters the score and adds the replay of every game. It counts at once. The league admins check the scores. Is one wrong? Write to a league admin.": "한 선수가 결과를 입력하고 모든 경기의 리플레이를 추가합니다. 결과는 바로 반영됩니다. 리그 관리자가 결과를 확인합니다. 틀린 결과가 있으면 리그 관리자에게 알려 주세요.",
  "Guests do not need an account on this website, they get a guest code. An admin checks your Discord name and your rating before you can play.": "게스트는 이 웹사이트에 가입할 필요 없이 게스트 코드를 받습니다. 관리자가 디스코드 이름과 레이팅을 확인한 후 참가할 수 있습니다.",
  "Your guest code:": "게스트 코드:",
- "Write it down and keep it private. It works as soon as an admin has confirmed you. With the guest login you enter your match days and scores.": "코드를 적어 두고 다른 사람에게 알려 주지 마세요. 관리자가 확인하면 바로 사용할 수 있습니다. 게스트 로그인으로 경기 날짜와 결과를 입력합니다."
+ "Write it down and keep it private. It works as soon as an admin has confirmed you. With the guest login you enter your match days and scores.": "코드를 적어 두고 다른 사람에게 알려 주지 마세요. 관리자가 확인하면 바로 사용할 수 있습니다. 게스트 로그인으로 경기 날짜와 결과를 입력합니다.",
+ "League starts on": "리그 시작:",
+ "WDSL league starts": "WDSL 리그 시작"
 };
