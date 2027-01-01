@@ -436,7 +436,7 @@ function wdslRoundDialog(season, index) {
     var list = document.createElement('datalist'), help = wdNode('p', 'wd-form-hint'); list.id = 'wdsl-maps';
     WDSL_MAPS.forEach(function(name) { list.append(new Option(name, name)); });
     maps.forEach(function(input) { input.setAttribute('list', 'wdsl-maps'); input.autocomplete = 'off'; });
-    var look = wdslOutLink('Pictures of all maps', 'https://shieldbattery.net/maps/', 'live-link'); look.style.color = 'var(--blue)';
+    var look = wdslOutLink('Pictures of all maps', 'https://shieldbattery.net/maps/', 'plain-link'); look.style.color = 'var(--blue)';
     help.append(wdNode('span', '', 'Type a few letters and choose a map.'), ' ', look);
     form.append(list, fields, help, hint, actions);
   } else form.append(fields, hint, actions);

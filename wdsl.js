@@ -366,7 +366,7 @@ function wdslEditDialog(season, player) {
   if (staff) {
     var state = wdNode('p', 'wd-form-hint profile-state');
     if (known) {
-      var look = wdslOutLink('Open Discord profile', 'https://discord.com/users/' + known, 'live-link'); look.style.color = 'var(--blue)';
+      var look = wdslOutLink('Open Discord profile', 'https://discord.com/users/' + known, 'plain-link'); look.style.color = 'var(--blue)';
       state.append(wdNode('span', '', 'Profile found.'), ' ', look, ' ', wdslButton('Remove link', 'ov-link', function() { unlink = true; state.replaceChildren(wdNode('span', '', 'Save to remove the link.')); }));
     } else state.appendChild(wdNode('span', '', known === '' ? 'The link was removed. Change the Discord name to search again.' : 'No profile yet. The search runs about every 15 minutes.'));
     inputs.discord.parentNode.append(state, wdNode('p', 'wd-form-hint', 'Best is the username from the Discord profile. If you correct the name, the search starts again by itself.'));
