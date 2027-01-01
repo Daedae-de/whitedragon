@@ -704,7 +704,7 @@ window.WD_KO = {
  "Send report": "보고 보내기",
  "Clear score": "스코어 삭제",
  "Score sent. An admin confirms it.": "스코어를 보냈습니다. 관리자가 승인합니다.",
- "When you register, this website shows your name, race, tier, country and your results. Your rating decides your tier. Only admins can read the number. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete the names and the rating when we decline your registration, when you leave the season, or when the next season starts. Admins can save your Discord user ID, so that your name in the Discord roster is a link to your profile. We keep this ID for the next seasons, until you ask us to delete it. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅으로 티어가 정해집니다. 숫자는 관리자만 볼 수 있습니다. 관리자는 신청 확인을 위해 디스코드 이름과 배틀태그 또는 ShieldBattery 이름도 볼 수 있습니다. 대진 추첨 후 상대 선수가 경기 날짜를 정할 수 있도록 디스코드 이름이 포함된 선수 명단을 WDSL 디스코드에 게시합니다. 신청이 거절되거나, 시즌에서 빠지거나, 다음 시즌이 시작되면 이름과 레이팅을 삭제합니다. 관리자는 디스코드 명단의 이름을 프로필로 연결하기 위해 디스코드 사용자 ID를 저장할 수 있습니다. 이 ID는 삭제를 요청할 때까지 다음 시즌에도 보관합니다. 게스트는 게스트 로그인용 코드를 받습니다. 코드와 Firebase의 임의 ID는 로그아웃할 때까지 브라우저에 저장됩니다. 이름, 종족, 국가, 경기 날짜와 경기 결과는 WDSL 디스코드 채널에도 게시됩니다. 언제든지 삭제를 요청할 수 있습니다.",
+ "When you register, this website shows your name, race, tier, country and your results. Your rating decides your tier. Only admins can read the number. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete the names and the rating when we decline your registration, when you leave the season, or when the next season starts. A program searches your Discord name on the WDSL Discord server and saves your Discord user ID, so that your name in the Discord roster is a link to your profile. Only admins can read the ID. We keep it for the next seasons, until you ask us to delete it. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅으로 티어가 정해집니다. 숫자는 관리자만 볼 수 있습니다. 관리자는 신청 확인을 위해 디스코드 이름과 배틀태그 또는 ShieldBattery 이름도 볼 수 있습니다. 대진 추첨 후 상대 선수가 경기 날짜를 정할 수 있도록 디스코드 이름이 포함된 선수 명단을 WDSL 디스코드에 게시합니다. 신청이 거절되거나, 시즌에서 빠지거나, 다음 시즌이 시작되면 이름과 레이팅을 삭제합니다. 디스코드 명단의 이름을 프로필로 연결하기 위해 프로그램이 WDSL 디스코드 서버에서 디스코드 이름을 검색하고 사용자 ID를 저장합니다. 이 ID는 관리자만 볼 수 있으며, 삭제를 요청할 때까지 다음 시즌에도 보관합니다. 게스트는 게스트 로그인용 코드를 받습니다. 코드와 Firebase의 임의 ID는 로그아웃할 때까지 브라우저에 저장됩니다. 이름, 종족, 국가, 경기 날짜와 경기 결과는 WDSL 디스코드 채널에도 게시됩니다. 언제든지 삭제를 요청할 수 있습니다.",
  "Match for third place": "3위 결정전",
  "finished": "종료",
  "League rules": "리그 규칙",
@@ -955,13 +955,14 @@ window.WD_KO = {
  "The page shows your tier. Only admins see your MMR and your BattleTag or ShieldBattery name.": "페이지에는 티어만 표시됩니다. MMR과 배틀태그 또는 ShieldBattery 이름은 관리자만 볼 수 있습니다.",
  "Type a few letters and choose a map.": "몇 글자를 입력하고 맵을 선택하세요.",
  "Pictures of all maps": "모든 맵 이미지",
- "Discord user ID": "디스코드 사용자 ID",
- "Then the name in the Discord roster opens this profile. On Discord: turn on developer mode, right-click the player, Copy User ID.": "디스코드 명단에서 이름을 누르면 이 프로필이 열립니다. 디스코드에서 개발자 모드를 켜고 선수를 오른쪽 클릭한 다음 사용자 ID 복사를 선택하세요.",
- "The Discord user ID is a number with 17 to 20 digits.": "디스코드 사용자 ID는 17~20자리 숫자입니다.",
- "Names with a link": "이름에 링크 넣기",
- "Copy this line into the Google project, before the draw. Then the names in the Discord roster are links.": "추첨 전에 이 줄을 구글 프로젝트에 복사하세요. 그러면 디스코드 명단의 이름이 링크가 됩니다.",
- "Copy line": "줄 복사",
- "Players without a user ID:": "사용자 ID가 없는 선수:"
+ "Profile found.": "프로필을 찾았습니다.",
+ "Open Discord profile": "디스코드 프로필 열기",
+ "Remove link": "링크 삭제",
+ "Save to remove the link.": "저장하면 링크가 삭제됩니다.",
+ "The link was removed. Change the Discord name to search again.": "링크가 삭제되었습니다. 다시 검색하려면 디스코드 이름을 변경하세요.",
+ "No profile yet. The search runs about every 15 minutes.": "아직 프로필을 찾지 못했습니다. 약 15분마다 검색합니다.",
+ "Best is the username from the Discord profile. If you correct the name, the search starts again by itself.": "디스코드 프로필의 사용자명을 입력하는 것이 가장 좋습니다. 이름을 수정하면 자동으로 다시 검색합니다.",
+ "No Discord profile found yet:": "아직 디스코드 프로필을 찾지 못한 선수:"
 };
 // The year in the footer follows the calendar.
 (function (ko) {
