@@ -1,0 +1,22 @@
+# Finds the Discord profiles of the WDSL players, so that their names in the Discord roster are links.
+# Needs two repository secrets: DISCORD_BOT_TOKEN and FIREBASE_KEY. The log is public: it only shows numbers, never names.
+name: Discord profiles
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: discord-profiles
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node .github/scripts/discord-profiles.mjs
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
