@@ -3,7 +3,7 @@
 name: Discord profiles
 on:
   schedule:
-    - cron: '8,23,38,53 * * * *'
+        - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
