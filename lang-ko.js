@@ -330,7 +330,7 @@ window.WD_KO = {
  "Save": "저장",
  "Not linked": "연결 안 됨",
  "Remove": "제거",
- "What this website stores about you, who can see it and what you can ask for. Last updated: 1 January 2027.": "이 사이트가 어떤 정보를 저장하고, 누가 볼 수 있으며, 무엇을 요청할 수 있는지 안내합니다. 최종 수정: 2027년 1월 1일.",
+ "What this website stores about you, who can see it and what you can ask for. Last updated: 2 January 2027.": "이 사이트가 어떤 정보를 저장하고, 누가 볼 수 있으며, 무엇을 요청할 수 있는지 안내합니다. 최종 수정: 2027년 1월 2일.",
  "Who is responsible": "운영 책임자",
  "The White Dragon clan runs this website as a hobby. We show no ads and sell nothing. For all privacy questions write to Death~Orb or RobFATKraft on Discord.": "이 사이트는 화이트 드래곤 클랜이 취미로 운영합니다. 광고를 보여 주지 않고 아무것도 판매하지 않습니다. 개인정보 관련 문의는 디스코드에서 Death~Orb 또는 RobFATKraft에게 보내 주세요.",
  "When you open the website": "사이트를 열 때",
@@ -704,7 +704,7 @@ window.WD_KO = {
  "Send report": "보고 보내기",
  "Clear score": "스코어 삭제",
  "Score sent. An admin confirms it.": "스코어를 보냈습니다. 관리자가 승인합니다.",
- "When you register, this website shows your name, race, tier, country and your results. Your rating decides your tier. Only admins can read the number. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete the names and the rating when we decline your registration, when you leave the season, or when the next season starts. A program searches your Discord name on the WDSL Discord server and saves your Discord user ID, so that your name in the Discord roster is a link to your profile. Only admins can read the ID. We keep it for the next seasons, until you ask us to delete it. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅으로 티어가 정해집니다. 숫자는 관리자만 볼 수 있습니다. 관리자는 신청 확인을 위해 디스코드 이름과 배틀태그 또는 ShieldBattery 이름도 볼 수 있습니다. 대진 추첨 후 상대 선수가 경기 날짜를 정할 수 있도록 디스코드 이름이 포함된 선수 명단을 WDSL 디스코드에 게시합니다. 신청이 거절되거나, 시즌에서 빠지거나, 다음 시즌이 시작되면 이름과 레이팅을 삭제합니다. 디스코드 명단의 이름을 프로필로 연결하기 위해 프로그램이 WDSL 디스코드 서버에서 디스코드 이름을 검색하고 사용자 ID를 저장합니다. 이 ID는 관리자만 볼 수 있으며, 삭제를 요청할 때까지 다음 시즌에도 보관합니다. 게스트는 게스트 로그인용 코드를 받습니다. 코드와 Firebase의 임의 ID는 로그아웃할 때까지 브라우저에 저장됩니다. 이름, 종족, 국가, 경기 날짜와 경기 결과는 WDSL 디스코드 채널에도 게시됩니다. 언제든지 삭제를 요청할 수 있습니다.",
+ "When you register, this website shows your name, race, tier, country and your results. Your rating decides your tier. Only admins can read the number. Admins can also read your Discord name and your BattleTag or ShieldBattery name to check your registration. After the draw we post the list of players with the Discord names on the WDSL Discord, so that your opponents can agree on match days with you. We delete the names and the rating when we decline your registration, when you leave the season, or when the next season starts. A program searches your Discord name on the WDSL Discord server and saves your Discord user ID, so that your name in the Discord roster is a link to your profile. Only admins can read the ID. We keep it for the next seasons, until you ask us to delete it. If it does not find you, the website reminds you after the login to join the server. Guests get a code for the guest login. The code and a random ID from Firebase stay in your browser until you log out. We also post your name, race and country, your match days and your results in the WDSL Discord channels. You can ask us to remove you at any time.": "신청하면 이름, 종족, 티어, 국가와 경기 결과가 이 사이트에 표시됩니다. 레이팅으로 티어가 정해집니다. 숫자는 관리자만 볼 수 있습니다. 관리자는 신청 확인을 위해 디스코드 이름과 배틀태그 또는 ShieldBattery 이름도 볼 수 있습니다. 대진 추첨 후 상대 선수가 경기 날짜를 정할 수 있도록 디스코드 이름이 포함된 선수 명단을 WDSL 디스코드에 게시합니다. 신청이 거절되거나, 시즌에서 빠지거나, 다음 시즌이 시작되면 이름과 레이팅을 삭제합니다. 디스코드 명단의 이름을 프로필로 연결하기 위해 프로그램이 WDSL 디스코드 서버에서 디스코드 이름을 검색하고 사용자 ID를 저장합니다. 이 ID는 관리자만 볼 수 있으며, 삭제를 요청할 때까지 다음 시즌에도 보관합니다. 찾지 못하면 로그인 후 서버 가입을 안내합니다. 게스트는 게스트 로그인용 코드를 받습니다. 코드와 Firebase의 임의 ID는 로그아웃할 때까지 브라우저에 저장됩니다. 이름, 종족, 국가, 경기 날짜와 경기 결과는 WDSL 디스코드 채널에도 게시됩니다. 언제든지 삭제를 요청할 수 있습니다.",
  "Match for third place": "3위 결정전",
  "finished": "종료",
  "League rules": "리그 규칙",
@@ -962,7 +962,17 @@ window.WD_KO = {
  "The link was removed. Change the Discord name to search again.": "링크가 삭제되었습니다. 다시 검색하려면 디스코드 이름을 변경하세요.",
  "No profile yet. The search runs about every 15 minutes.": "아직 프로필을 찾지 못했습니다. 약 15분마다 검색합니다.",
  "Best is the username from the Discord profile. If you correct the name, the search starts again by itself.": "디스코드 프로필의 사용자명을 입력하는 것이 가장 좋습니다. 이름을 수정하면 자동으로 다시 검색합니다.",
- "No Discord profile found yet:": "아직 디스코드 프로필을 찾지 못한 선수:"
+ "No Discord profile found yet:": "아직 디스코드 프로필을 찾지 못한 선수:",
+ "Invite to Discord": "디스코드 초대",
+ "No Discord name": "디스코드 이름 없음",
+ "BattleTag or ShieldBattery name:": "배틀태그 또는 ShieldBattery 이름:",
+ "Copy invitation": "초대 메시지 복사",
+ "We found no Discord profile for these players. Look first if they are already on the server: then correct the Discord name. If not, send them the invitation.": "이 선수들의 디스코드 프로필을 찾지 못했습니다. 먼저 이미 서버에 있는지 확인하고, 있다면 디스코드 이름을 수정하세요. 없다면 초대 메시지를 보내세요.",
+ "We did not find you on the WDSL Discord.": "WDSL 디스코드에서 회원님을 찾지 못했습니다.",
+ "The roster and the results are posted there.": "대진표와 결과가 그곳에 올라옵니다.",
+ "Already there? Then correct your Discord name under your card.": "이미 들어와 있나요? 카드 아래에서 디스코드 이름을 수정하세요.",
+ "Already there? Then send your Discord username to a league admin.": "이미 들어와 있나요? 리그 관리자에게 디스코드 사용자명을 보내 주세요.",
+ "I have joined": "가입했습니다"
 };
 // The year in the footer follows the calendar.
 (function (ko) {

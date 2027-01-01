@@ -81,9 +81,11 @@ console.log('2. Firebase: works.');
 const season = seasons.filter(entry => entry.status !== 'finished').sort((a, b) => b.number - a.number)[0];
 if (!season) { console.log('3. There is no open season.'); process.exit(0); }
 const players = season.players || [], saved = await store('wdsl_contacts/profiles'), { ids = {}, names = {} } = saved ? fields(saved.fields) : {};
-const before = { ...ids }, change = { ids: {}, names: {} };
+const before = { ...ids }, change = { ids: {}, names: {} }, contacts = {};
 for (const player of players) {
-  const person = personKey(player), contact = await store(`wdsl_contacts/${season.id}-${player.id}`), name = String(contact && fields(contact.fields).discord || '').trim();
+  const person = personKey(player), contact = await store(`wdsl_contacts/${season.id}-${player.id}`);
+  contacts[player.id] = contact && fields(contact.fields);
+  const name = String(contact && fields(contact.fields).discord || '').trim();
   // An ID that an admin has removed is saved as an empty text. It stays removed.
   if (ids[person] === '') continue;
   // "names" holds the Discord name of the last search. A corrected name is searched again.
@@ -102,5 +104,19 @@ if (paths.length) {
   const map = list => ({ mapValue: { fields: Object.fromEntries(Object.entries(list).filter(([, value]) => value !== undefined).map(([person, value]) => [person, { stringValue: value }])) } });
   await store('wdsl_contacts/profiles?' + mask, { method: 'PATCH', body: JSON.stringify({ fields: { ids: map(change.ids), names: map(change.names) } }) });
 }
+// "onServer" tells the website who still needs the note "Join the WDSL Discord". A member reads it in the own
+// contact, a guest behind the own guest code. An ID that an admin has removed brings no note.
+const mark = async (path, old, player) => {
+  const found = ids[personKey(player)] !== undefined;
+  if (old.onServer === found) return;
+  await store(path + '?updateMask.fieldPaths=onServer&currentDocument.exists=true', { method: 'PATCH', body: JSON.stringify({ fields: { onServer: { booleanValue: found } } }) });
+};
+try {
+  for (const player of players) if (contacts[player.id]) await mark(`wdsl_contacts/${season.id}-${player.id}`, contacts[player.id], player);
+  for (const doc of (await store('wdsl_guests?pageSize=300'))?.documents || []) {
+    const guest = fields(doc.fields), player = guest.season === season.id && players.find(entry => entry.id === guest.player);
+    if (player) await mark('wdsl_guests/' + doc.name.split('/').pop(), guest, player);
+  }
+} catch (error) { console.log('The notes for the players were not saved. ' + error.message); }
 const fresh = Object.keys(change.ids).filter(person => change.ids[person]).length, gone = Object.keys(change.ids).filter(person => before[person] && !change.ids[person]).length;
 console.log(`3. New profiles: ${fresh}. Removed after a corrected name: ${gone}. Players with a link: ${players.filter(player => ids[personKey(player)]).length} of ${players.length}.`);
