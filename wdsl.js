@@ -116,7 +116,7 @@ function wdslStartSeason(closing) {
   var number = wdsl.seasons.reduce(function(top, season) { return Math.max(top, season.number); }, 0) + 1;
   wdsl.shown = 's' + number;
   // The Discord names of the last season are not needed any more.
-  Object.keys(wdsl.contacts).forEach(wdslDropContact); wdsl.seasons.forEach(function(season) { wdslDropCodes(season); });
+  Object.keys(wdsl.contacts).filter(function(id) { return id !== 'profiles'; }).forEach(wdslDropContact); wdsl.seasons.forEach(function(season) { wdslDropCodes(season); });
   wdslDb('wdsl_seasons').doc('s' + number).set(Object.assign({ number: number, status: 'signup', players: [], rounds: [], createdAt: Date.now() }, closing)).catch(wdslError);
 }
 function wdslAddPlayer(season, data) {
@@ -296,6 +296,8 @@ function wdslOwnPlayer(season) {
   var member = season && currentUser && wdAccountMember(currentUser);
   return member && season.players.find(function(player) { return player.memberId === member.id; }) || null;
 }
+// The Discord user IDs belong to the person, not to one season: wdsl_contacts/profiles, only for admins.
+function wdslUserId(player) { return ((wdsl.contacts.profiles || {}).ids || {})[wdslPersonKey(player)] || ''; }
 function wdslContact(season, player) {
   var entry = wdsl.contacts[season.id + '-' + player.id], line = entry && entry.discord && wdNode('span', 'wdsl-contact');
   if (line) line.append(wdNode('span', '', 'Discord:'), ' ', wdNode('strong', 'live-name', entry.discord));
@@ -329,7 +331,7 @@ function wdslRosterDialog(season) {
   });
   // One line for the Google project: player -> Discord profile.
   var ids = {}, missing = [], extra = wdNode('div', 'roster-text');
-  season.players.forEach(function(player) { var id = (wdsl.contacts[season.id + '-' + player.id] || {}).discordId; if (/^\d{17,20}$/.test(id || '')) ids[player.id] = id; else missing.push(player.name); });
+  season.players.forEach(function(player) { var id = wdslUserId(player); if (/^\d{17,20}$/.test(id)) ids[player.id] = id; else missing.push(player.name); });
   if (Object.keys(ids).length) {
     var line = document.createElement('textarea'), copyLine = wdslButton('Copy line', 'league-button', function() {
       line.focus(); line.select();
@@ -373,7 +375,7 @@ function wdslEditDialog(season, player) {
   field('discord', 'Discord name', box(100), entry.discord || '').required = !staff;
   if (staff) field('gameid', 'BattleTag or ShieldBattery name', box(60), entry.gameId || '');
   if (staff) {
-    field('userid', 'Discord user ID', box(80), entry.discordId || '').inputMode = 'numeric';
+    field('userid', 'Discord user ID', box(80), wdslUserId(player)).inputMode = 'numeric';
     inputs.userid.parentNode.appendChild(wdNode('p', 'wd-form-hint', 'Then the name in the Discord roster opens this profile. On Discord: turn on developer mode, right-click the player, Copy User ID.'));
   }
   if (open) {
@@ -396,7 +398,8 @@ function wdslEditDialog(season, player) {
     save.disabled = true;
     if (staff) {
       var member = wdslMember(player);
-      work = place.set(Object.assign({ season: season.id, player: player.id, discord: discord, gameId: inputs.gameid.value.trim(), discordId: userId, handle: member ? memberHandle(member) : '' }, open ? { mmr: Number(inputs.mmr.value), source: inputs.source.value } : {}), { merge: true });
+      work = place.set(Object.assign({ season: season.id, player: player.id, discord: discord, gameId: inputs.gameid.value.trim(), handle: member ? memberHandle(member) : '' }, open ? { mmr: Number(inputs.mmr.value), source: inputs.source.value } : {}), { merge: true });
+      if (userId !== wdslUserId(player)) { var known = {}; known[wdslPersonKey(player)] = userId; work = work.then(function() { return wdslDb('wdsl_contacts').doc('profiles').set({ ids: known }, { merge: true }); }); }
       var fresh = wdsl.seasons.find(function(item) { return item.id === season.id; }) || season;
       if (open && fresh.status === 'signup') {
         // A tier that an admin chose by hand stays.
