@@ -335,6 +335,52 @@ function wdslRosterDialog(season) {
   made.card.append(wdNode('p', 'wd-form-hint', 'Copy the list and paste it into your WDSL channel on Discord.'), box, extra, actions);
   made.dialog.showModal();
 }
+// ---- Invitations to the WDSL Discord ----
+// Discord does not let a bot write to people who are not on its server, so an admin sends the text.
+function wdslMissing(season) { return season.players.filter(function(player) { return !wdslUserId(player); }); }
+function wdslInviteText(season, player) {
+  var signup = season.status === 'signup', first = signup && wdslDayText(wdslFirstDay(season));
+  return 'Hi ' + player.name + '! You ' + (signup ? 'are registered for' : 'play in') + ' the White Dragon StarCraft League (WDSL), season ' + season.number + '.\n' +
+    'Please join our Discord server' + (first ? ' before the draw on ' + first : '') + ': ' + WDSL_DISCORD + '\n' +
+    'We post the roster, match days and results there, and your opponents can contact you more easily. See you there!';
+}
+function wdslInviteDialog(season) {
+  var made = wdslDialog('Invite to Discord', season, null), list = wdNode('ul', 'code-list'), actions = wdNode('div', 'notice-actions');
+  made.card.querySelector('.score-names').remove();
+  wdslMissing(season).sort(function(a, b) { return a.name.localeCompare(b.name); }).forEach(function(player) {
+    var entry = wdsl.contacts[season.id + '-' + player.id] || {}, item = wdNode('li'), text = wdNode('div');
+    text.style.flexBasis = '100%';
+    function line(label, value) { var row = wdNode('span'); row.append(wdNode('span', '', label), ' ', wdNode('span', 'live-name', value)); text.appendChild(row); }
+    text.append(wdNode('strong', 'live-name', player.name));
+    if (entry.discord) line('Discord:', entry.discord); else text.appendChild(wdNode('span', '', 'No Discord name'));
+    if (entry.gameId) line('BattleTag or ShieldBattery name:', entry.gameId);
+    var copy = wdslButton('Copy invitation', 'league-button', function() {
+      var message = wdslInviteText(season, player), done = function() { copy.textContent = 'Copied'; setTimeout(function() { copy.textContent = 'Copy invitation'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(message).then(done, function() { window.prompt('Copy invitation', message); });
+      else window.prompt('Copy invitation', message);
+    });
+    item.append(text, copy, wdslButton('Edit player', 'league-button', function() { made.dialog.close(); wdslEditDialog(season, player); }));
+    list.appendChild(item);
+  });
+  actions.appendChild(wdslButton('Close', 'league-button', function() { made.dialog.close(); }));
+  made.card.classList.add('is-wide');
+  made.card.append(wdNode('p', 'wd-form-hint', 'We found no Discord profile for these players. Look first if they are already on the server: then correct the Discord name. If not, send them the invitation.'), list, actions);
+  made.dialog.showModal();
+}
+// A player whom the search did not find on the server gets a note. "onServer" is written by the program on GitHub.
+function wdslJoinNote(season) {
+  var place = document.getElementById('wdsl-login'), old = document.getElementById('wdsl-join'), me = season && season.status !== 'finished' && wdslMe(season);
+  if (old) old.remove();
+  if (!place || !me) return;
+  var member = wdslOwnPlayer(season) === me, state = member ? (wdsl.contacts[season.id + '-' + me.id] || {}).onServer : wdsl.guest && wdsl.guest.onServer;
+  if (state !== false || wdslKeep('wdsl_joined') === season.id) return;
+  var box = wdNode('div', 'wdsl-login'), text = wdNode('span', 'login-name');
+  box.id = 'wdsl-join';
+  text.append(wdNode('strong', '', 'We did not find you on the WDSL Discord.'), ' ', wdNode('span', '', 'The roster and the results are posted there.'), ' ',
+    wdNode('span', '', member ? 'Already there? Then correct your Discord name under your card.' : 'Already there? Then send your Discord username to a league admin.'));
+  box.append(text, wdslOutLink('Join the WDSL Discord', WDSL_DISCORD, 'winter-primary'), wdslButton('I have joined', 'league-button', function() { wdslKeep('wdsl_joined', season.id); wdslShow(); }));
+  place.after(box);
+}
 // "handle" says which member a contact belongs to: the owner of the linked account may correct the
 // Discord name. Contacts from before get it as soon as an admin opens the page.
 var wdslLinked = {};
@@ -629,7 +675,7 @@ function wdslPodium(season) {
 function wdslShow() {
   var root = document.getElementById('wdsl-root'), form = document.getElementById('wdsl-signup');
   if (!root) return;
-  wdslAdminListeners(); wdslContactListener(); wdslOverview(); wdslGuestLine(wdsl.seasons[0]);
+  wdslAdminListeners(); wdslContactListener(); wdslOverview(); wdslGuestLine(wdsl.seasons[0]); wdslJoinNote(wdsl.seasons[0]);
   var staff = wdslStaff(), season = wdsl.seasons.find(function(entry) { return entry.id === wdsl.shown; }) || wdsl.seasons[0], newest = season === wdsl.seasons[0], nodes = [];
   document.getElementById('wdsl-lead').textContent = !season ? 'Our own 1v1 tournament. Guests are welcome.' : wdslOpen(season) ? 'Registration is open. Members and guests can play.' : season.status === 'signup' ? 'Registration is closed. The draw follows soon.' : season.status === 'running' ? 'The tournament is running.' : 'Final results';
   document.getElementById('wdsl-title').textContent = season ? 'White Dragon StarCraft League season ' + season.number : 'White Dragon StarCraft League';
@@ -670,6 +716,10 @@ function wdslShow() {
   }
   if (staff && newest && season.status === 'running') admin.appendChild(wdslButton('Players for Discord', 'league-button', function() { wdslRosterDialog(season); }));
   if (staff && newest && season.status !== 'finished' && count) admin.appendChild(wdslButton('Guest codes', 'league-button', function() { wdslCodesDialog(season); }));
+  if (staff && newest && season.status !== 'finished' && wdsl.contactsReady && wdslMissing(season).length) {
+    var invite = wdslButton('', 'league-button', function() { wdslInviteDialog(season); });
+    invite.append(wdNode('span', '', 'Invite to Discord'), ' (' + wdslMissing(season).length + ')'); admin.appendChild(invite);
+  }
   if (admin.childNodes.length) nodes.push(admin);
   if (season.status !== 'signup') {
     var view = wdslView(season), newestRound = season.rounds.length - 1;

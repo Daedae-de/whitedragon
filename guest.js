@@ -39,7 +39,7 @@ async function wdslGuestEnter(code) {
   if (!found.exists) return false;
   var data = found.data(), app = wdslGuestApp(), login = await app.auth().signInAnonymously(), uid = login.user.uid;
   await app.firestore().collection('wdsl_sessions').doc(uid).set({ code: code, season: data.season, player: data.player, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-  wdsl.guest = { code: code, season: data.season, player: data.player, uid: uid };
+  wdsl.guest = { code: code, season: data.season, player: data.player, uid: uid, onServer: data.onServer };
   wdslKeep('wdsl_guest', { code: code }); wdslShow();
   return true;
 }
