@@ -329,20 +329,8 @@ function wdslRosterDialog(season) {
     area.className = 'live-name'; area.readOnly = true; area.rows = parts.length > 1 ? 6 : 12; area.value = part; area.setAttribute('aria-label', 'Players for Discord');
     box.appendChild(area); actions.appendChild(copy);
   });
-  // One line for the Google project: player -> Discord profile.
-  var ids = {}, missing = [], extra = wdNode('div', 'roster-text');
-  season.players.forEach(function(player) { var id = wdslUserId(player); if (/^\d{17,20}$/.test(id)) ids[player.id] = id; else missing.push(player.name); });
-  if (Object.keys(ids).length) {
-    var line = document.createElement('textarea'), copyLine = wdslButton('Copy line', 'league-button', function() {
-      line.focus(); line.select();
-      var done = function() { copyLine.textContent = 'Copied'; setTimeout(function() { copyLine.textContent = 'Copy line'; }, 2000); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line.value).then(done, function() { if (document.execCommand('copy')) done(); });
-      else if (document.execCommand('copy')) done();
-    });
-    line.className = 'live-name'; line.readOnly = true; line.rows = 3; line.value = 'const PLAYER_IDS = ' + JSON.stringify(ids) + ';'; line.setAttribute('aria-label', 'Names with a link');
-    extra.append(wdNode('strong', '', 'Names with a link'), wdNode('p', 'wd-form-hint', 'Copy this line into the Google project, before the draw. Then the names in the Discord roster are links.'), line, copyLine);
-    if (missing.length) { var rest = wdNode('p', 'wd-form-hint'); rest.append(wdNode('span', '', 'Players without a user ID:'), ' ', wdNode('span', 'live-name', missing.join(', '))); extra.appendChild(rest); }
-  }
+  var missing = season.players.filter(function(player) { return !wdslUserId(player); }).map(function(player) { return player.name; }), extra = wdNode('p', 'wd-form-hint');
+  if (missing.length) extra.append(wdNode('span', '', 'No Discord profile found yet:'), ' ', wdNode('span', 'live-name', missing.join(', ')));
   actions.appendChild(wdslButton('Close', 'league-button', function() { made.dialog.close(); }));
   made.card.append(wdNode('p', 'wd-form-hint', 'Copy the list and paste it into your WDSL channel on Discord.'), box, extra, actions);
   made.dialog.showModal();
@@ -373,10 +361,16 @@ function wdslEditDialog(season, player) {
   function box(limit) { var input = document.createElement('input'); input.maxLength = limit; input.autocomplete = 'off'; return input; }
   function choice(options) { var select = document.createElement('select'); options.forEach(function(option) { select.append(new Option(option[1], option[0])); }); return select; }
   field('discord', 'Discord name', box(100), entry.discord || '').required = !staff;
-  if (staff) field('gameid', 'BattleTag or ShieldBattery name', box(60), entry.gameId || '');
+  // The program on GitHub searches the name on the WDSL server and saves the profile.
+  var known = ((wdsl.contacts.profiles || {}).ids || {})[wdslPersonKey(player)], unlink = false;
   if (staff) {
-    field('userid', 'Discord user ID', box(80), wdslUserId(player)).inputMode = 'numeric';
-    inputs.userid.parentNode.appendChild(wdNode('p', 'wd-form-hint', 'Then the name in the Discord roster opens this profile. On Discord: turn on developer mode, right-click the player, Copy User ID.'));
+    var state = wdNode('p', 'wd-form-hint profile-state');
+    if (known) {
+      var look = wdslOutLink('Open Discord profile', 'https://discord.com/users/' + known, 'live-link'); look.style.color = 'var(--blue)';
+      state.append(wdNode('span', '', 'Profile found.'), ' ', look, ' ', wdslButton('Remove link', 'ov-link', function() { unlink = true; state.replaceChildren(wdNode('span', '', 'Save to remove the link.')); }));
+    } else state.appendChild(wdNode('span', '', known === '' ? 'The link was removed. Change the Discord name to search again.' : 'No profile yet. The search runs about every 15 minutes.'));
+    inputs.discord.parentNode.append(state, wdNode('p', 'wd-form-hint', 'Best is the username from the Discord profile. If you correct the name, the search starts again by itself.'));
+    field('gameid', 'BattleTag or ShieldBattery name', box(60), entry.gameId || '');
   }
   if (open) {
     field('race', 'Race', choice(['Terran', 'Protoss', 'Zerg', 'Random'].map(function(race) { return [race, race]; })), player.race);
@@ -392,14 +386,16 @@ function wdslEditDialog(season, player) {
     event.preventDefault();
     var discord = inputs.discord.value.trim(), place = wdslDb('wdsl_contacts').doc(id), work;
     if (!staff && !discord) return;
-    // A copied link to the profile works too.
-    var userId = staff ? inputs.userid.value.trim().replace(/^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/users\/(\d+)\/?$/, '$1') : '';
-    if (userId && !/^\d{17,20}$/.test(userId)) { alert('The Discord user ID is a number with 17 to 20 digits.'); return; }
+    // Admins can also enter a user ID or a link to the profile. Then the saved name stays.
+    var number = staff && /^(?:https:\/\/(?:\w+\.)?discord(?:app)?\.com\/users\/|<@)?(\d{17,20})[\/>]?$/.exec(discord), person = {};
+    if (number) { person[wdslPersonKey(player)] = number[1]; discord = entry.discord || ''; }
+    else if (unlink) person[wdslPersonKey(player)] = '';
+    else if (staff && discord !== (entry.discord || '')) person[wdslPersonKey(player)] = firebase.firestore.FieldValue.delete();
     save.disabled = true;
     if (staff) {
       var member = wdslMember(player);
       work = place.set(Object.assign({ season: season.id, player: player.id, discord: discord, gameId: inputs.gameid.value.trim(), handle: member ? memberHandle(member) : '' }, open ? { mmr: Number(inputs.mmr.value), source: inputs.source.value } : {}), { merge: true });
-      if (userId !== wdslUserId(player)) { var known = {}; known[wdslPersonKey(player)] = userId; work = work.then(function() { return wdslDb('wdsl_contacts').doc('profiles').set({ ids: known }, { merge: true }); }); }
+      if (Object.keys(person).length) work = work.then(function() { return wdslDb('wdsl_contacts').doc('profiles').set({ ids: person }, { merge: true }); });
       var fresh = wdsl.seasons.find(function(item) { return item.id === season.id; }) || season;
       if (open && fresh.status === 'signup') {
         // A tier that an admin chose by hand stays.
