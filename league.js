@@ -409,6 +409,8 @@ function wdslUntil(round) {
   return line;
 }
 function wdslAddDays(value, days) { var date = new Date(value + 'T12:00:00Z'); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); }
+// Official maps of ShieldBattery (January 2027), without the money maps. Other names can be typed in.
+var WDSL_MAPS = "Agamemnon 0.9|Agartha 1.1|Aiolos 1.1b|Allegro 1.1c|Anaconda 1.2|Andromeda 1.2|Anthem 0.910|Apocalypse 1.4|Apollon 0.4|Ascension 1.0|Atlantis|Attitude 2.1|Backrooms 1.1|Benzene 1.1|Blade 0.97|Blitz Y 1.1|Bluebastic Demon [BSL]|Blue Storm 1.3|Broken Circuit 1.0b|Butter 2.1c|Butter 2.2|Champion 2.0a|Circuit Breakers 1.6|Citadel 1.1|Colorless Fate 1.1|Colorless Fate 1.2|Colosseum 2.2|Colosseum SE 2.9|Corner Fast|Death Valley 1.0|Deja Vu SE 2.0|Destination 1.1|Dominator SE 2.0|Dragon's Lair 2.7b|Eclipse 1.3|Escalade 1.0|Exit Strategy 1.0|FallOut 0.2|Fantasia 1.3|Fighting Spirit 1.4|FS++|Gaia|Gemlong 1.0|Generator 1.0|Gladiator 1.1|GoldRush 1.11|GOOD NIGHT 1.31|Hannibal 1.1|Heartbreak Ridge 2.1|Heartbreak Ridge XL|High Noon 1.1|Hitchhiker 1.3|Holy World SE 2.0|Horizon Lunar Colony 1.1|Icarus 1.0|Iron Curtain 1.2|Jane Doe 1.2|Jungle Story 2|KICK BACK 1.3|Kiseyras 3.21|KnockOut 1.4|La Campanella 1.1|La Mancha 1.1|Laplace 1.0|Last Rites 1.05|Last Temples|La Tears 0.9|Lemon 1.1|Lights Out|Litmus 1.1|Lobotomy 2.82|Longinus 2.0|Lost Temple A/B 0.96|Magrathea 1.05|Marigold 0.86|Marigold 0.90|Masquerade 0.91|MatchPoint 1.4|McDonald's|Metropolis 1.1|Minstrel 1.0|Monopoly 1.4|Monty Hall SE 2.3|Muzzle Flash 0.85|Muzzle Flash 0.90|Neo Arkanoid 2.2|Neo Artist 0.96|Neo Dark Origin 2.1|Neo Luna 4.4c|Neo Rush Hour 1.91|Neo Sylphid 3.2|New Bloody Ridge 2.1|New Normal 0.90|Nightshade 1.1|Nocturne 1.3|Nostalgic 0.99|Nyxeos 1.00|Octagon 2.0|Odyssey 2.0|Optimizer 1.0|Osaka Castle 1.2|Othello 1.4|Overwatch 2.3|Pantheon 1.0|Paradiso 1.2b|Paranoid Android 3.8|Plasma 1.0|Pole Star 1.1|Polypoid 1.75|Python 3|Radeon 1.2|Reap the Storm|Retro 1.2|Reverse Requiem 0.97|Reverse Temple 1.0|Revolver 2.0|Ringing Bloom 2.0|Rita|Sand Storm 1.1|Shakuras Temple 1.1|Sparkle 1.1|The Fortress SE 2.0|Third Impact 1.15|Vampire 1.0|Vermeer SE 2.1|Whiteout 1.2|Winter Solstice 1.04|울돌목(鳴梁) 1.0".split('|');
 function wdslRoundDialog(season, index) {
   var round = season.rounds[index], made = wdslDialog(round.league ? 'Week and maps' : 'Deadline', season, null), form = wdNode('form', 'wd-form day-form'), fields = wdNode('div', 'wd-fields'), maps = [], from = null;
   made.card.querySelector('.score-names').replaceChildren(wdNode('span', '', wdslRoundName(round)));
@@ -426,11 +428,19 @@ function wdslRoundDialog(season, index) {
   }
   var until = field('wdsl-until', round.league ? 'Last day' : 'Play until', 'date', round.until || (from && from.value ? wdslAddDays(from.value, 6) : ''), !round.league);
   until.required = true;
-  if (round.league) for (var game = 1; game <= wdslGames(season.players.length); game++) maps.push(field('wdsl-map-' + game, 'Map of game ' + game, 'text', (round.maps || [])[game - 1]));
+  if (round.league) for (var game = 1; game <= wdslGames(season.players.length); game++) maps.push(field('wdsl-map-' + game, 'Map of game ' + game, 'text', (round.maps || [])[game - 1], true));
   var actions = wdNode('div', 'notice-actions'), save = wdNode('button', 'winter-primary', 'Save'), hint = wdNode('p', 'wd-form-hint');
   hint.setAttribute('role', 'status');
   save.type = 'submit'; actions.append(save, wdslButton('Cancel', 'league-button', function() { made.dialog.close(); }));
-  form.append(fields, hint, actions); made.card.appendChild(form);
+  if (round.league) {
+    var list = document.createElement('datalist'), help = wdNode('p', 'wd-form-hint'); list.id = 'wdsl-maps';
+    WDSL_MAPS.forEach(function(name) { list.append(new Option(name, name)); });
+    maps.forEach(function(input) { input.setAttribute('list', 'wdsl-maps'); input.autocomplete = 'off'; });
+    var look = wdslOutLink('Pictures of all maps', 'https://shieldbattery.net/maps/', 'live-link'); look.style.color = 'var(--blue)';
+    help.append(wdNode('span', '', 'Type a few letters and choose a map.'), ' ', look);
+    form.append(list, fields, help, hint, actions);
+  } else form.append(fields, hint, actions);
+  made.card.appendChild(form);
   form.onsubmit = function(event) {
     event.preventDefault();
     if (from && until.value < from.value) { hint.textContent = 'The last day is before the first day.'; return; }

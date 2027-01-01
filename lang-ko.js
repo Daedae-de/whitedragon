@@ -952,7 +952,16 @@ window.WD_KO = {
  "Write it down and keep it private. It works as soon as an admin has confirmed you. With the guest login you enter your match days and scores.": "코드를 적어 두고 다른 사람에게 알려 주지 마세요. 관리자가 확인하면 바로 사용할 수 있습니다. 게스트 로그인으로 경기 날짜와 결과를 입력합니다.",
  "League starts on": "리그 시작:",
  "WDSL league starts": "WDSL 리그 시작",
- "The page shows your tier. Only admins see your MMR and your BattleTag or ShieldBattery name.": "페이지에는 티어만 표시됩니다. MMR과 배틀태그 또는 ShieldBattery 이름은 관리자만 볼 수 있습니다."
+ "The page shows your tier. Only admins see your MMR and your BattleTag or ShieldBattery name.": "페이지에는 티어만 표시됩니다. MMR과 배틀태그 또는 ShieldBattery 이름은 관리자만 볼 수 있습니다.",
+ "Type a few letters and choose a map.": "몇 글자를 입력하고 맵을 선택하세요.",
+ "Pictures of all maps": "모든 맵 이미지",
+ "Discord user ID": "디스코드 사용자 ID",
+ "Then the name in the Discord roster opens this profile. On Discord: turn on developer mode, right-click the player, Copy User ID.": "디스코드 명단에서 이름을 누르면 이 프로필이 열립니다. 디스코드에서 개발자 모드를 켜고 선수를 오른쪽 클릭한 다음 사용자 ID 복사를 선택하세요.",
+ "The Discord user ID is a number with 17 to 20 digits.": "디스코드 사용자 ID는 17~20자리 숫자입니다.",
+ "Names with a link": "이름에 링크 넣기",
+ "Copy this line into the Google project, before the draw. Then the names in the Discord roster are links.": "추첨 전에 이 줄을 구글 프로젝트에 복사하세요. 그러면 디스코드 명단의 이름이 링크가 됩니다.",
+ "Copy line": "줄 복사",
+ "Players without a user ID:": "사용자 ID가 없는 선수:"
 };
 // The year in the footer follows the calendar.
 (function (ko) {
