@@ -31,6 +31,7 @@ function wdslRandom() { var box = new Uint32Array(1); crypto.getRandomValues(box
 // With fewer than 9 players there are fewer games, so that nobody meets the same
 // opponent all the time. Week 1: opponents of the same tier first, then the next
 // tiers. Week 2 and 3: opponents with similar points; with the same points, the same tier first.
+// If possible there are never more than 2 tiers between them.
 // With an odd number one player has a free game each time.
 // Then the best 16 (8 with fewer than 24 players, 4 with fewer than 12) play the
 // knockout rounds. The upper half of the table is drawn against the lower half.
@@ -38,17 +39,22 @@ var WDSL_WEEKS = 3;
 function wdslGames(count) { return Math.min(5, Math.floor(2 * (count - 1) / WDSL_WEEKS)); }
 function wdslGoOn(count) { return count < 12 ? 4 : count < 24 ? 8 : 16; }
 // Neighbours in the list play each other. "met" counts their earlier games: as few as possible.
-function wdslPairs(order, met) {
-  for (var limit = 0; ; limit++) {
-    var tries = 0, pairs = (function solve(rest) {
+function wdslPairs(order, met, gap) {
+  // "gap" counts the tiers between two players above the two that are normal. The draw allows as few as possible.
+  // The last try starts with the players who have the fewest opponents left, so that nobody meets twice without need.
+  for (var limit = 0; ; limit++) for (var extra = gap ? 0 : 12; extra <= 13; extra++) {
+    var tries = 0, pairs = (function solve(rest, left) {
       if (!rest.length) return [];
-      for (var i = 1; i < rest.length; i++) {
-        if (met(rest[0], rest[i]) > limit || ++tries > 20000) continue;
-        var more = solve(rest.slice(1, i).concat(rest.slice(i + 1)));
-        if (more) return [{ a: rest[0], b: rest[i] }].concat(more);
+      var first = 0, free = function(a) { return rest.filter(function(b) { return a !== b && met(a, b) <= limit; }).length; };
+      if (extra === 13) { var counts = rest.map(free); first = counts.indexOf(Math.min.apply(null, counts)); }
+      for (var i = 0; i < rest.length; i++) {
+        var cost = gap ? gap(rest[first], rest[i]) : 0;
+        if (i === first || extra < 13 && i < first || cost > left || met(rest[first], rest[i]) > limit || ++tries > 20000) continue;
+        var more = solve(rest.filter(function(id, index) { return index !== first && index !== i; }), left - cost);
+        if (more) return [{ a: rest[Math.min(first, i)], b: rest[Math.max(first, i)] }].concat(more);
       }
       return null;
-    })(order);
+    })(order, extra < 12 ? extra : Infinity);
     if (pairs) return pairs;
   }
 }
@@ -68,7 +74,7 @@ function wdslDrawRound(season) {
     for (var game = 1; game <= wdslGames(ids.length); game++) {
       var out = ids.length % 2 ? wdslSorted(ids, function(id) { return frees[id] || 0; })[0] : '';
       if (out) { free.push(out); frees[out] = (frees[out] || 0) + 1; }
-      wdslPairs(order.filter(function(id) { return id !== out; }), function(a, b) { return met[pair(a, b)] || 0; }).forEach(function(match) {
+      wdslPairs(order.filter(function(id) { return id !== out; }), function(a, b) { return met[pair(a, b)] || 0; }, done && function(a, b) { return Math.max(0, Math.abs(wdslTierIndex(wdslPlayer(season, a)) - wdslTierIndex(wdslPlayer(season, b))) - 2); }).forEach(function(match) {
         met[pair(match.a, match.b)] = (met[pair(match.a, match.b)] || 0) + 1;
         matches.push({ a: match.a, b: match.b, game: game });
       });

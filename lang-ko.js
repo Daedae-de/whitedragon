@@ -972,7 +972,8 @@ window.WD_KO = {
  "The roster and the results are posted there.": "대진표와 결과가 그곳에 올라옵니다.",
  "Already there? Then correct your Discord name under your card.": "이미 들어와 있나요? 카드 아래에서 디스코드 이름을 수정하세요.",
  "Already there? Then send your Discord username to a league admin.": "이미 들어와 있나요? 리그 관리자에게 디스코드 사용자명을 보내 주세요.",
- "I have joined": "가입했습니다"
+ "I have joined": "가입했습니다",
+ "Week 1: your own tier first. Week 2 and 3: players with similar points, if possible not more than 2 tiers above or below you. First knockout round: the upper half of the table against the lower half. After that the draw is random.": "1주차: 같은 티어부터 만납니다. 2~3주차: 포인트가 비슷한 선수와 만나며, 티어 차이는 가능하면 2단계 이내입니다. 토너먼트 첫 라운드: 순위표 위쪽 절반과 아래쪽 절반이 만납니다. 그 후에는 무작위 추첨입니다."
 };
 // The year in the footer follows the calendar.
 (function (ko) {

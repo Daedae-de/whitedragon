@@ -250,7 +250,7 @@ function wdslRules(part) {
 
   var deck = wdNode('div', 'deck rule-deck');
   deck.append(
-    wdslRuleCard('violet', 'draw', 'Your opponents', 'Week 1: your own tier first. Week 2 and 3: players with similar points, then your own tier. First knockout round: the upper half of the table against the lower half. After that the draw is random.'),
+    wdslRuleCard('violet', 'draw', 'Your opponents', 'Week 1: your own tier first. Week 2 and 3: players with similar points, if possible not more than 2 tiers above or below you. First knockout round: the upper half of the table against the lower half. After that the draw is random.'),
     wdslRuleCard('blue', 'day', 'Match day', 'You find your opponent on the WDSL Discord. You agree on a day and enter it on this website in your own time zone. You can move it two times.'),
     wdslRuleCard('gold', 'until', 'Deadline', 'The admins set the last day of the registration, the 3 qualifying weeks and a deadline for each knockout round. An admin decides games that are not played in time.'),
     wdslRuleCard('win', 'map', 'Maps', 'Qualifying round: the admins choose the maps of each week. Knockout rounds: you agree on the first map, then the loser chooses the next one.'),
